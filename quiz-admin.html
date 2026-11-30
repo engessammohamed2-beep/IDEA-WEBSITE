@@ -38,6 +38,9 @@
 .wheel-btn{border:2px solid #fff;background:transparent;color:#fff;padding:10px 18px;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1.5;text-align:center}
 .wheel-btn-primary{background:#E8631E;border-color:#E8631E}
 .wheel-stage:fullscreen .wheel-btn,.wheel-stage:-webkit-full-screen .wheel-btn{font-size:1.3rem;padding:16px 26px}
+.ticker-row{background:#14305f;border-radius:10px;padding:10px 16px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:700}
+#tickerStage:fullscreen .ticker-row,#tickerStage:-webkit-full-screen .ticker-row{font-size:1.8rem;padding:18px 28px}
+#tickerStage:fullscreen #ticker-box,#tickerStage:-webkit-full-screen #ticker-box{max-width:70vw}
 .qr-box{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
@@ -191,6 +194,13 @@
         <div class="row" style="margin-top:8px">
           <button class="mini-btn" onclick="copyHostLink()">نسخ لينك الدكتور</button>
         </div>
+
+        <h3 style="margin-top:22px">رابط مساعد تاني (كو-هوست)</h3>
+        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">لينك تاني مستقل، بنفس صلاحيات لينك الدكتور بالظبط — تقدر تدّيه لحد تاني (مساعد أو محاضر تاني) يتحكم جنب الدكتور الأساسي، من غير ما تشارك نفس اللينك.</p>
+        <div style="font-size:.85rem;word-break:break-all" id="host-link-2"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="mini-btn" onclick="copyHostLink2()">نسخ لينك المساعد</button>
+        </div>
       </div>
 
       <!-- QUESTIONS -->
@@ -286,6 +296,15 @@
           <div class="row wheel-controls" style="margin-top:16px;justify-content:center">
             <button class="wheel-btn" onclick="toggleWheelFullscreen()">⛶ ملء الشاشة<br><span dir="ltr" style="font-size:.75em;opacity:.8">Fullscreen</span></button>
             <button class="wheel-btn wheel-btn-primary" onclick="spinWheel()">▶ ابدأ اللف<br><span dir="ltr" style="font-size:.75em;opacity:.9">Start Spin</span></button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:22px">الترتيب المباشر (أعلى ٥) 📊</h3>
+        <p class="lead" style="font-size:.88rem">شاشة بتتحدث لوحدها كل شوية، تقدر تعرضها للحضور بملء الشاشة أثناء المسابقة.</p>
+        <div class="wheel-stage" id="tickerStage">
+          <div id="ticker-box" style="width:100%;max-width:420px"></div>
+          <div class="row wheel-controls" style="margin-top:14px;justify-content:center">
+            <button class="wheel-btn" onclick="toggleTickerFullscreen()">⛶ ملء الشاشة<br><span dir="ltr" style="font-size:.75em;opacity:.8">Fullscreen</span></button>
           </div>
         </div>
 
@@ -497,9 +516,12 @@ function drawQR(){
   $('qrImg').src=dataUrl;$('qrImg').setAttribute('data-url',dataUrl);
   var hostUrl=location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz-host.html')+'?s='+encodeURIComponent(SESS.slug)+'&t='+encodeURIComponent(SESS.host_token||'');
   $('host-link').textContent=hostUrl;
+  var hostUrl2=location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz-host.html')+'?s='+encodeURIComponent(SESS.slug)+'&t='+encodeURIComponent(SESS.host_token_2||'');
+  $('host-link-2').textContent=hostUrl2;
 }
 function copyLink(){navigator.clipboard.writeText($('qr-link').textContent);}
 function copyHostLink(){navigator.clipboard.writeText($('host-link').textContent);}
+function copyHostLink2(){navigator.clipboard.writeText($('host-link-2').textContent);}
 
 /* ---------- Teams ---------- */
 var TEAMS=[];
@@ -721,7 +743,7 @@ async function runTick(){
   var total=(await sb.from('quiz_participants').select('id',{count:'exact',head:true}).eq('session_id',SESS.id)).count||0;
   $('st-total').textContent=total;
   if($('qr-count'))$('qr-count').textContent=total?('مسجلين دلوقتي: '+total):'';
-  loadPodium();loadTeamLeaderboard();
+  loadPodium();loadTeamLeaderboard();loadTicker();
 
   if(!SESS.current_question_id){$('run-current').innerHTML='<div style="color:var(--ink-soft)">مفيش سؤال شغال دلوقتي — دوس "السؤال اللي بعده"</div>';$('st-answered').textContent=0;renderPerfect();return;}
   var q=(await sb.from('quiz_questions').select('*').eq('id',SESS.current_question_id).single()).data;
@@ -768,6 +790,24 @@ async function renderPerfect(){
   $('st-perfect').textContent=perfect.length;
   window._perfectIds=perfect;
   refreshWheelPreview();
+}
+
+/* ---------- Live top-5 ticker (continuously updating, no click needed) ---------- */
+var TICKER_KEY=null;
+async function loadTicker(){
+  var box=$('ticker-box');if(!box||!SESS)return;
+  var parts=(await sb.from('quiz_participants').select('id,name').eq('session_id',SESS.id)).data||[];
+  var nameById={};parts.forEach(function(p){nameById[p.id]=p.name;});
+  var answers=(await sb.from('quiz_answers').select('participant_id,is_correct').eq('session_id',SESS.id)).data||[];
+  var score={};answers.forEach(function(a){if(a.is_correct)score[a.participant_id]=(score[a.participant_id]||0)+1;});
+  var ranked=Object.keys(score).map(function(pid){return {name:nameById[pid]||'—',score:score[pid]};})
+    .sort(function(a,b){return b.score-a.score;}).slice(0,5);
+  var key=ranked.map(function(r){return r.name+':'+r.score;}).join(',');
+  if(key===TICKER_KEY)return;
+  TICKER_KEY=key;
+  box.innerHTML=ranked.length?ranked.map(function(p,i){
+    return '<div class="ticker-row"><span>'+(i+1)+'. '+h(p.name)+'</span><span>'+p.score+'</span></div>';
+  }).join(''):'<div class="muted" style="text-align:center">لسه مفيش نتايج</div>';
 }
 
 /* ---------- Podium (top 3 individual scorers) ---------- */
@@ -879,6 +919,12 @@ function wheelTicks(durSec){
 
 function toggleWheelFullscreen(){
   var el=$('wheelStage');if(!el)return;
+  var isFs=document.fullscreenElement||document.webkitFullscreenElement;
+  if(isFs){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+  else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}
+}
+function toggleTickerFullscreen(){
+  var el=$('tickerStage');if(!el)return;
   var isFs=document.fullscreenElement||document.webkitFullscreenElement;
   if(isFs){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
   else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}

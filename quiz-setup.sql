@@ -22,6 +22,7 @@ create table if not exists public.quiz_sessions(
  theme_color text default '#E8631E',
  sound_url text default '',
  host_token text default encode(gen_random_bytes(8),'hex'),
+ host_token_2 text default encode(gen_random_bytes(8),'hex'),
  show_timer boolean not null default true,
  header_text text default 'IDEA-EG · أسئلة وإجابات مباشرة',
  lang text not null default 'ar',
@@ -38,6 +39,10 @@ create table if not exists public.quiz_sessions(
 --   add column if not exists theme_color text default '#E8631E',
 --   add column if not exists sound_url text default '',
 --   add column if not exists host_token text default encode(gen_random_bytes(8),'hex');
+-- alter table public.quiz_sessions add column if not exists host_token_2 text default encode(gen_random_bytes(8),'hex');
+-- update public.quiz_sessions set host_token_2 = encode(gen_random_bytes(8),'hex') where host_token_2 is null or host_token_2 = '';
+-- note: every host_* RPC below checks BOTH host_token and host_token_2 — a co-host link using
+-- host_token_2 has the exact same permissions as the main doctor/host link.
 -- update public.quiz_sessions set host_token = encode(gen_random_bytes(8),'hex') where host_token is null or host_token = '';
 -- create unique index if not exists quiz_sessions_host_token_idx on public.quiz_sessions(host_token);
 -- alter table public.quiz_sessions
@@ -291,7 +296,7 @@ returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions; cur quiz_questions; nxt quiz_questions; total int := 0; answered int := 0;
 begin
  select * into s from quiz_sessions where id=p_session;
- if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+ if not found or (coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'')) and (coalesce(s.host_token_2,'')='' or s.host_token_2<>coalesce(p_token,'')) then
   return json_build_object('error','forbidden');
  end if;
 
@@ -334,7 +339,7 @@ returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions;
 begin
  select * into s from quiz_sessions where id=p_session;
- if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+ if not found or (coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'')) and (coalesce(s.host_token_2,'')='' or s.host_token_2<>coalesce(p_token,'')) then
   return json_build_object('error','forbidden');
  end if;
  update quiz_questions set
@@ -354,7 +359,7 @@ returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions; nxt quiz_questions;
 begin
  select * into s from quiz_sessions where id=p_session;
- if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+ if not found or (coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'')) and (coalesce(s.host_token_2,'')='' or s.host_token_2<>coalesce(p_token,'')) then
   return json_build_object('error','forbidden');
  end if;
  select * into nxt from quiz_questions where session_id=p_session
@@ -372,7 +377,7 @@ returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions; prv quiz_questions;
 begin
  select * into s from quiz_sessions where id=p_session;
- if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+ if not found or (coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'')) and (coalesce(s.host_token_2,'')='' or s.host_token_2<>coalesce(p_token,'')) then
   return json_build_object('error','forbidden');
  end if;
  if s.current_question_id is null then return json_build_object('error','no_prev'); end if;
@@ -391,7 +396,7 @@ returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions;
 begin
  select * into s from quiz_sessions where id=p_session;
- if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+ if not found or (coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'')) and (coalesce(s.host_token_2,'')='' or s.host_token_2<>coalesce(p_token,'')) then
   return json_build_object('error','forbidden');
  end if;
  update quiz_sessions set reveal=true where id=p_session;
@@ -403,7 +408,7 @@ returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions;
 begin
  select * into s from quiz_sessions where id=p_session;
- if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+ if not found or (coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'')) and (coalesce(s.host_token_2,'')='' or s.host_token_2<>coalesce(p_token,'')) then
   return json_build_object('error','forbidden');
  end if;
  update quiz_sessions set status='ended', reveal=true where id=p_session;
