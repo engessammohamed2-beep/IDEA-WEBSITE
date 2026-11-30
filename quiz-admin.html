@@ -181,6 +181,7 @@
               <button class="mini-btn" onclick="copyLink()">نسخ اللينك</button>
               <button class="mini-btn" onclick="downloadQR()">تحميل QR</button>
             </div>
+            <div class="muted" style="margin-top:6px;font-size:.85rem" id="qr-count"></div>
           </div>
         </div>
 
@@ -287,6 +288,14 @@
             <button class="wheel-btn wheel-btn-primary" onclick="spinWheel()">▶ ابدأ اللف<br><span dir="ltr" style="font-size:.75em;opacity:.9">Start Spin</span></button>
           </div>
         </div>
+
+        <h3 style="margin-top:22px">منصة التتويج 🏆</h3>
+        <p class="lead" style="font-size:.88rem">أفضل ٣ مشاركين بعدد الإجابات الصح.</p>
+        <div id="podium-box" style="margin-bottom:6px"></div>
+
+        <h3 style="margin-top:22px">لوحة صدارة الفرق 👥</h3>
+        <p class="lead" style="font-size:.88rem">مجموع نقط كل فريق (مش الفرد لوحده).</p>
+        <div id="team-leaderboard-box" style="margin-bottom:6px"></div>
 
         <h3 style="margin-top:22px">تصدير النتائج</h3>
         <button class="mini-btn" onclick="exportExcel()">تحميل Excel</button>
@@ -711,6 +720,8 @@ async function runTick(){
   if(r.error||!r.data)return;SESS=r.data;
   var total=(await sb.from('quiz_participants').select('id',{count:'exact',head:true}).eq('session_id',SESS.id)).count||0;
   $('st-total').textContent=total;
+  if($('qr-count'))$('qr-count').textContent=total?('مسجلين دلوقتي: '+total):'';
+  loadPodium();loadTeamLeaderboard();
 
   if(!SESS.current_question_id){$('run-current').innerHTML='<div style="color:var(--ink-soft)">مفيش سؤال شغال دلوقتي — دوس "السؤال اللي بعده"</div>';$('st-answered').textContent=0;renderPerfect();return;}
   var q=(await sb.from('quiz_questions').select('*').eq('id',SESS.current_question_id).single()).data;
@@ -757,6 +768,50 @@ async function renderPerfect(){
   $('st-perfect').textContent=perfect.length;
   window._perfectIds=perfect;
   refreshWheelPreview();
+}
+
+/* ---------- Podium (top 3 individual scorers) ---------- */
+var PODIUM_KEY=null;
+async function loadPodium(){
+  var box=$('podium-box');if(!box||!SESS)return;
+  var parts=(await sb.from('quiz_participants').select('id,name').eq('session_id',SESS.id)).data||[];
+  var nameById={};parts.forEach(function(p){nameById[p.id]=p.name;});
+  var answers=(await sb.from('quiz_answers').select('participant_id,is_correct').eq('session_id',SESS.id)).data||[];
+  var score={};answers.forEach(function(a){if(a.is_correct)score[a.participant_id]=(score[a.participant_id]||0)+1;});
+  var ranked=Object.keys(score).map(function(pid){return {name:nameById[pid]||'—',score:score[pid]};})
+    .sort(function(a,b){return b.score-a.score;}).slice(0,3);
+  var key=ranked.map(function(r){return r.name+':'+r.score;}).join(',');
+  if(key===PODIUM_KEY)return;
+  PODIUM_KEY=key;
+  var medals=['🥇','🥈','🥉'];
+  box.innerHTML=ranked.length?ranked.map(function(p,i){
+    return '<div class="qcard" style="display:flex;justify-content:space-between;align-items:center">'+
+      '<span style="font-size:1.25rem">'+medals[i]+' '+h(p.name)+'</span><b>'+p.score+'</b></div>';
+  }).join(''):'<div class="muted">لسه مفيش نتايج</div>';
+}
+
+/* ---------- Team leaderboard (sum of correct answers per team) ---------- */
+var TEAM_LB_KEY=null;
+async function loadTeamLeaderboard(){
+  var box=$('team-leaderboard-box');if(!box||!SESS)return;
+  var teams=(await sb.from('quiz_teams').select('id,name,slug').eq('session_id',SESS.id)).data||[];
+  if(!teams.length){box.innerHTML='<div class="muted">لسه مفيش فرق — اعملهم من تبويب "الفرق"</div>';TEAM_LB_KEY=null;return;}
+  var parts=(await sb.from('quiz_participants').select('id,team_id').eq('session_id',SESS.id)).data||[];
+  var partTeam={};parts.forEach(function(p){if(p.team_id)partTeam[p.id]=p.team_id;});
+  var answers=(await sb.from('quiz_answers').select('participant_id,is_correct').eq('session_id',SESS.id)).data||[];
+  var teamScore={};teams.forEach(function(t){teamScore[t.id]=0;});
+  answers.forEach(function(a){
+    var tid=partTeam[a.participant_id];
+    if(tid&&a.is_correct&&teamScore.hasOwnProperty(tid))teamScore[tid]++;
+  });
+  var ranked=teams.map(function(t){return {name:t.name||t.slug,score:teamScore[t.id]||0};}).sort(function(a,b){return b.score-a.score;});
+  var key=ranked.map(function(r){return r.name+':'+r.score;}).join(',');
+  if(key===TEAM_LB_KEY)return;
+  TEAM_LB_KEY=key;
+  box.innerHTML=ranked.map(function(t,i){
+    return '<div class="qcard" style="display:flex;justify-content:space-between;align-items:center">'+
+      '<b>'+(i+1)+'. '+h(t.name)+'</b><span>'+t.score+' نقطة</span></div>';
+  }).join('');
 }
 
 /* keeps the wheel showing the current eligible names even before anyone goes fullscreen,
