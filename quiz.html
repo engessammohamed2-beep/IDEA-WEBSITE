@@ -22,7 +22,7 @@ textarea.in{resize:vertical;min-height:80px}
 .center{text-align:center}
 .q-text{font-size:1.15rem;font-weight:700;margin-bottom:10px;line-height:1.5}
 .q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:240px;object-fit:cover}
-.opt{display:block;width:100%;text-align:right;background:#14305f;border:2px solid transparent;color:#fff;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
+.opt{display:block;width:100%;text-align:start;background:#14305f;border:2px solid transparent;color:#fff;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
 .opt.picked{border-color:var(--accent);background:#2a4f8f}
 .opt.correct{background:#16803c;border-color:#16803c}
 .opt.wrong{background:#b3261e;border-color:#b3261e}
@@ -58,17 +58,54 @@ function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{
 function qp(k){return new URLSearchParams(location.search).get(k);}
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0,v=c=='x'?r:(r&0x3|0x8);return v.toString(16);});}
 
+var I18N={
+  loading:{ar:'جاري التحميل...',en:'Loading...'},
+  noLink:{ar:'مفيش لينك جلسة صحيح. امسح الـ QR Code تاني.',en:'No valid session link. Please scan the QR code again.'},
+  notStarted:{ar:'الجلسة دي لسه ما بدأتش أو مش متاحة دلوقتي.',en:'This session has not started yet or is not available right now.'},
+  tryAgainSoon:{ar:'جرب تاني بعد شوية',en:'Try again in a bit'},
+  sessionEnded:{ar:'الجلسة دي اتلغت.',en:'This session no longer exists.'},
+  waitingFirst:{ar:'استنى، السؤال الأول هيظهر دلوقتي...',en:'Hold on, the first question is coming up...'},
+  registerTitle:{ar:'سجّل بياناتك',en:'Register your details'},
+  enterBtn:{ar:'دخول',en:'Join'},
+  pleaseFill:{ar:'من فضلك املأ: ',en:'Please fill in: '},
+  genericError:{ar:'حصل خطأ، جرب تاني',en:'Something went wrong, try again'},
+  yourAnswer:{ar:'إجابتك: ',en:'Your answer: '},
+  sentAnswers:{ar:'تم إرسال ',en:'Submitted '},
+  answersWord:{ar:' إجابة',en:' answers'},
+  timeUpNoAnswer:{ar:'قفل الوقت ولسه ما جاوبتش.',en:"Time's up and you didn't answer."},
+  openPlaceholder:{ar:'اكتب إجابتك هنا',en:'Type your answer here'},
+  sendBtn:{ar:'إرسال',en:'Send'},
+  waitingResult:{ar:'تم إرسال إجابتك، استنى النتيجة...',en:'Your answer was submitted, waiting for the result...'},
+  correctBadge:{ar:'✓ إجابة صح',en:'✓ Correct answer'},
+  wrongBadge:{ar:'✗ إجابة غلط',en:'✗ Wrong answer'},
+  endedTitle:{ar:'خلصت الأسئلة، شكرًا لمشاركتك!',en:'That’s all the questions — thanks for taking part!'},
+  scoreLine1:{ar:'جاوبت صح في ',en:'You answered '},
+  scoreLine2:{ar:' من ',en:' out of '},
+  scoreLine3:{ar:' سؤال',en:' question(s) correctly'}
+};
+function T(key){
+  var lang=(SESSION&&SESSION.lang==='en')?'en':'ar';
+  return (I18N[key]&&I18N[key][lang])||key;
+}
+function applyLangDir(){
+  var lang=(SESSION&&SESSION.lang==='en')?'en':'ar';
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='en'?'ltr':'rtl';
+}
+
 var sb=window.getSupabaseClient();
 var SLUG=qp('s')||'';
 var SESSION=null, DEVICE=null, LAST_QID=null, LAST_REVEAL=null, POLL=null, ANSWERED_LOCAL=false, PICK=null, COUNTDOWN=null, FORM_SHOWN=false;
 
 function applyTheme(){
   if(!SESSION)return;
+  applyLangDir();
   var color=SESSION.theme_color||'#E8631E';
   document.documentElement.style.setProperty('--accent',color);
   var logo=$('logoLine');
   if(logo){
-    var t=(SESSION.header_text==null?'IDEA-EG · أسئلة وإجابات مباشرة':SESSION.header_text);
+    var defText=(SESSION.lang==='en'?'IDEA-EG · Live Q&A':'IDEA-EG · أسئلة وإجابات مباشرة');
+    var t=(SESSION.header_text==null?defText:SESSION.header_text);
     if(t){logo.textContent=t;logo.style.display='block';}else{logo.style.display='none';}
   }
   var hdr=$('headerImg'),ftr=$('footerImg');
@@ -94,10 +131,10 @@ function getDevice(sid){
 }
 
 async function boot(){
-  if(!SLUG){$('app').innerHTML='<div class="card center">مفيش لينك جلسة صحيح. امسح الـ QR Code تاني.</div>';return;}
-  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text').eq('slug',SLUG).maybeSingle();
+  if(!SLUG){$('app').innerHTML='<div class="card center">'+T('noLink')+'</div>';return;}
+  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
-    $('app').innerHTML='<div class="card center">الجلسة دي لسه ما بدأتش أو مش متاحة دلوقتي.<br><span class="muted">جرب تاني بعد شوية</span></div>';
+    $('app').innerHTML='<div class="card center">'+T('notStarted')+'<br><span class="muted">'+T('tryAgainSoon')+'</span></div>';
     setTimeout(boot,5000);return;
   }
   SESSION=r.data;DEVICE=getDevice(SESSION.id);
@@ -115,7 +152,7 @@ async function tick(){
   var r=await sb.rpc('get_quiz_public_state',{p_session:SESSION.id,p_device:DEVICE});
   if(r.error){return;}
   var st=r.data;
-  if(st.error==='not_found'){$('app').innerHTML='<div class="card center">الجلسة دي اتلغت.</div>';clearInterval(POLL);return;}
+  if(st.error==='not_found'){$('app').innerHTML='<div class="card center">'+T('sessionEnded')+'</div>';clearInterval(POLL);return;}
   render(st);
 }
 
@@ -127,7 +164,7 @@ function render(st){
   }
   FORM_SHOWN=false;
   if(!st.question){
-    $('app').innerHTML='<div class="card center"><div style="font-size:1.4rem;margin-bottom:6px">⏳</div>استنى، السؤال الأول هيظهر دلوقتي...</div>';
+    $('app').innerHTML='<div class="card center"><div style="font-size:1.4rem;margin-bottom:6px">⏳</div>'+T('waitingFirst')+'</div>';
     LAST_QID=null;return;
   }
   var q=st.question;
@@ -139,13 +176,13 @@ function render(st){
 
 function renderForm(){
   var fields=(SESSION.participant_fields||[]);
-  var html='<div class="card"><h1>سجّل بياناتك</h1>'+
+  var html='<div class="card"><h1>'+T('registerTitle')+'</h1>'+
     fields.map(function(f){
       var label=h(f.label_ar||f.key)+(f.required?' <span class="req">*</span>':'');
       var type=f.type==='email'?'email':(f.type==='tel'?'tel':'text');
       return '<label style="display:block;font-size:.85rem;margin-top:8px">'+label+'</label><input class="in" id="f_'+h(f.key)+'" type="'+type+'" dir="'+(f.type==='email'||f.type==='tel'?'ltr':'rtl')+'">';
     }).join('')+
-    '<button class="btn" style="margin-top:14px" onclick="submitReg()">دخول</button><div class="err" id="regErr"></div></div>';
+    '<button class="btn" style="margin-top:14px" onclick="submitReg()">'+T('enterBtn')+'</button><div class="err" id="regErr"></div></div>';
   $('app').innerHTML=html;
 }
 
@@ -155,11 +192,11 @@ window.submitReg=async function(){
   for(var i=0;i<fields.length;i++){
     var f=fields[i],v=($('f_'+f.key)||{}).value||'';
     data[f.key]=v.trim();
-    if(f.required&&!data[f.key]){$('regErr').textContent='من فضلك املأ: '+(f.label_ar||f.key);return;}
+    if(f.required&&!data[f.key]){$('regErr').textContent=T('pleaseFill')+(f.label_ar||f.key);return;}
   }
   $('regErr').textContent='';
   var r=await sb.rpc('register_quiz_participant',{p_session:SESSION.id,p_device:DEVICE,p_data:data});
-  if(r.error||!r.data||r.data.error){$('regErr').textContent='حصل خطأ، جرب تاني';return;}
+  if(r.error||!r.data||r.data.error){$('regErr').textContent=T('genericError');return;}
   tick();
 };
 
@@ -175,12 +212,12 @@ function renderQuestion(st,q){
 
   if(q.qtype==='open'){
     if(st.my_answer){
-      html+='<div class="muted">إجابتك: <b>'+h(st.my_answer.text||'')+'</b></div>';
-      if(st.reveal)html+='<div class="muted" style="margin-top:6px">تم إرسال '+(q.total_answers||0)+' إجابة</div>';
+      html+='<div class="muted">'+T('yourAnswer')+'<b>'+h(st.my_answer.text||'')+'</b></div>';
+      if(st.reveal)html+='<div class="muted" style="margin-top:6px">'+T('sentAnswers')+(q.total_answers||0)+T('answersWord')+'</div>';
     }else if(st.reveal){
-      html+='<div class="muted">قفل الوقت ولسه ما جاوبتش.</div>';
+      html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';
     }else{
-      html+='<textarea class="in" id="openAns" placeholder="اكتب إجابتك هنا"></textarea><button class="btn" onclick="sendOpen()">إرسال</button>';
+      html+='<textarea class="in" id="openAns" placeholder="'+T('openPlaceholder')+'"></textarea><button class="btn" onclick="sendOpen()">'+T('sendBtn')+'</button>';
     }
   }else{
     var opts=q.options||[];
@@ -201,10 +238,10 @@ function renderQuestion(st,q){
         return '<div class="bar-wrap"><div class="bar-label"><span>'+h(o.text)+'</span><span>'+pct+'% ('+c+')</span></div><div class="bar-track"><div class="bar-fill'+(o.id===q.correct_option_id?' correct':'')+'" style="width:'+pct+'%"></div></div></div>';
       }).join('')+'</div>';
       if(st.my_answer&&st.my_answer.is_correct!==null){
-        html+=st.my_answer.is_correct?'<div class="badge-ok" style="margin-top:12px">✓ إجابة صح</div>':'<div class="badge-bad" style="margin-top:12px">✗ إجابة غلط</div>';
+        html+=st.my_answer.is_correct?'<div class="badge-ok" style="margin-top:12px">'+T('correctBadge')+'</div>':'<div class="badge-bad" style="margin-top:12px">'+T('wrongBadge')+'</div>';
       }
     }else if(st.my_answer){
-      html+='<div class="muted" style="margin-top:10px">تم إرسال إجابتك، استنى النتيجة...</div>';
+      html+='<div class="muted" style="margin-top:10px">'+T('waitingResult')+'</div>';
     }
   }
   html+='</div>';
@@ -237,9 +274,9 @@ window.sendOpen=async function(){
 };
 
 function renderEnded(st){
-  var html='<div class="card center"><div style="font-size:2rem;margin-bottom:8px">🎉</div><div style="font-size:1.1rem;font-weight:700">خلصت الأسئلة، شكرًا لمشاركتك!</div>';
+  var html='<div class="card center"><div style="font-size:2rem;margin-bottom:8px">🎉</div><div style="font-size:1.1rem;font-weight:700">'+T('endedTitle')+'</div>';
   if(st.final_score){
-    html+='<div class="muted" style="margin-top:10px">جاوبت صح في <b style="color:#E8631E">'+st.final_score.correct+'</b> من <b>'+st.final_score.total+'</b> سؤال</div>';
+    html+='<div class="muted" style="margin-top:10px">'+T('scoreLine1')+'<b style="color:#E8631E">'+st.final_score.correct+'</b>'+T('scoreLine2')+'<b>'+st.final_score.total+'</b>'+T('scoreLine3')+'</div>';
   }
   html+='</div>';
   $('app').innerHTML=html;

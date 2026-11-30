@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -44,6 +44,44 @@ textarea.in{min-height:60px;resize:vertical}
 <script src="js/supabase-js.umd.js"></script>
 <script src="js/supabase-init.js"></script>
 <script>
+var I18N={
+  missingLink:{ar:'اللينك ده ناقص. خد اللينك الصح من لوحة التحكم.',en:'This link is incomplete. Get the correct link from the control panel.'},
+  noSession:{ar:'الجلسة دي مش موجودة.',en:'This session does not exist.'},
+  forbidden:{ar:'مفيش صلاحية — اللينك غلط أو قديم.',en:'Not authorized — the link is wrong or outdated.'},
+  doctorLabel:{ar:'المحاضر: ',en:'Lecturer: '},
+  registered:{ar:'مسجّلين: ',en:'Registered: '},
+  answeredCurrent:{ar:'جاوبوا على السؤال الحالي: ',en:'Answered current question: '},
+  statusLabel:{ar:'الحالة: ',en:'Status: '},
+  statusDraft:{ar:'مسودة',en:'Draft'},
+  statusLive:{ar:'شغالة',en:'Live'},
+  statusEnded:{ar:'خلصت',en:'Ended'},
+  currentTag:{ar:'السؤال الحالي (اللي الطلبة بيشوفوه دلوقتي)',en:'Current question (what students see now)'},
+  noCurrent:{ar:'لسه مفيش سؤال شغال.',en:'No question running yet.'},
+  prevBtn:{ar:'◀ السؤال السابق',en:'◀ Previous question'},
+  revealBtn:{ar:'إظهار النتيجة الآن',en:'Reveal result now'},
+  endBtn:{ar:'إنهاء الجلسة',en:'End session'},
+  endConfirm:{ar:'متأكد عايز تنهي الجلسة؟',en:'Are you sure you want to end the session?'},
+  nextTag:{ar:'السؤال الجاي — تقدر تعدله قبل ما يظهر للطلبة',en:'Next question — you can edit it before it appears to students'},
+  noNext:{ar:'مفيش سؤال بعد كده.',en:'No more questions after this.'},
+  questionTextLabel:{ar:'نص السؤال',en:'Question text'},
+  correctLabel:{ar:'الصح',en:'Correct'},
+  openNote:{ar:'سؤال إجابة مفتوحة — مفيش اختيارات',en:'Open-text question — no options'},
+  timerLabel:{ar:'مدة العداد (ثانية)',en:'Timer duration (seconds)'},
+  saveBtn:{ar:'حفظ التعديل',en:'Save changes'},
+  startBtn:{ar:'ابدأ السؤال ده ▶',en:'Start this question ▶'},
+  savedMsg:{ar:'✓ اتحفظ',en:'✓ Saved'},
+  genericError:{ar:'حصل خطأ، جرب تاني',en:'Something went wrong, try again'}
+};
+function T(key){
+  var lang=(ST&&ST.lang==='en')?'en':'ar';
+  return (I18N[key]&&I18N[key][lang])||key;
+}
+function applyLangDir(){
+  var lang=(ST&&ST.lang==='en')?'en':'ar';
+  var root=$('htmlRoot');
+  if(root){root.lang=lang;root.dir=lang==='en'?'ltr':'rtl';}
+}
+
 var $=function(i){return document.getElementById(i);};
 function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function qp(k){return new URLSearchParams(location.search).get(k);}
@@ -52,10 +90,11 @@ var SLUG=qp('s')||'', TOKEN=qp('t')||'';
 var SID=null, ST=null, POLL=null, EDIT_NEXT=null, BUSY=false, TIMER_IV=null, NEXT_RENDERED_ID='__none__';
 
 async function boot(){
-  if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">اللينك ده ناقص. خد اللينك الصح من لوحة التحكم.</div>';return;}
-  var r=await sb.from('quiz_sessions').select('id').eq('slug',SLUG).maybeSingle();
-  if(r.error||!r.data){$('app').innerHTML='<div class="card center">الجلسة دي مش موجودة.</div>';return;}
+  if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">'+T('missingLink')+'</div>';return;}
+  var r=await sb.from('quiz_sessions').select('id,lang').eq('slug',SLUG).maybeSingle();
+  if(r.error||!r.data){$('app').innerHTML='<div class="card center">'+T('noSession')+'</div>';return;}
   SID=r.data.id;
+  ST={lang:r.data.lang};applyLangDir();
   $('app').innerHTML='<div id="topBox"></div><div id="nextBox"></div>';
   tick();
   POLL=setInterval(tick,3000);
@@ -64,8 +103,9 @@ async function boot(){
 async function tick(){
   var r=await sb.rpc('host_get_state',{p_session:SID,p_token:TOKEN});
   if(r.error){return;}
-  if(r.data.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">مفيش صلاحية — اللينك غلط أو قديم.</div>';return;}
+  if(r.data.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
   ST=r.data;
+  applyLangDir();
   render();
 }
 
@@ -78,14 +118,14 @@ function render(){
 function renderTop(){
   var html='<div class="card">'+
     '<h2 style="margin:0">'+h(ST.title||'')+'</h2>'+
-    (ST.doctor_name?'<div class="muted">المحاضر: '+h(ST.doctor_name)+'</div>':'')+
-    '<div class="stat" style="margin-top:8px">مسجّلين: <b>'+ST.total_participants+'</b> &nbsp;·&nbsp; جاوبوا على السؤال الحالي: <b>'+ST.answered_current+'</b> &nbsp;·&nbsp; الحالة: <b>'+({draft:'مسودة',live:'شغالة',ended:'خلصت'}[ST.status]||ST.status)+'</b></div>'+
+    (ST.doctor_name?'<div class="muted">'+T('doctorLabel')+h(ST.doctor_name)+'</div>':'')+
+    '<div class="stat" style="margin-top:8px">'+T('registered')+'<b>'+ST.total_participants+'</b> &nbsp;·&nbsp; '+T('answeredCurrent')+'<b>'+ST.answered_current+'</b> &nbsp;·&nbsp; '+T('statusLabel')+'<b>'+({draft:T('statusDraft'),live:T('statusLive'),ended:T('statusEnded')}[ST.status]||ST.status)+'</b></div>'+
   '</div>';
 
   html+='<div class="card">'+
-    '<span class="tag">السؤال الحالي (اللي الطلبة بيشوفوه دلوقتي)</span>';
+    '<span class="tag">'+T('currentTag')+'</span>';
   if(!ST.current_question){
-    html+='<div class="muted" style="margin-top:10px">لسه مفيش سؤال شغال.</div>';
+    html+='<div class="muted" style="margin-top:10px">'+T('noCurrent')+'</div>';
   }else{
     var q=ST.current_question;
     if(ST.deadline&&!ST.reveal&&ST.show_timer!==false){
@@ -100,9 +140,9 @@ function renderTop(){
     }
   }
   html+='<div class="row" style="margin-top:12px">'+
-    '<button class="btn secondary" onclick="act(\'prev\')" '+(!ST.current_question?'disabled':'')+'>◀ السؤال السابق</button>'+
-    '<button class="btn secondary" onclick="act(\'reveal\')" '+(!ST.current_question||ST.reveal?'disabled':'')+'>إظهار النتيجة الآن</button>'+
-    '<button class="btn danger" onclick="act(\'end\')" '+(ST.status==='ended'?'disabled':'')+'>إنهاء الجلسة</button>'+
+    '<button class="btn secondary" onclick="act(\'prev\')" '+(!ST.current_question?'disabled':'')+'>'+T('prevBtn')+'</button>'+
+    '<button class="btn secondary" onclick="act(\'reveal\')" '+(!ST.current_question||ST.reveal?'disabled':'')+'>'+T('revealBtn')+'</button>'+
+    '<button class="btn danger" onclick="act(\'end\')" '+(ST.status==='ended'?'disabled':'')+'>'+T('endBtn')+'</button>'+
   '</div></div>';
 
   $('topBox').innerHTML=html;
@@ -125,29 +165,29 @@ function renderNext(){
   NEXT_RENDERED_ID=nid;
 
   var html='<div class="card">'+
-    '<span class="tag next">السؤال الجاي — تقدر تعدله قبل ما يظهر للطلبة</span>';
+    '<span class="tag next">'+T('nextTag')+'</span>';
   if(!n){
-    html+='<div class="muted" style="margin-top:10px">مفيش سؤال بعد كده.</div>';
+    html+='<div class="muted" style="margin-top:10px">'+T('noNext')+'</div>';
   }else{
     EDIT_NEXT=JSON.parse(JSON.stringify(n));
-    html+='<label class="muted" style="font-size:.8rem">نص السؤال</label>'+
+    html+='<label class="muted" style="font-size:.8rem">'+T('questionTextLabel')+'</label>'+
       '<textarea class="in" id="hNextText" oninput="EDIT_NEXT.text=this.value">'+h(EDIT_NEXT.text)+'</textarea>';
     if(EDIT_NEXT.qtype!=='open'){
       html+='<div id="hOptEditor">'+EDIT_NEXT.options.map(function(o,i){
         return '<div class="opt-row">'+
           '<input type="text" value="'+h(o.text)+'" oninput="EDIT_NEXT.options['+i+'].text=this.value">'+
-          '<label style="font-size:.8rem;white-space:nowrap"><input type="radio" name="hCorrect" '+(EDIT_NEXT.correct_option_id===o.id?'checked':'')+' onchange="EDIT_NEXT.correct_option_id=\''+h(o.id)+'\'"> الصح</label>'+
+          '<label style="font-size:.8rem;white-space:nowrap"><input type="radio" name="hCorrect" '+(EDIT_NEXT.correct_option_id===o.id?'checked':'')+' onchange="EDIT_NEXT.correct_option_id=\''+h(o.id)+'\'"> '+T('correctLabel')+'</label>'+
         '</div>';
       }).join('')+'</div>';
     }else{
-      html+='<div class="muted" style="font-size:.82rem">سؤال إجابة مفتوحة — مفيش اختيارات</div>';
+      html+='<div class="muted" style="font-size:.82rem">'+T('openNote')+'</div>';
     }
     html+='<div class="row" style="margin-top:6px">'+
-      '<div><label class="muted" style="font-size:.8rem">مدة العداد (ثانية)</label><br><input type="number" class="in" style="width:90px" value="'+EDIT_NEXT.timer_seconds+'" oninput="EDIT_NEXT.timer_seconds=parseInt(this.value,10)||15"></div>'+
+      '<div><label class="muted" style="font-size:.8rem">'+T('timerLabel')+'</label><br><input type="number" class="in" style="width:90px" value="'+EDIT_NEXT.timer_seconds+'" oninput="EDIT_NEXT.timer_seconds=parseInt(this.value,10)||15"></div>'+
     '</div>'+
     '<div class="row" style="margin-top:12px">'+
-      '<button class="btn secondary" onclick="saveNext()">حفظ التعديل</button>'+
-      '<button class="btn big" onclick="act(\'next\')">ابدأ السؤال ده ▶</button>'+
+      '<button class="btn secondary" onclick="saveNext()">'+T('saveBtn')+'</button>'+
+      '<button class="btn big" onclick="act(\'next\')">'+T('startBtn')+'</button>'+
     '</div>'+
     '<div class="err" id="hostErr"></div><div class="msg" id="hostMsg"></div>';
   }
@@ -162,14 +202,14 @@ async function saveNext(){
   var correct=EDIT_NEXT.qtype==='open'?null:EDIT_NEXT.correct_option_id;
   var r=await sb.rpc('host_save_question',{p_session:SID,p_token:TOKEN,p_question:EDIT_NEXT.id,p_text:EDIT_NEXT.text,p_options:opts,p_correct:correct,p_timer:EDIT_NEXT.timer_seconds,p_reveal_mode:EDIT_NEXT.reveal_mode});
   BUSY=false;
-  if(r.error||!r.data||r.data.error){$('hostErr').textContent='حصل خطأ، جرب تاني';return;}
-  $('hostMsg').textContent='✓ اتحفظ';
+  if(r.error||!r.data||r.data.error){$('hostErr').textContent=T('genericError');return;}
+  $('hostMsg').textContent=T('savedMsg');
   tick();
 }
 
 async function act(action){
   if(BUSY)return;BUSY=true;
-  if(action==='end'&&!confirm('متأكد عايز تنهي الجلسة؟'))
+  if(action==='end'&&!confirm(T('endConfirm')))
   {BUSY=false;return;}
   var fn={next:'host_next',prev:'host_prev',reveal:'host_reveal',end:'host_end'}[action];
   var r=await sb.rpc(fn,{p_session:SID,p_token:TOKEN});

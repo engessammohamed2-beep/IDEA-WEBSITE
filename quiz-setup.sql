@@ -24,6 +24,7 @@ create table if not exists public.quiz_sessions(
  host_token text default encode(gen_random_bytes(8),'hex'),
  show_timer boolean not null default true,
  header_text text default 'IDEA-EG · أسئلة وإجابات مباشرة',
+ lang text not null default 'ar',
  created_at timestamptz default now());
 
 -- run once on an existing database that was created before these columns existed:
@@ -38,6 +39,7 @@ create table if not exists public.quiz_sessions(
 -- alter table public.quiz_sessions
 --   add column if not exists show_timer boolean not null default true,
 --   add column if not exists header_text text default 'IDEA-EG · أسئلة وإجابات مباشرة';
+-- alter table public.quiz_sessions add column if not exists lang text not null default 'ar';
 
 create table if not exists public.quiz_questions(
  id uuid primary key default gen_random_uuid(),
@@ -257,7 +259,7 @@ begin
 
  return json_build_object(
   'status', s.status, 'title', s.title, 'doctor_name', s.doctor_name,
-  'reveal', s.reveal, 'deadline', s.current_deadline, 'show_timer', s.show_timer,
+  'reveal', s.reveal, 'deadline', s.current_deadline, 'show_timer', s.show_timer, 'lang', s.lang,
   'total_participants', total, 'answered_current', answered,
   'current_question', case when cur.id is not null then json_build_object(
     'id',cur.id,'text',cur.text,'image_url',cur.image_url,'qtype',cur.qtype,

@@ -93,9 +93,16 @@
             <label style="font-size:.82rem">لون الثيم</label><br>
             <input type="color" id="s-color" value="#E8631E" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer">
           </div>
+          <div>
+            <label style="font-size:.82rem">لغة الصفحة (للطلبة والدكتور)</label><br>
+            <select id="s-lang" onchange="markDirty()" style="padding:7px;border:1px solid var(--line);border-radius:5px">
+              <option value="ar">عربي</option>
+              <option value="en">English</option>
+            </select>
+          </div>
         </div>
         <div class="row" style="margin-top:8px">
-          <label style="font-size:.85rem"><input type="checkbox" id="s-showtimer" checked onchange="markDirty()"> إظهار عداد الوقت للطلبة</label>
+          <label style="font-size:.85rem"><input type="checkbox" id="s-showtimer" checked onchange="markDirty()"> إظهار عداد الوقت للطلبة والدكتور</label>
         </div>
         <div class="row">
 
@@ -284,6 +291,7 @@ async function pickSession(id){
   $('s-color').value=SESS.theme_color||'#E8631E';
   $('s-headertext').value=(SESS.header_text==null?'IDEA-EG · أسئلة وإجابات مباشرة':SESS.header_text);
   $('s-showtimer').checked=SESS.show_timer!==false;
+  $('s-lang').value=SESS.lang==='en'?'en':'ar';
   $('s-header-url').value=SESS.header_image_url||'';
   $('s-header-status').textContent=SESS.header_image_url?'✓ فيه صورة مرفوعة':'';
   $('s-footer-url').value=SESS.footer_image_url||'';
@@ -319,6 +327,7 @@ async function saveSetup(){
     theme_color:$('s-color').value||'#E8631E',
     header_text:$('s-headertext').value,
     show_timer:$('s-showtimer').checked,
+    lang:$('s-lang').value||'ar',
     header_image_url:$('s-header-url').value||'',
     footer_image_url:$('s-footer-url').value||'',
     sound_url:$('s-sound-url').value||''
