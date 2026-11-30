@@ -9,8 +9,9 @@
 <style>
 :root{--accent:#E8631E}
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh}
-.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh;position:relative}
+#bgLayer{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:1}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px;position:relative;z-index:1}
 h1{font-size:1.15rem;margin:4px 0 14px}
 input,select,textarea,button{font:inherit}
 .in{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0;color:#111}
@@ -44,6 +45,7 @@ textarea.in{resize:vertical;min-height:80px}
 </style>
 </head>
 <body>
+<div id="bgLayer"></div>
 <div class="wrap">
   <img id="headerImg" style="display:none;width:100%;border-radius:12px;margin-bottom:10px">
   <div class="logo" id="logoLine">IDEA-EG · أسئلة وإجابات مباشرة</div>
@@ -121,6 +123,12 @@ function applyTheme(){
     var a=$('qSound');
     if(a&&a.getAttribute('data-src')!==SESSION.sound_url){a.src=SESSION.sound_url;a.setAttribute('data-src',SESSION.sound_url);}
   }
+  var bg=$('bgLayer');
+  if(bg){
+    bg.style.backgroundImage=SESSION.bg_image_url?'url("'+String(SESSION.bg_image_url).replace(/"/g,'%22')+'")':'none';
+    var op=(SESSION.bg_opacity==null?100:SESSION.bg_opacity);
+    bg.style.opacity=String(Math.max(0,Math.min(100,op))/100);
+  }
 }
 function playSound(){
   var a=$('qSound');
@@ -137,7 +145,7 @@ function getDevice(sid){
 
 async function boot(){
   if(!SLUG){$('app').innerHTML='<div class="card center">'+T('noLink')+'</div>';return;}
-  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang,registration_minutes,live_started_at').eq('slug',SLUG).maybeSingle();
+  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang,registration_minutes,live_started_at,bg_image_url,bg_opacity').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
     $('app').innerHTML='<div class="card center">'+T('notStarted')+'<br><span class="muted">'+T('tryAgainSoon')+'</span></div>';
     setTimeout(boot,5000);return;

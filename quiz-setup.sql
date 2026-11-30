@@ -27,6 +27,8 @@ create table if not exists public.quiz_sessions(
  lang text not null default 'ar',
  registration_minutes int,
  live_started_at timestamptz,
+ bg_image_url text default '',
+ bg_opacity int not null default 100 check (bg_opacity between 0 and 100),
  created_at timestamptz default now());
 
 -- run once on an existing database that was created before these columns existed:
@@ -45,6 +47,11 @@ create table if not exists public.quiz_sessions(
 -- alter table public.quiz_sessions
 --   add column if not exists registration_minutes int,
 --   add column if not exists live_started_at timestamptz;
+-- alter table public.quiz_sessions
+--   add column if not exists bg_image_url text default '',
+--   add column if not exists bg_opacity int not null default 100;
+-- alter table public.quiz_sessions drop constraint if exists quiz_sessions_bg_opacity_check;
+-- alter table public.quiz_sessions add constraint quiz_sessions_bg_opacity_check check (bg_opacity between 0 and 100);
 
 create table if not exists public.quiz_questions(
  id uuid primary key default gen_random_uuid(),
@@ -304,6 +311,7 @@ begin
  return json_build_object(
   'status', s.status, 'title', s.title, 'doctor_name', s.doctor_name,
   'reveal', s.reveal, 'deadline', s.current_deadline, 'show_timer', s.show_timer, 'lang', s.lang,
+  'bg_image_url', s.bg_image_url, 'bg_opacity', s.bg_opacity,
   'total_participants', total, 'answered_current', answered,
   'current_question', case when cur.id is not null then json_build_object(
     'id',cur.id,'text',cur.text,'image_url',cur.image_url,'video_url',cur.video_url,'qtype',cur.qtype,

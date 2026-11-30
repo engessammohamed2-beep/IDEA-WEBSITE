@@ -142,6 +142,20 @@
         <input type="hidden" id="s-header-url"><input type="hidden" id="s-footer-url"><input type="hidden" id="s-sound-url">
 
         <div class="row" style="margin-top:10px">
+          <div>
+            <label style="font-size:.82rem">خلفية كاملة للصفحة (عند الدكتور والطلبة)</label><br>
+            <input type="file" id="s-bg-file" accept="image/*" onchange="uploadSessionAsset(this,'bg_image_url','s-bg-status')">
+            <span id="s-bg-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
+          </div>
+          <div>
+            <label style="font-size:.82rem">شفافية الخلفية (<span id="s-bg-opacity-val">100</span>%)</label><br>
+            <input type="range" id="s-bg-opacity" min="0" max="100" value="100" style="width:160px;vertical-align:middle" oninput="$('s-bg-opacity-val').textContent=this.value;markDirty()">
+            <div class="muted" style="font-size:.75rem">١٠٠٪ = ظاهرة بالكامل، كل ما الرقم يقل كل ما الخلفية تبقى أشف</div>
+          </div>
+        </div>
+        <input type="hidden" id="s-bg-url">
+
+        <div class="row" style="margin-top:10px">
           <button class="mini-btn" data-s="draft" onclick="setStatus('draft')">مسودة</button>
           <button class="mini-btn" data-s="live" onclick="setStatus('live')">تشغيل (Live)</button>
           <button class="mini-btn" data-s="ended" onclick="setStatus('ended')">إنهاء</button>
@@ -352,6 +366,10 @@ async function pickSession(id){
   $('s-footer-status').textContent=SESS.footer_image_url?'✓ فيه صورة مرفوعة':'';
   $('s-sound-url').value=SESS.sound_url||'';
   $('s-sound-status').textContent=SESS.sound_url?'✓ فيه صوت مرفوع':'';
+  $('s-bg-url').value=SESS.bg_image_url||'';
+  $('s-bg-status').textContent=SESS.bg_image_url?'✓ فيه خلفية مرفوعة':'';
+  $('s-bg-opacity').value=(SESS.bg_opacity==null?100:SESS.bg_opacity);
+  $('s-bg-opacity-val').textContent=$('s-bg-opacity').value;
   FIELDS=SESS.participant_fields||[];
   renderFields();
   updateStatusButtons();
@@ -389,7 +407,9 @@ async function saveSetup(){
     registration_minutes:regMinRaw?parseInt(regMinRaw,10):null,
     header_image_url:$('s-header-url').value||'',
     footer_image_url:$('s-footer-url').value||'',
-    sound_url:$('s-sound-url').value||''
+    sound_url:$('s-sound-url').value||'',
+    bg_image_url:$('s-bg-url').value||'',
+    bg_opacity:(function(){var v=parseInt($('s-bg-opacity').value,10);return isNaN(v)?100:Math.max(0,Math.min(100,v));})()
   }).eq('id',SESS.id);
   $('setup-msg').textContent=r.error?('خطأ: '+r.error.message):'✓ اتحفظ';
   loadSessions();
@@ -402,7 +422,7 @@ async function uploadSessionAsset(inp,field,statusId){
   var r=await sb.storage.from('website-media').upload(path,f,{upsert:true});
   if(r.error){$(statusId).textContent='خطأ: '+r.error.message;return;}
   var url=sb.storage.from('website-media').getPublicUrl(path).data.publicUrl;
-  var urlField={header_image_url:'s-header-url',footer_image_url:'s-footer-url',sound_url:'s-sound-url'}[field];
+  var urlField={header_image_url:'s-header-url',footer_image_url:'s-footer-url',sound_url:'s-sound-url',bg_image_url:'s-bg-url'}[field];
   $(urlField).value=url;$(statusId).textContent='✓ اتحفظت، دوس "حفظ الإعدادات" تحت';
 }
 

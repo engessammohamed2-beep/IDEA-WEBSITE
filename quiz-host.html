@@ -8,8 +8,9 @@
 <link rel="icon" href="images/favicon-32.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh}
-.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh;position:relative}
+#bgLayer{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:1}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px;position:relative;z-index:1}
 .card{background:#1d3f7a;border-radius:16px;padding:18px;margin:12px 0}
 h2{margin:6px 0 2px}
 h3{margin:0 0 10px}
@@ -37,6 +38,7 @@ textarea.in{min-height:60px;resize:vertical}
 </style>
 </head>
 <body>
+<div id="bgLayer"></div>
 <div class="wrap">
   <div id="app"><div class="card center muted">جاري التحميل...</div></div>
 </div>
@@ -107,7 +109,14 @@ async function tick(){
   if(r.data.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
   ST=r.data;
   applyLangDir();
+  applyHostBg();
   render();
+}
+function applyHostBg(){
+  var bg=$('bgLayer');if(!bg||!ST)return;
+  bg.style.backgroundImage=ST.bg_image_url?'url("'+String(ST.bg_image_url).replace(/"/g,'%22')+'")':'none';
+  var op=(ST.bg_opacity==null?100:ST.bg_opacity);
+  bg.style.opacity=String(Math.max(0,Math.min(100,op))/100);
 }
 
 function render(){
