@@ -126,16 +126,19 @@
           <div>
             <label style="font-size:.82rem">صورة الهيدر (فوق)</label><br>
             <input type="file" id="s-header-file" accept="image/*" onchange="uploadSessionAsset(this,'header_image_url','s-header-status')">
+            <button type="button" class="mini-btn danger" style="padding:3px 8px;font-size:.75rem" onclick="deleteSessionAsset('header_image_url','s-header-status','s-header-file','صورة الهيدر')">🗑 حذف</button><br>
             <span id="s-header-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
           </div>
           <div>
             <label style="font-size:.82rem">صورة الفوتر (تحت)</label><br>
             <input type="file" id="s-footer-file" accept="image/*" onchange="uploadSessionAsset(this,'footer_image_url','s-footer-status')">
+            <button type="button" class="mini-btn danger" style="padding:3px 8px;font-size:.75rem" onclick="deleteSessionAsset('footer_image_url','s-footer-status','s-footer-file','صورة الفوتر')">🗑 حذف</button><br>
             <span id="s-footer-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
           </div>
           <div>
             <label style="font-size:.82rem">صوت يشتغل مع كل سؤال/نتيجة</label><br>
             <input type="file" id="s-sound-file" accept="audio/*" onchange="uploadSessionAsset(this,'sound_url','s-sound-status')">
+            <button type="button" class="mini-btn danger" style="padding:3px 8px;font-size:.75rem" onclick="deleteSessionAsset('sound_url','s-sound-status','s-sound-file','الصوت')">🗑 حذف</button><br>
             <span id="s-sound-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
           </div>
         </div>
@@ -145,6 +148,7 @@
           <div>
             <label style="font-size:.82rem">خلفية كاملة للصفحة (عند الدكتور والطلبة)</label><br>
             <input type="file" id="s-bg-file" accept="image/*" onchange="uploadSessionAsset(this,'bg_image_url','s-bg-status')">
+            <button type="button" class="mini-btn danger" style="padding:3px 8px;font-size:.75rem" onclick="deleteSessionAsset('bg_image_url','s-bg-status','s-bg-file','الخلفية')">🗑 حذف</button><br>
             <span id="s-bg-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
           </div>
           <div>
@@ -199,6 +203,7 @@
         <textarea id="q-text" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;min-height:60px"></textarea>
         <div class="row" style="margin-top:8px">
           <input type="file" id="q-img-file" accept="image/*" onchange="uploadQImg(this)">
+          <button type="button" class="mini-btn danger" style="padding:3px 8px;font-size:.75rem" onclick="deleteQImg()">🗑 حذف الصورة</button>
           <span id="q-img-status" style="font-size:.82rem;color:var(--ink-soft)"></span>
         </div>
         <input type="hidden" id="q-img-url">
@@ -207,6 +212,7 @@
             <label style="font-size:.82rem">فيديو (ارفع ملف فيديو من جهازك، أو حط لينك يوتيوب/فيديو مباشر — اختياري)</label><br>
             <div class="row" style="margin-top:4px">
               <input type="file" id="q-video-file" accept="video/*" onchange="uploadQVideo(this)">
+              <button type="button" class="mini-btn danger" style="padding:3px 8px;font-size:.75rem" onclick="deleteQVideo()">🗑 حذف الفيديو</button>
               <span id="q-video-status" style="font-size:.82rem;color:var(--ink-soft)"></span>
             </div>
             <input type="text" id="q-video-url" dir="ltr" placeholder="https://..." style="width:100%;padding:7px;border:1px solid var(--line);border-radius:5px;margin-top:6px">
@@ -426,6 +432,35 @@ async function uploadSessionAsset(inp,field,statusId){
   $(urlField).value=url;$(statusId).textContent='✓ اتحفظت، دوس "حفظ الإعدادات" تحت';
 }
 
+/* ---------- delete uploaded media (session-level + per-question) ---------- */
+function storagePathFromUrl(url){
+  if(!url)return null;
+  var marker='/object/public/website-media/';
+  var i=String(url).indexOf(marker);
+  if(i===-1)return null;
+  try{return decodeURIComponent(url.slice(i+marker.length));}catch(e){return null;}
+}
+async function removeStorageFile(url){
+  var path=storagePathFromUrl(url);
+  if(!path)return;
+  try{await sb.storage.from('website-media').remove([path]);}catch(e){}
+}
+async function deleteSessionAsset(field,statusId,fileId,label){
+  var urlField={header_image_url:'s-header-url',footer_image_url:'s-footer-url',sound_url:'s-sound-url',bg_image_url:'s-bg-url'}[field];
+  var cur=$(urlField).value;
+  if(!cur)return;
+  if(!confirm('متأكد عايز تمسح '+label+'؟'))return;
+  await removeStorageFile(cur);
+  $(urlField).value='';
+  $(statusId).textContent='';
+  if($(fileId))$(fileId).value='';
+  if(SESS&&SESS.id){
+    var patch={};patch[field]='';
+    await sb.from('quiz_sessions').update(patch).eq('id',SESS.id);
+    SESS[field]='';
+  }
+}
+
 function renderFields(){
   $('fields-list').innerHTML=FIELDS.map(function(f,i){
     return '<div class="field-row">'+
@@ -567,6 +602,24 @@ async function uploadQVideo(inp){
   if(r.error){$('q-video-status').textContent='خطأ: '+r.error.message;return;}
   var url=sb.storage.from('website-media').getPublicUrl(path).data.publicUrl;
   $('q-video-url').value=url;$('q-video-status').textContent='✓ اتحفظ الفيديو';
+}
+async function deleteQImg(){
+  var cur=$('q-img-url').value;
+  if(!cur)return;
+  if(!confirm('متأكد عايز تمسح الصورة؟'))return;
+  await removeStorageFile(cur);
+  $('q-img-url').value='';$('q-img-status').textContent='';$('q-img-file').value='';
+  var qid=$('q-id').value;
+  if(qid){await sb.from('quiz_questions').update({image_url:''}).eq('id',qid);loadQuestions();}
+}
+async function deleteQVideo(){
+  var cur=$('q-video-url').value;
+  if(!cur)return;
+  if(!confirm('متأكد عايز تمسح الفيديو؟'))return;
+  await removeStorageFile(cur);
+  $('q-video-url').value='';$('q-video-status').textContent='';$('q-video-file').value='';
+  var qid=$('q-id').value;
+  if(qid){await sb.from('quiz_questions').update({video_url:''}).eq('id',qid);loadQuestions();}
 }
 function renderOptEditor(opts,correct){
   var type=$('q-type').value;
