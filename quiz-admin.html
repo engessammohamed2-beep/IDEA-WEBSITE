@@ -180,8 +180,12 @@
         <input type="hidden" id="q-img-url">
         <div class="row" style="margin-top:8px">
           <div style="flex:1;min-width:220px">
-            <label style="font-size:.82rem">لينك فيديو (يوتيوب أو رابط فيديو مباشر — اختياري)</label><br>
-            <input type="text" id="q-video-url" dir="ltr" placeholder="https://..." style="width:100%;padding:7px;border:1px solid var(--line);border-radius:5px">
+            <label style="font-size:.82rem">فيديو (ارفع ملف فيديو من جهازك، أو حط لينك يوتيوب/فيديو مباشر — اختياري)</label><br>
+            <div class="row" style="margin-top:4px">
+              <input type="file" id="q-video-file" accept="video/*" onchange="uploadQVideo(this)">
+              <span id="q-video-status" style="font-size:.82rem;color:var(--ink-soft)"></span>
+            </div>
+            <input type="text" id="q-video-url" dir="ltr" placeholder="https://..." style="width:100%;padding:7px;border:1px solid var(--line);border-radius:5px;margin-top:6px">
           </div>
         </div>
         <div class="row" style="margin-top:8px">
@@ -482,7 +486,7 @@ function editQ(id){
   var q=QUESTIONS.filter(function(x){return x.id===id;})[0];if(!q)return;
   $('q-id').value=q.id;$('q-text').value=q.text||'';$('q-img-url').value=q.image_url||'';
   $('q-img-status').textContent=q.image_url?'فيه صورة مرفوعة':'';
-  $('q-video-url').value=q.video_url||'';
+  $('q-video-url').value=q.video_url||'';$('q-video-status').textContent='';
   $('q-type').value=q.qtype;$('q-timer').value=q.timer_seconds;$('q-reveal').value=q.reveal_mode;
   renderOptEditor(q.options||[],q.correct_option_id);
   $('q-form-title').textContent='تعديل السؤال';
@@ -495,7 +499,7 @@ async function delQ(id){
 }
 function resetQForm(){
   $('q-id').value='';$('q-text').value='';$('q-img-url').value='';$('q-img-status').textContent='';
-  $('q-video-url').value='';
+  $('q-video-url').value='';$('q-video-status').textContent='';
   $('q-type').value='mcq';$('q-timer').value=20;$('q-reveal').value='show_result';
   renderOptEditor();$('q-form-title').textContent='سؤال جديد';
 }
@@ -507,6 +511,15 @@ async function uploadQImg(inp){
   if(r.error){$('q-img-status').textContent='خطأ: '+r.error.message;return;}
   var url=sb.storage.from('website-media').getPublicUrl(path).data.publicUrl;
   $('q-img-url').value=url;$('q-img-status').textContent='✓ اتحفظت الصورة';
+}
+async function uploadQVideo(inp){
+  var f=inp.files[0];if(!f)return;
+  $('q-video-status').textContent='جاري رفع الفيديو...';
+  var path='quiz-video-'+Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9.\-_]/g,'');
+  var r=await sb.storage.from('website-media').upload(path,f,{upsert:true});
+  if(r.error){$('q-video-status').textContent='خطأ: '+r.error.message;return;}
+  var url=sb.storage.from('website-media').getPublicUrl(path).data.publicUrl;
+  $('q-video-url').value=url;$('q-video-status').textContent='✓ اتحفظ الفيديو';
 }
 function renderOptEditor(opts,correct){
   var type=$('q-type').value;
