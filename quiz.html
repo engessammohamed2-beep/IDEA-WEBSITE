@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#14305f">
 <title>أسئلة وإجابات مباشرة</title>
 <style>
+:root{--accent:#E8631E}
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh}
 .wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
@@ -14,7 +15,7 @@ h1{font-size:1.15rem;margin:4px 0 14px}
 input,select,textarea,button{font:inherit}
 .in{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0;color:#111}
 textarea.in{resize:vertical;min-height:80px}
-.btn{background:#E8631E;color:#fff;border:0;border-radius:10px;padding:13px 18px;font-weight:700;width:100%;cursor:pointer}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 18px;font-weight:700;width:100%;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}
 .card{background:#1d3f7a;border-radius:16px;padding:18px;margin:12px 0}
 .muted{opacity:.72;font-size:.88rem}
@@ -22,16 +23,16 @@ textarea.in{resize:vertical;min-height:80px}
 .q-text{font-size:1.15rem;font-weight:700;margin-bottom:10px;line-height:1.5}
 .q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:240px;object-fit:cover}
 .opt{display:block;width:100%;text-align:right;background:#14305f;border:2px solid transparent;color:#fff;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
-.opt.picked{border-color:#E8631E;background:#2a4f8f}
+.opt.picked{border-color:var(--accent);background:#2a4f8f}
 .opt.correct{background:#16803c;border-color:#16803c}
 .opt.wrong{background:#b3261e;border-color:#b3261e}
 .opt:disabled{cursor:default}
 .bar-wrap{margin:6px 0}
 .bar-label{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:3px}
 .bar-track{background:#0f1b33;border-radius:8px;height:14px;overflow:hidden}
-.bar-fill{background:#E8631E;height:100%;width:0;transition:width .5s ease;border-radius:8px}
+.bar-fill{background:var(--accent);height:100%;width:0;transition:width .5s ease;border-radius:8px}
 .bar-fill.correct{background:#16803c}
-.timer{font-size:2.2rem;font-weight:800;text-align:center;margin:6px 0;color:#E8631E}
+.timer{font-size:2.2rem;font-weight:800;text-align:center;margin:6px 0;color:var(--accent)}
 .timer.low{color:#b3261e}
 .badge-ok{background:#16803c;border-radius:10px;padding:10px;text-align:center;font-weight:700;margin-bottom:10px}
 .badge-bad{background:#b3261e;border-radius:10px;padding:10px;text-align:center;font-weight:700;margin-bottom:10px}
@@ -42,11 +43,14 @@ textarea.in{resize:vertical;min-height:80px}
 </head>
 <body>
 <div class="wrap">
+  <img id="headerImg" style="display:none;width:100%;border-radius:12px;margin-bottom:10px">
   <div class="logo">IDEA-EG · أسئلة وإجابات مباشرة</div>
   <div id="app"><div class="center muted" style="padding:40px 0">جاري التحميل...</div></div>
+  <img id="footerImg" style="display:none;width:100%;border-radius:12px;margin-top:14px">
+  <audio id="qSound" preload="auto"></audio>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-js.umd.js"></script>
 <script src="js/supabase-init.js"></script>
 <script>
 var $=function(i){return document.getElementById(i);};
@@ -56,7 +60,26 @@ function uuid(){if(crypto.randomUUID)return crypto.randomUUID();return 'xxxxxxxx
 
 var sb=window.getSupabaseClient();
 var SLUG=qp('s')||'';
-var SESSION=null, DEVICE=null, LAST_QID=null, LAST_REVEAL=null, POLL=null, ANSWERED_LOCAL=false, PICK=null, COUNTDOWN=null;
+var SESSION=null, DEVICE=null, LAST_QID=null, LAST_REVEAL=null, POLL=null, ANSWERED_LOCAL=false, PICK=null, COUNTDOWN=null, FORM_SHOWN=false;
+
+function applyTheme(){
+  if(!SESSION)return;
+  var color=SESSION.theme_color||'#E8631E';
+  document.documentElement.style.setProperty('--accent',color);
+  var hdr=$('headerImg'),ftr=$('footerImg');
+  if(hdr)hdr.style.display='none';if(ftr)ftr.style.display='none';
+  if(SESSION.header_image_url){if(hdr){hdr.src=SESSION.header_image_url;hdr.style.display='block';}}
+  if(SESSION.footer_image_url){if(ftr){ftr.src=SESSION.footer_image_url;ftr.style.display='block';}}
+  if(SESSION.sound_url){
+    var a=$('qSound');
+    if(a&&a.getAttribute('data-src')!==SESSION.sound_url){a.src=SESSION.sound_url;a.setAttribute('data-src',SESSION.sound_url);}
+  }
+}
+function playSound(){
+  var a=$('qSound');
+  if(!a||!a.getAttribute('src'))return;
+  try{a.currentTime=0;var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+}
 
 function deviceKey(sid){return 'quiz_device_'+sid;}
 function getDevice(sid){
@@ -67,12 +90,13 @@ function getDevice(sid){
 
 async function boot(){
   if(!SLUG){$('app').innerHTML='<div class="card center">مفيش لينك جلسة صحيح. امسح الـ QR Code تاني.</div>';return;}
-  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields').eq('slug',SLUG).maybeSingle();
+  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
     $('app').innerHTML='<div class="card center">الجلسة دي لسه ما بدأتش أو مش متاحة دلوقتي.<br><span class="muted">جرب تاني بعد شوية</span></div>';
     setTimeout(boot,5000);return;
   }
   SESSION=r.data;DEVICE=getDevice(SESSION.id);
+  applyTheme();
   startPoll();
 }
 
@@ -91,14 +115,19 @@ async function tick(){
 }
 
 function render(st){
-  if(st.status==='ended'){renderEnded(st);return;}
-  if(!st.registered){renderForm();return;}
+  if(st.status==='ended'){FORM_SHOWN=false;renderEnded(st);return;}
+  if(!st.registered){
+    if(!FORM_SHOWN){renderForm();FORM_SHOWN=true;}
+    return;
+  }
+  FORM_SHOWN=false;
   if(!st.question){
     $('app').innerHTML='<div class="card center"><div style="font-size:1.4rem;margin-bottom:6px">⏳</div>استنى، السؤال الأول هيظهر دلوقتي...</div>';
     LAST_QID=null;return;
   }
   var q=st.question;
-  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__qStart=Date.now();}
+  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__qStart=Date.now();playSound();}
+  else if(st.reveal&&!LAST_REVEAL){playSound();}
   LAST_QID=q.id;LAST_REVEAL=st.reveal;
   renderQuestion(st,q);
 }

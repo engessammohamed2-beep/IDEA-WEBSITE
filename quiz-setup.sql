@@ -17,7 +17,18 @@ create table if not exists public.quiz_sessions(
    {"key":"specialty","label_ar":"التخصص","type":"text","required":true},
    {"key":"email","label_ar":"الإيميل","type":"email","required":false}
  ]'::jsonb,
+ header_image_url text default '',
+ footer_image_url text default '',
+ theme_color text default '#E8631E',
+ sound_url text default '',
  created_at timestamptz default now());
+
+-- run once on an existing database that was created before these columns existed:
+-- alter table public.quiz_sessions
+--   add column if not exists header_image_url text default '',
+--   add column if not exists footer_image_url text default '',
+--   add column if not exists theme_color text default '#E8631E',
+--   add column if not exists sound_url text default '';
 
 create table if not exists public.quiz_questions(
  id uuid primary key default gen_random_uuid(),

@@ -82,6 +82,31 @@
         <div class="row" style="margin-top:10px">
           <label style="font-size:.85rem"><input type="checkbox" id="s-speed" onchange="markDirty()"> نقط إضافية للسرعة في الإجابة</label>
         </div>
+
+        <h3 style="margin-top:22px">شكل صفحة الأسئلة عند الطلبة</h3>
+        <div class="row">
+          <div>
+            <label style="font-size:.82rem">لون الثيم</label><br>
+            <input type="color" id="s-color" value="#E8631E" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer">
+          </div>
+          <div>
+            <label style="font-size:.82rem">صورة الهيدر (فوق)</label><br>
+            <input type="file" id="s-header-file" accept="image/*" onchange="uploadSessionAsset(this,'header_image_url','s-header-status')">
+            <span id="s-header-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
+          </div>
+          <div>
+            <label style="font-size:.82rem">صورة الفوتر (تحت)</label><br>
+            <input type="file" id="s-footer-file" accept="image/*" onchange="uploadSessionAsset(this,'footer_image_url','s-footer-status')">
+            <span id="s-footer-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
+          </div>
+          <div>
+            <label style="font-size:.82rem">صوت يشتغل مع كل سؤال/نتيجة</label><br>
+            <input type="file" id="s-sound-file" accept="audio/*" onchange="uploadSessionAsset(this,'sound_url','s-sound-status')">
+            <span id="s-sound-status" style="font-size:.78rem;color:var(--ink-soft)"></span>
+          </div>
+        </div>
+        <input type="hidden" id="s-header-url"><input type="hidden" id="s-footer-url"><input type="hidden" id="s-sound-url">
+
         <div class="row" style="margin-top:10px">
           <button class="mini-btn" data-s="draft" onclick="setStatus('draft')">مسودة</button>
           <button class="mini-btn" data-s="live" onclick="setStatus('live')">تشغيل (Live)</button>
@@ -97,7 +122,7 @@
 
         <h3 style="margin-top:22px">رابط الدخول / QR Code</h3>
         <div class="qr-box">
-          <canvas id="qrCanvas"></canvas>
+          <img id="qrImg" style="width:160px;height:160px;border-radius:6px;background:#fff">
           <div>
             <div style="font-size:.85rem;word-break:break-all" id="qr-link"></div>
             <div class="row" style="margin-top:8px">
@@ -172,10 +197,11 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-js.umd.js"></script>
 <script src="js/supabase-init.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/qrcode-lib.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/xlsx.full.min.js"></script>
 <script>
 var $=function(i){return document.getElementById(i);};
 function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -237,12 +263,20 @@ async function pickSession(id){
   $('s-title').value=SESS.title||'';
   $('s-doctor').value=SESS.doctor_name||'';
   $('s-speed').checked=!!SESS.speed_scoring;
+  $('s-color').value=SESS.theme_color||'#E8631E';
+  $('s-header-url').value=SESS.header_image_url||'';
+  $('s-header-status').textContent=SESS.header_image_url?'✓ فيه صورة مرفوعة':'';
+  $('s-footer-url').value=SESS.footer_image_url||'';
+  $('s-footer-status').textContent=SESS.footer_image_url?'✓ فيه صورة مرفوعة':'';
+  $('s-sound-url').value=SESS.sound_url||'';
+  $('s-sound-status').textContent=SESS.sound_url?'✓ فيه صوت مرفوع':'';
   FIELDS=SESS.participant_fields||[];
   renderFields();
   updateStatusButtons();
   drawQR();
   tab('setup');
   loadQuestions();
+  resetQForm();
   runTick();
   RUNPOLL=setInterval(runTick,3000);
 }
@@ -261,10 +295,25 @@ async function setStatus(s){
 async function saveSetup(){
   var r=await sb.from('quiz_sessions').update({
     title:$('s-title').value.trim(), doctor_name:$('s-doctor').value.trim(),
-    speed_scoring:$('s-speed').checked, participant_fields:FIELDS
+    speed_scoring:$('s-speed').checked, participant_fields:FIELDS,
+    theme_color:$('s-color').value||'#E8631E',
+    header_image_url:$('s-header-url').value||'',
+    footer_image_url:$('s-footer-url').value||'',
+    sound_url:$('s-sound-url').value||''
   }).eq('id',SESS.id);
   $('setup-msg').textContent=r.error?('خطأ: '+r.error.message):'✓ اتحفظ';
   loadSessions();
+}
+
+async function uploadSessionAsset(inp,field,statusId){
+  var f=inp.files[0];if(!f)return;
+  $(statusId).textContent='جاري الرفع...';
+  var path='quiz-'+field+'-'+Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9.\-_]/g,'');
+  var r=await sb.storage.from('website-media').upload(path,f,{upsert:true});
+  if(r.error){$(statusId).textContent='خطأ: '+r.error.message;return;}
+  var url=sb.storage.from('website-media').getPublicUrl(path).data.publicUrl;
+  var urlField={header_image_url:'s-header-url',footer_image_url:'s-footer-url',sound_url:'s-sound-url'}[field];
+  $(urlField).value=url;$(statusId).textContent='✓ اتحفظت، دوس "حفظ الإعدادات" تحت';
 }
 
 function renderFields(){
@@ -290,11 +339,12 @@ function removeField(i){FIELDS.splice(i,1);renderFields();}
 function drawQR(){
   var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz.html')+'?s='+encodeURIComponent(SESS.slug);
   $('qr-link').textContent=url;
-  QRCode.toCanvas($('qrCanvas'),url,{width:160},function(){});
+  var dataUrl=window.qrDataUrl(url,220);
+  $('qrImg').src=dataUrl;$('qrImg').setAttribute('data-url',dataUrl);
 }
 function copyLink(){navigator.clipboard.writeText($('qr-link').textContent);}
 function downloadQR(){
-  var a=document.createElement('a');a.download='qr-'+SESS.slug+'.png';a.href=$('qrCanvas').toDataURL();a.click();
+  var a=document.createElement('a');a.download='qr-'+SESS.slug+'.png';a.href=$('qrImg').getAttribute('data-url');a.click();
 }
 
 /* ---------- Questions ---------- */
