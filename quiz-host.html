@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>شاشة الدكتور | Live Q&amp;A</title>
+<link rel="icon" href="images/favicon-32.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+.card{background:#1d3f7a;border-radius:16px;padding:18px;margin:12px 0}
+h2{margin:6px 0 2px}
+h3{margin:0 0 10px}
+.muted{opacity:.72;font-size:.88rem}
+.tag{display:inline-block;background:#E8631E;color:#fff;border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:700;margin-inline-end:6px}
+.tag.next{background:#2a4f8f}
+input,textarea,select,button{font:inherit}
+.in{width:100%;padding:10px;border-radius:8px;border:0;margin:5px 0;color:#111}
+textarea.in{min-height:60px;resize:vertical}
+.opt-row{display:flex;gap:8px;align-items:center;margin:5px 0}
+.opt-row input[type=text]{flex:1;padding:8px;border-radius:8px;border:0;color:#111}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#E8631E;color:#fff;border:0;border-radius:10px;padding:13px 16px;font-weight:700;cursor:pointer}
+.btn.big{flex:1;font-size:1.1rem}
+.btn.secondary{background:#2a4f8f}
+.btn.danger{background:#b3261e}
+.btn:disabled{opacity:.45;cursor:default}
+.timer-big{font-size:2rem;font-weight:800;color:#E8631E;text-align:center;margin:4px 0}
+.stat{font-size:.85rem;color:#cfd9ef}
+.q-text-view{font-size:1.1rem;font-weight:700;margin:6px 0;line-height:1.5}
+.opt-view{background:#14305f;border-radius:10px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between}
+.opt-view.correct{background:#16803c}
+.err{color:#ffb4ab;font-size:.85rem;min-height:1.2em}
+.msg{color:#9fe8b0;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="app"><div class="card center muted">جاري التحميل...</div></div>
+</div>
+
+<script src="js/supabase-js.umd.js"></script>
+<script src="js/supabase-init.js"></script>
+<script>
+var $=function(i){return document.getElementById(i);};
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function qp(k){return new URLSearchParams(location.search).get(k);}
+var sb=window.getSupabaseClient();
+var SLUG=qp('s')||'', TOKEN=qp('t')||'';
+var SID=null, ST=null, POLL=null, EDIT_NEXT=null, BUSY=false, TIMER_IV=null, NEXT_RENDERED_ID='__none__';
+
+async function boot(){
+  if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">اللينك ده ناقص. خد اللينك الصح من لوحة التحكم.</div>';return;}
+  var r=await sb.from('quiz_sessions').select('id').eq('slug',SLUG).maybeSingle();
+  if(r.error||!r.data){$('app').innerHTML='<div class="card center">الجلسة دي مش موجودة.</div>';return;}
+  SID=r.data.id;
+  $('app').innerHTML='<div id="topBox"></div><div id="nextBox"></div>';
+  tick();
+  POLL=setInterval(tick,3000);
+}
+
+async function tick(){
+  var r=await sb.rpc('host_get_state',{p_session:SID,p_token:TOKEN});
+  if(r.error){return;}
+  if(r.data.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">مفيش صلاحية — اللينك غلط أو قديم.</div>';return;}
+  ST=r.data;
+  render();
+}
+
+function render(){
+  if(!ST)return;
+  renderTop();
+  renderNext();
+}
+
+function renderTop(){
+  var html='<div class="card">'+
+    '<h2 style="margin:0">'+h(ST.title||'')+'</h2>'+
+    (ST.doctor_name?'<div class="muted">المحاضر: '+h(ST.doctor_name)+'</div>':'')+
+    '<div class="stat" style="margin-top:8px">مسجّلين: <b>'+ST.total_participants+'</b> &nbsp;·&nbsp; جاوبوا على السؤال الحالي: <b>'+ST.answered_current+'</b> &nbsp;·&nbsp; الحالة: <b>'+({draft:'مسودة',live:'شغالة',ended:'خلصت'}[ST.status]||ST.status)+'</b></div>'+
+  '</div>';
+
+  html+='<div class="card">'+
+    '<span class="tag">السؤال الحالي (اللي الطلبة بيشوفوه دلوقتي)</span>';
+  if(!ST.current_question){
+    html+='<div class="muted" style="margin-top:10px">لسه مفيش سؤال شغال.</div>';
+  }else{
+    var q=ST.current_question;
+    if(ST.deadline&&!ST.reveal){
+      html+='<div class="timer-big" id="hostTimer">--</div>';
+    }
+    html+='<div class="q-text-view">'+h(q.text)+'</div>';
+    if(q.image_url)html+='<img src="'+h(q.image_url)+'" style="max-width:220px;border-radius:10px;margin-bottom:8px">';
+    if(q.qtype!=='open'){
+      html+=(q.options||[]).map(function(o){
+        return '<div class="opt-view'+(o.id===q.correct_option_id?' correct':'')+'">'+h(o.text)+(o.id===q.correct_option_id?' ✓':'')+'</div>';
+      }).join('');
+    }
+  }
+  html+='<div class="row" style="margin-top:12px">'+
+    '<button class="btn secondary" onclick="act(\'prev\')" '+(!ST.current_question?'disabled':'')+'>◀ السؤال السابق</button>'+
+    '<button class="btn secondary" onclick="act(\'reveal\')" '+(!ST.current_question||ST.reveal?'disabled':'')+'>إظهار النتيجة الآن</button>'+
+    '<button class="btn danger" onclick="act(\'end\')" '+(ST.status==='ended'?'disabled':'')+'>إنهاء الجلسة</button>'+
+  '</div></div>';
+
+  $('topBox').innerHTML=html;
+
+  if(TIMER_IV){clearInterval(TIMER_IV);TIMER_IV=null;}
+  if(ST.current_question&&ST.deadline&&!ST.reveal){
+    var deadline=new Date(ST.deadline).getTime();
+    var box=$('hostTimer');
+    function upd(){if(!box)return;var left=Math.max(0,Math.ceil((deadline-Date.now())/1000));box.textContent=left;}
+    upd();TIMER_IV=setInterval(upd,500);
+  }
+}
+
+/* Rebuilt only when the "next" question's id changes — never on a routine
+   poll tick — so the doctor's typing/edits in it are never wiped mid-keystroke. */
+function renderNext(){
+  var n=ST.next_question;
+  var nid=n?n.id:'__none__';
+  if(nid===NEXT_RENDERED_ID)return;
+  NEXT_RENDERED_ID=nid;
+
+  var html='<div class="card">'+
+    '<span class="tag next">السؤال الجاي — تقدر تعدله قبل ما يظهر للطلبة</span>';
+  if(!n){
+    html+='<div class="muted" style="margin-top:10px">مفيش سؤال بعد كده.</div>';
+  }else{
+    EDIT_NEXT=JSON.parse(JSON.stringify(n));
+    html+='<label class="muted" style="font-size:.8rem">نص السؤال</label>'+
+      '<textarea class="in" id="hNextText" oninput="EDIT_NEXT.text=this.value">'+h(EDIT_NEXT.text)+'</textarea>';
+    if(EDIT_NEXT.qtype!=='open'){
+      html+='<div id="hOptEditor">'+EDIT_NEXT.options.map(function(o,i){
+        return '<div class="opt-row">'+
+          '<input type="text" value="'+h(o.text)+'" oninput="EDIT_NEXT.options['+i+'].text=this.value">'+
+          '<label style="font-size:.8rem;white-space:nowrap"><input type="radio" name="hCorrect" '+(EDIT_NEXT.correct_option_id===o.id?'checked':'')+' onchange="EDIT_NEXT.correct_option_id=\''+h(o.id)+'\'"> الصح</label>'+
+        '</div>';
+      }).join('')+'</div>';
+    }else{
+      html+='<div class="muted" style="font-size:.82rem">سؤال إجابة مفتوحة — مفيش اختيارات</div>';
+    }
+    html+='<div class="row" style="margin-top:6px">'+
+      '<div><label class="muted" style="font-size:.8rem">مدة العداد (ثانية)</label><br><input type="number" class="in" style="width:90px" value="'+EDIT_NEXT.timer_seconds+'" oninput="EDIT_NEXT.timer_seconds=parseInt(this.value,10)||15"></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:12px">'+
+      '<button class="btn secondary" onclick="saveNext()">حفظ التعديل</button>'+
+      '<button class="btn big" onclick="act(\'next\')">ابدأ السؤال ده ▶</button>'+
+    '</div>'+
+    '<div class="err" id="hostErr"></div><div class="msg" id="hostMsg"></div>';
+  }
+  html+='</div>';
+  $('nextBox').innerHTML=html;
+}
+
+async function saveNext(){
+  if(!EDIT_NEXT||BUSY)return;BUSY=true;
+  $('hostErr').textContent='';$('hostMsg').textContent='';
+  var opts=EDIT_NEXT.qtype==='open'?null:EDIT_NEXT.options;
+  var correct=EDIT_NEXT.qtype==='open'?null:EDIT_NEXT.correct_option_id;
+  var r=await sb.rpc('host_save_question',{p_session:SID,p_token:TOKEN,p_question:EDIT_NEXT.id,p_text:EDIT_NEXT.text,p_options:opts,p_correct:correct,p_timer:EDIT_NEXT.timer_seconds,p_reveal_mode:EDIT_NEXT.reveal_mode});
+  BUSY=false;
+  if(r.error||!r.data||r.data.error){$('hostErr').textContent='حصل خطأ، جرب تاني';return;}
+  $('hostMsg').textContent='✓ اتحفظ';
+  tick();
+}
+
+async function act(action){
+  if(BUSY)return;BUSY=true;
+  if(action==='end'&&!confirm('متأكد عايز تنهي الجلسة؟'))
+  {BUSY=false;return;}
+  var fn={next:'host_next',prev:'host_prev',reveal:'host_reveal',end:'host_end'}[action];
+  var r=await sb.rpc(fn,{p_session:SID,p_token:TOKEN});
+  BUSY=false;
+  if(action==='next')EDIT_NEXT=null;
+  tick();
+}
+
+boot();
+</script>
+</body>
+</html>

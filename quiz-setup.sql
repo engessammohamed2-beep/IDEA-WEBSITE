@@ -21,6 +21,7 @@ create table if not exists public.quiz_sessions(
  footer_image_url text default '',
  theme_color text default '#E8631E',
  sound_url text default '',
+ host_token text default encode(gen_random_bytes(8),'hex'),
  created_at timestamptz default now());
 
 -- run once on an existing database that was created before these columns existed:
@@ -28,7 +29,10 @@ create table if not exists public.quiz_sessions(
 --   add column if not exists header_image_url text default '',
 --   add column if not exists footer_image_url text default '',
 --   add column if not exists theme_color text default '#E8631E',
---   add column if not exists sound_url text default '';
+--   add column if not exists sound_url text default '',
+--   add column if not exists host_token text default encode(gen_random_bytes(8),'hex');
+-- update public.quiz_sessions set host_token = encode(gen_random_bytes(8),'hex') where host_token is null or host_token = '';
+-- create unique index if not exists quiz_sessions_host_token_idx on public.quiz_sessions(host_token);
 
 create table if not exists public.quiz_questions(
  id uuid primary key default gen_random_uuid(),
@@ -221,3 +225,131 @@ end $$;
 grant execute on function public.register_quiz_participant(uuid,text,jsonb) to anon, authenticated;
 grant execute on function public.get_quiz_public_state(uuid,text) to anon, authenticated;
 grant execute on function public.submit_quiz_answer(uuid,text,uuid,text,text,int) to anon, authenticated;
+
+-- ---------- doctor/host screen RPCs (token-authorized, no Supabase Auth needed) ----------
+
+create or replace function public.host_get_state(p_session uuid, p_token text)
+returns json language plpgsql security definer set search_path=public as $$
+declare s quiz_sessions; cur quiz_questions; nxt quiz_questions; total int := 0; answered int := 0;
+begin
+ select * into s from quiz_sessions where id=p_session;
+ if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+  return json_build_object('error','forbidden');
+ end if;
+
+ if s.current_question_id is not null then
+  select * into cur from quiz_questions where id=s.current_question_id;
+ end if;
+
+ select * into nxt from quiz_questions where session_id=p_session
+   and (s.current_question_id is null or sort_order > (select sort_order from quiz_questions where id=s.current_question_id))
+ order by sort_order asc limit 1;
+
+ select count(*) into total from quiz_participants where session_id=p_session;
+ if cur.id is not null then
+  select count(*) into answered from quiz_answers where question_id=cur.id;
+ end if;
+
+ return json_build_object(
+  'status', s.status, 'title', s.title, 'doctor_name', s.doctor_name,
+  'reveal', s.reveal, 'deadline', s.current_deadline,
+  'total_participants', total, 'answered_current', answered,
+  'current_question', case when cur.id is not null then json_build_object(
+    'id',cur.id,'text',cur.text,'image_url',cur.image_url,'qtype',cur.qtype,
+    'options',cur.options,'correct_option_id',cur.correct_option_id,
+    'timer_seconds',cur.timer_seconds,'reveal_mode',cur.reveal_mode
+  ) else null end,
+  'next_question', case when nxt.id is not null then json_build_object(
+    'id',nxt.id,'text',nxt.text,'image_url',nxt.image_url,'qtype',nxt.qtype,
+    'options',nxt.options,'correct_option_id',nxt.correct_option_id,
+    'timer_seconds',nxt.timer_seconds,'reveal_mode',nxt.reveal_mode
+  ) else null end
+ );
+end $$;
+
+create or replace function public.host_save_question(p_session uuid, p_token text, p_question uuid, p_text text, p_options jsonb, p_correct text, p_timer int, p_reveal_mode text)
+returns json language plpgsql security definer set search_path=public as $$
+declare s quiz_sessions;
+begin
+ select * into s from quiz_sessions where id=p_session;
+ if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+  return json_build_object('error','forbidden');
+ end if;
+ update quiz_questions set
+  text=coalesce(p_text,text),
+  options=coalesce(p_options,options),
+  correct_option_id=p_correct,
+  timer_seconds=coalesce(p_timer,timer_seconds),
+  reveal_mode=coalesce(p_reveal_mode,reveal_mode)
+ where id=p_question and session_id=p_session;
+ if not found then return json_build_object('error','not_found'); end if;
+ return json_build_object('ok',true);
+end $$;
+
+create or replace function public.host_next(p_session uuid, p_token text)
+returns json language plpgsql security definer set search_path=public as $$
+declare s quiz_sessions; nxt quiz_questions;
+begin
+ select * into s from quiz_sessions where id=p_session;
+ if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+  return json_build_object('error','forbidden');
+ end if;
+ select * into nxt from quiz_questions where session_id=p_session
+   and (s.current_question_id is null or sort_order > (select sort_order from quiz_questions where id=s.current_question_id))
+ order by sort_order asc limit 1;
+ if nxt.id is null then return json_build_object('error','no_more'); end if;
+ update quiz_sessions set current_question_id=nxt.id, reveal=false,
+  current_deadline=now()+ (nxt.timer_seconds || ' seconds')::interval, status='live'
+ where id=p_session;
+ return json_build_object('ok',true);
+end $$;
+
+create or replace function public.host_prev(p_session uuid, p_token text)
+returns json language plpgsql security definer set search_path=public as $$
+declare s quiz_sessions; prv quiz_questions;
+begin
+ select * into s from quiz_sessions where id=p_session;
+ if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+  return json_build_object('error','forbidden');
+ end if;
+ if s.current_question_id is null then return json_build_object('error','no_prev'); end if;
+ select * into prv from quiz_questions where session_id=p_session
+   and sort_order < (select sort_order from quiz_questions where id=s.current_question_id)
+ order by sort_order desc limit 1;
+ if prv.id is null then return json_build_object('error','no_prev'); end if;
+ update quiz_sessions set current_question_id=prv.id, reveal=false,
+  current_deadline=now()+ (prv.timer_seconds || ' seconds')::interval
+ where id=p_session;
+ return json_build_object('ok',true);
+end $$;
+
+create or replace function public.host_reveal(p_session uuid, p_token text)
+returns json language plpgsql security definer set search_path=public as $$
+declare s quiz_sessions;
+begin
+ select * into s from quiz_sessions where id=p_session;
+ if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+  return json_build_object('error','forbidden');
+ end if;
+ update quiz_sessions set reveal=true where id=p_session;
+ return json_build_object('ok',true);
+end $$;
+
+create or replace function public.host_end(p_session uuid, p_token text)
+returns json language plpgsql security definer set search_path=public as $$
+declare s quiz_sessions;
+begin
+ select * into s from quiz_sessions where id=p_session;
+ if not found or coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'') then
+  return json_build_object('error','forbidden');
+ end if;
+ update quiz_sessions set status='ended', reveal=true where id=p_session;
+ return json_build_object('ok',true);
+end $$;
+
+grant execute on function public.host_get_state(uuid,text) to anon, authenticated;
+grant execute on function public.host_save_question(uuid,text,uuid,text,jsonb,text,int,text) to anon, authenticated;
+grant execute on function public.host_next(uuid,text) to anon, authenticated;
+grant execute on function public.host_prev(uuid,text) to anon, authenticated;
+grant execute on function public.host_reveal(uuid,text) to anon, authenticated;
+grant execute on function public.host_end(uuid,text) to anon, authenticated;

@@ -120,7 +120,7 @@
         <div id="fields-list"></div>
         <button class="mini-btn" onclick="addField()">+ إضافة حقل</button>
 
-        <h3 style="margin-top:22px">رابط الدخول / QR Code</h3>
+        <h3 style="margin-top:22px">رابط الدخول / QR Code (للطلبة)</h3>
         <div class="qr-box">
           <img id="qrImg" style="width:160px;height:160px;border-radius:6px;background:#fff">
           <div>
@@ -130,6 +130,13 @@
               <button class="mini-btn" onclick="downloadQR()">تحميل QR</button>
             </div>
           </div>
+        </div>
+
+        <h3 style="margin-top:22px">رابط شاشة الدكتور / المحاضر</h3>
+        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">ادّي اللينك ده للدكتور — بيشوف السؤال الحالي، ويقدر يعدّل على السؤال الجاي قبل ما يظهر للطلبة، ويدوس "ابدأ السؤال ده" عشان يبان. مفيهوش تسجيل دخول، خليه بينك وبين الدكتور بس.</p>
+        <div style="font-size:.85rem;word-break:break-all" id="host-link"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="mini-btn" onclick="copyHostLink()">نسخ لينك الدكتور</button>
         </div>
       </div>
 
@@ -341,8 +348,11 @@ function drawQR(){
   $('qr-link').textContent=url;
   var dataUrl=window.qrDataUrl(url,220);
   $('qrImg').src=dataUrl;$('qrImg').setAttribute('data-url',dataUrl);
+  var hostUrl=location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz-host.html')+'?s='+encodeURIComponent(SESS.slug)+'&t='+encodeURIComponent(SESS.host_token||'');
+  $('host-link').textContent=hostUrl;
 }
 function copyLink(){navigator.clipboard.writeText($('qr-link').textContent);}
+function copyHostLink(){navigator.clipboard.writeText($('host-link').textContent);}
 function downloadQR(){
   var a=document.createElement('a');a.download='qr-'+SESS.slug+'.png';a.href=$('qrImg').getAttribute('data-url');a.click();
 }
