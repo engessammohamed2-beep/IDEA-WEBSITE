@@ -35,6 +35,9 @@
 .wheel-pointer{position:absolute;top:50%;right:-14px;transform:translateY(-50%);width:0;height:0;border-top:16px solid transparent;border-bottom:16px solid transparent;border-right:26px solid #ccc;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
 .wheel-hint{text-align:center;color:#fff;margin-top:14px;font-size:1rem;line-height:1.6;min-height:1.6em}
 .wheel-stage:fullscreen .wheel-hint,.wheel-stage:-webkit-full-screen .wheel-hint{font-size:1.6rem}
+.wheel-btn{border:2px solid #fff;background:transparent;color:#fff;padding:10px 18px;border-radius:8px;font-size:.9rem;font-weight:700;cursor:pointer;line-height:1.5;text-align:center}
+.wheel-btn-primary{background:#E8631E;border-color:#E8631E}
+.wheel-stage:fullscreen .wheel-btn,.wheel-stage:-webkit-full-screen .wheel-btn{font-size:1.3rem;padding:16px 26px}
 .qr-box{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
@@ -247,17 +250,22 @@
         <p class="lead" style="font-size:.88rem">بتختار عشوائي من كل اللي جاوبوا كل الأسئلة صح 100%.</p>
         <div class="row" style="align-items:flex-end;gap:10px">
           <div><label style="font-size:.82rem">مدة اللف (ثانية)</label><br>
-            <input type="number" id="wheel-duration" value="6" min="3" max="30" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:5px">
+            <input type="number" id="wheel-duration" min="3" max="30" value="6" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:5px">
           </div>
-          <button class="mini-btn" onclick="toggleWheelFullscreen()">⛶ ملء الشاشة</button>
-          <button class="mini-btn primary" onclick="spinWheel()">▶ ابدأ اللف</button>
         </div>
+        <!-- note: the fullscreen/start buttons live INSIDE #wheelStage (not here) because once the
+             browser puts #wheelStage into fullscreen, only elements inside it stay visible/clickable —
+             a button placed outside it would disappear the moment fullscreen starts. -->
         <div class="wheel-stage" id="wheelStage">
           <div class="wheel-wrap">
             <canvas id="wheelCanvas" width="460" height="460"></canvas>
             <div class="wheel-pointer"></div>
           </div>
           <div class="wheel-hint" id="wheelHint"></div>
+          <div class="row wheel-controls" style="margin-top:16px;justify-content:center">
+            <button class="wheel-btn" onclick="toggleWheelFullscreen()">⛶ ملء الشاشة<br><span dir="ltr" style="font-size:.75em;opacity:.8">Fullscreen</span></button>
+            <button class="wheel-btn wheel-btn-primary" onclick="spinWheel()">▶ ابدأ اللف<br><span dir="ltr" style="font-size:.75em;opacity:.9">Start Spin</span></button>
+          </div>
         </div>
 
         <h3 style="margin-top:22px">تصدير النتائج</h3>
@@ -667,7 +675,7 @@ function tot_open(a){return a.length;}
 async function renderPerfect(){
   var gradedIds={};QUESTIONS.forEach(function(q){if(q.qtype!=='open'&&q.qtype!=='poll')gradedIds[q.id]=true;});
   var qCount=Object.keys(gradedIds).length;
-  if(!qCount){$('st-perfect').textContent=0;return;}
+  if(!qCount){$('st-perfect').textContent=0;window._perfectIds=[];refreshWheelPreview();return;}
   var r=await sb.from('quiz_answers').select('participant_id,question_id,is_correct').eq('session_id',SESS.id);
   var rows=(r.data||[]).filter(function(a){return gradedIds[a.question_id];});
   var byP={};
@@ -675,6 +683,24 @@ async function renderPerfect(){
   var perfect=Object.keys(byP).filter(function(p){return byP[p].t===qCount&&byP[p].c===qCount;});
   $('st-perfect').textContent=perfect.length;
   window._perfectIds=perfect;
+  refreshWheelPreview();
+}
+
+/* keeps the wheel showing the current eligible names even before anyone goes fullscreen,
+   so it's visibly "alive" — redraws only when the eligible list actually changes, and
+   never while a spin animation is in progress. */
+var WHEEL_SPINNING=false;
+var WHEEL_PREVIEW_KEY=null;
+async function refreshWheelPreview(){
+  if(WHEEL_SPINNING||!$('wheelCanvas'))return;
+  var ids=window._perfectIds||[];
+  var key=ids.slice().sort().join(',');
+  if(key===WHEEL_PREVIEW_KEY)return;
+  WHEEL_PREVIEW_KEY=key;
+  if(!ids.length){drawWheel([]);setWheelHint('noWinners');return;}
+  var parts=(await sb.from('quiz_participants').select('id,name').in('id',ids)).data||[];
+  drawWheel(parts.map(function(p){return p.name;}));
+  setWheelHint('clickToSpin');
 }
 
 /* ---------- Lucky wheel: real spinning circle (canvas) + sound (Web Audio, no file/CDN) ---------- */
@@ -792,6 +818,7 @@ async function spinWheel(){
   var parts=(await sb.from('quiz_participants').select('id,name').in('id',ids)).data||[];
   if(!parts.length){setWheelHint('noWinners');return;}
 
+  WHEEL_SPINNING=true;
   drawWheel(parts.map(function(p){return p.name;}));
   setWheelHint('',true);
 
@@ -801,6 +828,7 @@ async function spinWheel(){
 
   wheelTicks(durSec);
   spinWheelTo(winnerIndex,parts.length,durSec,function(){
+    WHEEL_SPINNING=false;
     wheelWinFanfare();
     setWheelHint('<div style="font-size:1.3em">🎉 '+h(parts[winnerIndex].name)+' 🎉</div>'+WT('congrats'),true);
   });
