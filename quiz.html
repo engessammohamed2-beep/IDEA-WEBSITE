@@ -21,7 +21,9 @@ textarea.in{resize:vertical;min-height:80px}
 .muted{opacity:.72;font-size:.88rem}
 .center{text-align:center}
 .q-text{font-size:1.15rem;font-weight:700;margin-bottom:10px;line-height:1.5}
-.q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:240px;object-fit:cover}
+.q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:420px;object-fit:contain;background:#0a1628}
+.q-video{width:100%;border-radius:12px;margin-bottom:12px;max-height:420px;background:#000}
+.team-badge{display:inline-block;background:#2a4f8f;border-radius:20px;padding:4px 14px;font-size:.8rem;margin-bottom:10px}
 .opt{display:block;width:100%;text-align:start;background:#14305f;border:2px solid transparent;color:#fff;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
 .opt.picked{border-color:var(--accent);background:#2a4f8f}
 .opt.correct{background:#16803c;border-color:#16803c}
@@ -69,6 +71,8 @@ var I18N={
   enterBtn:{ar:'دخول',en:'Join'},
   pleaseFill:{ar:'من فضلك املأ: ',en:'Please fill in: '},
   genericError:{ar:'حصل خطأ، جرب تاني',en:'Something went wrong, try again'},
+  registrationClosed:{ar:'التسجيل مقفول دلوقتي، كلم المنظمين.',en:'Registration is closed now — please contact the organizers.'},
+  teamLabel:{ar:'فريق: ',en:'Team: '},
   yourAnswer:{ar:'إجابتك: ',en:'Your answer: '},
   sentAnswers:{ar:'تم إرسال ',en:'Submitted '},
   answersWord:{ar:' إجابة',en:' answers'},
@@ -95,7 +99,8 @@ function applyLangDir(){
 
 var sb=window.getSupabaseClient();
 var SLUG=qp('s')||'';
-var SESSION=null, DEVICE=null, LAST_QID=null, LAST_REVEAL=null, POLL=null, ANSWERED_LOCAL=false, PICK=null, COUNTDOWN=null, FORM_SHOWN=false;
+var TEAM_SLUG=qp('team')||'';
+var SESSION=null, DEVICE=null, LAST_QID=null, LAST_REVEAL=null, POLL=null, ANSWERED_LOCAL=false, PICK=null, COUNTDOWN=null, FORM_SHOWN=false, TEAM_NAME=null;
 
 function applyTheme(){
   if(!SESSION)return;
@@ -132,7 +137,7 @@ function getDevice(sid){
 
 async function boot(){
   if(!SLUG){$('app').innerHTML='<div class="card center">'+T('noLink')+'</div>';return;}
-  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang').eq('slug',SLUG).maybeSingle();
+  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang,registration_minutes,live_started_at').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
     $('app').innerHTML='<div class="card center">'+T('notStarted')+'<br><span class="muted">'+T('tryAgainSoon')+'</span></div>';
     setTimeout(boot,5000);return;
@@ -164,7 +169,7 @@ function render(st){
   }
   FORM_SHOWN=false;
   if(!st.question){
-    $('app').innerHTML='<div class="card center"><div style="font-size:1.4rem;margin-bottom:6px">⏳</div>'+T('waitingFirst')+'</div>';
+    $('app').innerHTML='<div class="card center">'+teamBadgeHtml()+'<div style="font-size:1.4rem;margin-bottom:6px">⏳</div>'+T('waitingFirst')+'</div>';
     LAST_QID=null;return;
   }
   var q=st.question;
@@ -195,20 +200,36 @@ window.submitReg=async function(){
     if(f.required&&!data[f.key]){$('regErr').textContent=T('pleaseFill')+(f.label_ar||f.key);return;}
   }
   $('regErr').textContent='';
-  var r=await sb.rpc('register_quiz_participant',{p_session:SESSION.id,p_device:DEVICE,p_data:data});
-  if(r.error||!r.data||r.data.error){$('regErr').textContent=T('genericError');return;}
+  var r=await sb.rpc('register_quiz_participant',{p_session:SESSION.id,p_device:DEVICE,p_data:data,p_team_slug:TEAM_SLUG});
+  if(r.error||!r.data||r.data.error){
+    $('regErr').textContent=(r.data&&r.data.error==='registration_closed')?T('registrationClosed'):T('genericError');
+    return;
+  }
+  if(r.data.team_name)TEAM_NAME=r.data.team_name;
   tick();
 };
 
 function fmtSecs(s){return s<0?0:s;}
+function teamBadgeHtml(){return TEAM_NAME?'<div class="team-badge">'+T('teamLabel')+h(TEAM_NAME)+'</div>':'';}
+function mediaHtml(q){
+  var out='';
+  if(q.image_url)out+='<img class="q-img" src="'+h(q.image_url)+'">';
+  if(q.video_url){
+    var yt=q.video_url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]{6,})/);
+    if(yt)out+='<iframe class="q-video" src="https://www.youtube.com/embed/'+h(yt[1])+'" frameborder="0" allow="autoplay;encrypted-media" allowfullscreen></iframe>';
+    else out+='<video class="q-video" src="'+h(q.video_url)+'" controls></video>';
+  }
+  return out;
+}
 
 function renderQuestion(st,q){
   var deadline=st.deadline?new Date(st.deadline).getTime():null;
   var showTimer=SESSION.show_timer!==false;
   var html='<div class="card">';
+  html+=teamBadgeHtml();
   if(deadline&&!st.reveal&&showTimer)html+='<div class="timer" id="timerBox">--</div>';
   html+='<div class="q-text">'+h(q.text)+'</div>';
-  if(q.image_url)html+='<img class="q-img" src="'+h(q.image_url)+'">';
+  html+=mediaHtml(q);
 
   if(q.qtype==='open'){
     if(st.my_answer){
@@ -224,7 +245,9 @@ function renderQuestion(st,q){
     html+=opts.map(function(o){
       var cls='opt';
       if(st.reveal){
-        if(o.id===q.correct_option_id)cls+=' correct';
+        if(q.qtype==='poll'){
+          if(PICK===o.id)cls+=' picked';
+        }else if(o.id===q.correct_option_id)cls+=' correct';
         else if(PICK===o.id)cls+=' wrong';
       }else if(PICK===o.id)cls+=' picked';
       var dis=(st.reveal||st.my_answer)?' disabled':'';

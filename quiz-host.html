@@ -67,6 +67,7 @@ var I18N={
   correctLabel:{ar:'الصح',en:'Correct'},
   openNote:{ar:'سؤال إجابة مفتوحة — مفيش اختيارات',en:'Open-text question — no options'},
   timerLabel:{ar:'مدة العداد (ثانية)',en:'Timer duration (seconds)'},
+  videoUrlLabel:{ar:'رابط فيديو (اختياري)',en:'Video URL (optional)'},
   saveBtn:{ar:'حفظ التعديل',en:'Save changes'},
   startBtn:{ar:'ابدأ السؤال ده ▶',en:'Start this question ▶'},
   savedMsg:{ar:'✓ اتحفظ',en:'✓ Saved'},
@@ -115,6 +116,17 @@ function render(){
   renderNext();
 }
 
+function hostMediaVideoHtml(url){
+  if(!url)return'';
+  var ytId=null;
+  var m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{6,})/);
+  if(m)ytId=m[1];
+  if(ytId){
+    return '<div style="max-width:220px;margin-bottom:8px"><iframe width="220" height="124" style="border-radius:10px;border:0" src="https://www.youtube.com/embed/'+ytId+'" allow="autoplay;encrypted-media" allowfullscreen></iframe></div>';
+  }
+  return '<video src="'+h(url)+'" controls style="max-width:220px;border-radius:10px;margin-bottom:8px;background:#000"></video>';
+}
+
 function renderTop(){
   var html='<div class="card">'+
     '<h2 style="margin:0">'+h(ST.title||'')+'</h2>'+
@@ -133,7 +145,12 @@ function renderTop(){
     }
     html+='<div class="q-text-view">'+h(q.text)+'</div>';
     if(q.image_url)html+='<img src="'+h(q.image_url)+'" style="max-width:220px;border-radius:10px;margin-bottom:8px">';
-    if(q.qtype!=='open'){
+    if(q.video_url)html+=hostMediaVideoHtml(q.video_url);
+    if(q.qtype==='poll'){
+      html+=(q.options||[]).map(function(o){
+        return '<div class="opt-view">'+h(o.text)+'</div>';
+      }).join('');
+    }else if(q.qtype!=='open'){
       html+=(q.options||[]).map(function(o){
         return '<div class="opt-view'+(o.id===q.correct_option_id?' correct':'')+'">'+h(o.text)+(o.id===q.correct_option_id?' ✓':'')+'</div>';
       }).join('');
@@ -172,7 +189,13 @@ function renderNext(){
     EDIT_NEXT=JSON.parse(JSON.stringify(n));
     html+='<label class="muted" style="font-size:.8rem">'+T('questionTextLabel')+'</label>'+
       '<textarea class="in" id="hNextText" oninput="EDIT_NEXT.text=this.value">'+h(EDIT_NEXT.text)+'</textarea>';
-    if(EDIT_NEXT.qtype!=='open'){
+    if(EDIT_NEXT.qtype==='poll'){
+      html+='<div id="hOptEditor">'+EDIT_NEXT.options.map(function(o,i){
+        return '<div class="opt-row">'+
+          '<input type="text" value="'+h(o.text)+'" oninput="EDIT_NEXT.options['+i+'].text=this.value">'+
+        '</div>';
+      }).join('')+'</div>';
+    }else if(EDIT_NEXT.qtype!=='open'){
       html+='<div id="hOptEditor">'+EDIT_NEXT.options.map(function(o,i){
         return '<div class="opt-row">'+
           '<input type="text" value="'+h(o.text)+'" oninput="EDIT_NEXT.options['+i+'].text=this.value">'+
@@ -182,6 +205,8 @@ function renderNext(){
     }else{
       html+='<div class="muted" style="font-size:.82rem">'+T('openNote')+'</div>';
     }
+    html+='<label class="muted" style="font-size:.8rem">'+T('videoUrlLabel')+'</label><br>'+
+      '<input type="text" class="in" id="hNextVideo" value="'+h(EDIT_NEXT.video_url||'')+'" oninput="EDIT_NEXT.video_url=this.value">';
     html+='<div class="row" style="margin-top:6px">'+
       '<div><label class="muted" style="font-size:.8rem">'+T('timerLabel')+'</label><br><input type="number" class="in" style="width:90px" value="'+EDIT_NEXT.timer_seconds+'" oninput="EDIT_NEXT.timer_seconds=parseInt(this.value,10)||15"></div>'+
     '</div>'+
@@ -199,8 +224,8 @@ async function saveNext(){
   if(!EDIT_NEXT||BUSY)return;BUSY=true;
   $('hostErr').textContent='';$('hostMsg').textContent='';
   var opts=EDIT_NEXT.qtype==='open'?null:EDIT_NEXT.options;
-  var correct=EDIT_NEXT.qtype==='open'?null:EDIT_NEXT.correct_option_id;
-  var r=await sb.rpc('host_save_question',{p_session:SID,p_token:TOKEN,p_question:EDIT_NEXT.id,p_text:EDIT_NEXT.text,p_options:opts,p_correct:correct,p_timer:EDIT_NEXT.timer_seconds,p_reveal_mode:EDIT_NEXT.reveal_mode});
+  var correct=(EDIT_NEXT.qtype==='open'||EDIT_NEXT.qtype==='poll')?null:EDIT_NEXT.correct_option_id;
+  var r=await sb.rpc('host_save_question',{p_session:SID,p_token:TOKEN,p_question:EDIT_NEXT.id,p_text:EDIT_NEXT.text,p_options:opts,p_correct:correct,p_timer:EDIT_NEXT.timer_seconds,p_reveal_mode:EDIT_NEXT.reveal_mode,p_video_url:EDIT_NEXT.video_url||null});
   BUSY=false;
   if(r.error||!r.data||r.data.error){$('hostErr').textContent=T('genericError');return;}
   $('hostMsg').textContent=T('savedMsg');

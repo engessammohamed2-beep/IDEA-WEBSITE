@@ -69,6 +69,7 @@
       <div id="qz-tabs" style="display:flex;gap:6px;border-bottom:2px solid var(--line);margin:10px 0 14px;flex-wrap:wrap">
         <button type="button" class="mini-btn" data-t="setup" onclick="tab('setup')">الإعدادات</button>
         <button type="button" class="mini-btn" data-t="questions" onclick="tab('questions')">الأسئلة</button>
+        <button type="button" class="mini-btn" data-t="teams" onclick="tab('teams')">الفرق</button>
         <button type="button" class="mini-btn" data-t="run" onclick="tab('run')">التشغيل والنتائج</button>
       </div>
 
@@ -81,6 +82,12 @@
         </div>
         <div class="row" style="margin-top:10px">
           <label style="font-size:.85rem"><input type="checkbox" id="s-speed" onchange="markDirty()"> نقط إضافية للسرعة في الإجابة</label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div>
+            <label style="font-size:.82rem">قفل التسجيل بعد كام دقيقة من بدء الجلسة (سيبه فاضي = بدون حد)</label><br>
+            <input type="number" id="s-regmin" min="1" style="width:100px;padding:7px;border:1px solid var(--line);border-radius:5px" oninput="markDirty()">
+          </div>
         </div>
 
         <h3 style="margin-top:22px">شكل صفحة الأسئلة عند الطلبة</h3>
@@ -172,11 +179,18 @@
         </div>
         <input type="hidden" id="q-img-url">
         <div class="row" style="margin-top:8px">
+          <div style="flex:1;min-width:220px">
+            <label style="font-size:.82rem">لينك فيديو (يوتيوب أو رابط فيديو مباشر — اختياري)</label><br>
+            <input type="text" id="q-video-url" dir="ltr" placeholder="https://..." style="width:100%;padding:7px;border:1px solid var(--line);border-radius:5px">
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
           <div><label style="font-size:.82rem">نوع السؤال</label><br>
             <select id="q-type" onchange="renderOptEditor()" style="padding:7px;border:1px solid var(--line);border-radius:5px">
               <option value="mcq">اختيار من متعدد</option>
               <option value="truefalse">صح / غلط</option>
               <option value="open">إجابة مكتوبة</option>
+              <option value="poll">استطلاع رأي (بدون صح/غلط)</option>
             </select>
           </div>
           <div><label style="font-size:.82rem">مدة العداد (ثانية)</label><br><input type="number" id="q-timer" value="20" min="5" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:5px"></div>
@@ -191,6 +205,14 @@
         <button class="mini-btn primary" style="margin-top:12px" onclick="saveQuestion()">حفظ السؤال</button>
         <button class="mini-btn" style="margin-top:12px" onclick="resetQForm()">سؤال جديد (تفريغ الفورم)</button>
         <span id="q-msg" style="font-size:.85rem;margin-right:8px"></span>
+      </div>
+
+      <!-- TEAMS -->
+      <div data-tab="teams" class="admin-card">
+        <h3 style="margin-top:0">الفرق</h3>
+        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">اعمل فريق لكل مجموعة — كل فريق له لينك و QR خاص بيه، أي حد يعمل سكان عليه يتسجل تلقائي تحت الفريق ده.</p>
+        <button class="mini-btn primary" onclick="addTeam()">+ فريق جديد</button>
+        <div id="team-list" style="margin-top:14px"></div>
       </div>
 
       <!-- RUN -->
@@ -292,6 +314,7 @@ async function pickSession(id){
   $('s-headertext').value=(SESS.header_text==null?'IDEA-EG · أسئلة وإجابات مباشرة':SESS.header_text);
   $('s-showtimer').checked=SESS.show_timer!==false;
   $('s-lang').value=SESS.lang==='en'?'en':'ar';
+  $('s-regmin').value=SESS.registration_minutes||'';
   $('s-header-url').value=SESS.header_image_url||'';
   $('s-header-status').textContent=SESS.header_image_url?'✓ فيه صورة مرفوعة':'';
   $('s-footer-url').value=SESS.footer_image_url||'';
@@ -305,6 +328,7 @@ async function pickSession(id){
   tab('setup');
   loadQuestions();
   resetQForm();
+  loadTeams();
   runTick();
   RUNPOLL=setInterval(runTick,3000);
 }
@@ -316,11 +340,14 @@ function updateStatusButtons(){
   $('status-lbl').textContent=lbl;
 }
 async function setStatus(s){
-  var r=await sb.from('quiz_sessions').update({status:s}).eq('id',SESS.id);
+  var patch={status:s};
+  if(s==='live'&&!SESS.live_started_at)patch.live_started_at=new Date().toISOString();
+  var r=await sb.from('quiz_sessions').update(patch).eq('id',SESS.id);
   if(r.error){alert(r.error.message);return;}
-  SESS.status=s;updateStatusButtons();loadSessions();
+  Object.assign(SESS,patch);updateStatusButtons();loadSessions();
 }
 async function saveSetup(){
+  var regMinRaw=$('s-regmin').value;
   var r=await sb.from('quiz_sessions').update({
     title:$('s-title').value.trim(), doctor_name:$('s-doctor').value.trim(),
     speed_scoring:$('s-speed').checked, participant_fields:FIELDS,
@@ -328,6 +355,7 @@ async function saveSetup(){
     header_text:$('s-headertext').value,
     show_timer:$('s-showtimer').checked,
     lang:$('s-lang').value||'ar',
+    registration_minutes:regMinRaw?parseInt(regMinRaw,10):null,
     header_image_url:$('s-header-url').value||'',
     footer_image_url:$('s-footer-url').value||'',
     sound_url:$('s-sound-url').value||''
@@ -377,6 +405,51 @@ function drawQR(){
 }
 function copyLink(){navigator.clipboard.writeText($('qr-link').textContent);}
 function copyHostLink(){navigator.clipboard.writeText($('host-link').textContent);}
+
+/* ---------- Teams ---------- */
+var TEAMS=[];
+function teamLink(team){
+  return location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz.html')+'?s='+encodeURIComponent(SESS.slug)+'&team='+encodeURIComponent(team.slug);
+}
+async function loadTeams(){
+  var r=await sb.from('quiz_teams').select('*').eq('session_id',SESS.id).order('created_at');
+  TEAMS=r.data||[];
+  $('team-list').innerHTML=TEAMS.map(function(t,i){
+    var link=teamLink(t);
+    return '<div class="qcard">'+
+      '<div class="row" style="justify-content:space-between"><b>'+h(t.name||t.slug)+'</b>'+
+      '<button class="mini-btn danger" onclick="deleteTeam(\''+t.id+'\')">حذف</button></div>'+
+      '<div class="qr-box" style="margin-top:8px">'+
+        '<img id="teamQr'+i+'" style="width:110px;height:110px;border-radius:6px;background:#fff">'+
+        '<div><div style="font-size:.82rem;word-break:break-all">'+h(link)+'</div>'+
+        '<div class="row" style="margin-top:6px">'+
+          '<button class="mini-btn" onclick="copyTeamLink('+i+')">نسخ اللينك</button>'+
+          '<button class="mini-btn" onclick="downloadTeamQR('+i+')">تحميل QR</button>'+
+        '</div></div>'+
+      '</div></div>';
+  }).join('')||'<div style="color:var(--ink-soft)">لسه مفيش فرق</div>';
+  TEAMS.forEach(function(t,i){
+    var img=$('teamQr'+i);
+    if(img){var d=window.qrDataUrl(teamLink(t),160);img.src=d;img.setAttribute('data-url',d);}
+  });
+}
+async function addTeam(){
+  if(!SESS)return;
+  var name=prompt('اسم الفريق؟');if(!name)return;
+  var slug=(name+'-'+Date.now()).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  var r=await sb.from('quiz_teams').insert({session_id:SESS.id,name:name,slug:slug});
+  if(r.error){alert('خطأ: '+r.error.message);return;}
+  loadTeams();
+}
+async function deleteTeam(id){
+  if(!confirm('متأكد؟ هيشيل الفريق ده من المشاركين اللي فيه (من غير ما يمسحهم).'))return;
+  await sb.from('quiz_teams').delete().eq('id',id);
+  loadTeams();
+}
+function copyTeamLink(i){navigator.clipboard.writeText(teamLink(TEAMS[i]));}
+function downloadTeamQR(i){
+  var a=document.createElement('a');a.download='qr-team-'+TEAMS[i].slug+'.png';a.href=$('teamQr'+i).getAttribute('data-url');a.click();
+}
 function downloadQR(){
   var a=document.createElement('a');a.download='qr-'+SESS.slug+'.png';a.href=$('qrImg').getAttribute('data-url');a.click();
 }
@@ -389,7 +462,7 @@ async function loadQuestions(){
   $('q-list').innerHTML=QUESTIONS.map(function(q,i){
     return '<div class="qcard'+(q.id===SESS.current_question_id?' current':'')+'">'+
       '<div class="row" style="justify-content:space-between"><b>'+(i+1)+'. '+h(q.text||'(بدون نص)')+'</b>'+
-      '<span style="font-size:.78rem;color:var(--ink-soft)">'+({mcq:'اختيار من متعدد',truefalse:'صح/غلط',open:'إجابة مكتوبة'}[q.qtype])+' · '+q.timer_seconds+' ث</span></div>'+
+      '<span style="font-size:.78rem;color:var(--ink-soft)">'+({mcq:'اختيار من متعدد',truefalse:'صح/غلط',open:'إجابة مكتوبة',poll:'استطلاع رأي'}[q.qtype])+' · '+q.timer_seconds+' ث</span></div>'+
       '<div class="row" style="margin-top:6px">'+
         '<button class="mini-btn" onclick="moveQ('+i+',-1)">▲</button>'+
         '<button class="mini-btn" onclick="moveQ('+i+',1)">▼</button>'+
@@ -409,6 +482,7 @@ function editQ(id){
   var q=QUESTIONS.filter(function(x){return x.id===id;})[0];if(!q)return;
   $('q-id').value=q.id;$('q-text').value=q.text||'';$('q-img-url').value=q.image_url||'';
   $('q-img-status').textContent=q.image_url?'فيه صورة مرفوعة':'';
+  $('q-video-url').value=q.video_url||'';
   $('q-type').value=q.qtype;$('q-timer').value=q.timer_seconds;$('q-reveal').value=q.reveal_mode;
   renderOptEditor(q.options||[],q.correct_option_id);
   $('q-form-title').textContent='تعديل السؤال';
@@ -421,6 +495,7 @@ async function delQ(id){
 }
 function resetQForm(){
   $('q-id').value='';$('q-text').value='';$('q-img-url').value='';$('q-img-status').textContent='';
+  $('q-video-url').value='';
   $('q-type').value='mcq';$('q-timer').value=20;$('q-reveal').value='show_result';
   renderOptEditor();$('q-form-title').textContent='سؤال جديد';
 }
@@ -443,14 +518,15 @@ function renderOptEditor(opts,correct){
 }
 function renderOptRows(correct){
   var type=$('q-type').value;
+  var isPoll=type==='poll';
   var html=window._opts.map(function(o,i){
     return '<div class="opt-row">'+
       (type==='truefalse'?'<span style="flex:1">'+h(o.text)+'</span>':'<input type="text" value="'+h(o.text)+'" placeholder="نص الإجابة" oninput="window._opts['+i+'].text=this.value">')+
-      '<label style="font-size:.8rem;white-space:nowrap"><input type="radio" name="correctOpt" '+(correct===o.id?'checked':'')+' onchange="window._correct=\''+o.id+'\'"> الإجابة الصح</label>'+
-      (type==='mcq'?'<button class="mini-btn danger" onclick="rmOpt('+i+')">حذف</button>':'')+
+      (isPoll?'':'<label style="font-size:.8rem;white-space:nowrap"><input type="radio" name="correctOpt" '+(correct===o.id?'checked':'')+' onchange="window._correct=\''+o.id+'\'"> الإجابة الصح</label>')+
+      ((type==='mcq'||isPoll)?'<button class="mini-btn danger" onclick="rmOpt('+i+')">حذف</button>':'')+
     '</div>';
   }).join('');
-  if(type==='mcq')html+='<button class="mini-btn" onclick="addOpt()">+ إضافة إجابة</button>';
+  if(type==='mcq'||isPoll)html+='<button class="mini-btn" onclick="addOpt()">+ إضافة إجابة</button>';
   $('opt-editor').innerHTML=html;
   window._correct=correct||null;
 }
@@ -461,9 +537,15 @@ async function saveQuestion(){
   var type=$('q-type').value;
   var payload={
     session_id:SESS.id, text:$('q-text').value.trim(), image_url:$('q-img-url').value||'',
+    video_url:$('q-video-url').value.trim()||'',
     qtype:type, timer_seconds:parseInt($('q-timer').value,10)||20, reveal_mode:$('q-reveal').value
   };
   if(type==='open'){payload.options=[];payload.correct_option_id=null;}
+  else if(type==='poll'){
+    var popts=(window._opts||[]).filter(function(o){return o.text&&o.text.trim();});
+    if(popts.length<2){$('q-msg').textContent='لازم إجابتين على الأقل';return;}
+    payload.options=popts;payload.correct_option_id=null;
+  }
   else{
     var opts=(window._opts||[]).filter(function(o){return o.text&&o.text.trim();});
     if(opts.length<2){$('q-msg').textContent='لازم إجابتين على الأقل';return;}
@@ -551,7 +633,7 @@ async function runTick(){
 function tot_open(a){return a.length;}
 
 async function renderPerfect(){
-  var gradedIds={};QUESTIONS.forEach(function(q){if(q.qtype!=='open')gradedIds[q.id]=true;});
+  var gradedIds={};QUESTIONS.forEach(function(q){if(q.qtype!=='open'&&q.qtype!=='poll')gradedIds[q.id]=true;});
   var qCount=Object.keys(gradedIds).length;
   if(!qCount){$('st-perfect').textContent=0;return;}
   var r=await sb.from('quiz_answers').select('participant_id,question_id,is_correct').eq('session_id',SESS.id);
@@ -585,10 +667,12 @@ async function spinWheel(){
 async function exportExcel(){
   var parts=(await sb.from('quiz_participants').select('*').eq('session_id',SESS.id)).data||[];
   var answers=(await sb.from('quiz_answers').select('*').eq('session_id',SESS.id)).data||[];
+  var teams=(await sb.from('quiz_teams').select('id,name').eq('session_id',SESS.id)).data||[];
+  var teamName={};teams.forEach(function(t){teamName[t.id]=t.name;});
   var byP={};answers.forEach(function(a){(byP[a.participant_id]=byP[a.participant_id]||[]).push(a);});
   var rows=parts.map(function(p){
     var a=byP[p.id]||[],correct=a.filter(function(x){return x.is_correct;}).length;
-    return {الاسم:p.name,التليفون:p.phone,التخصص:p.specialty,الايميل:p.email,'عدد الإجابات الصح':correct,'عدد الأسئلة اللي جاوبها':a.length};
+    return {الاسم:p.name,التليفون:p.phone,التخصص:p.specialty,الايميل:p.email,الفريق:(p.team_id?(teamName[p.team_id]||''):''),'عدد الإجابات الصح':correct,'عدد الأسئلة اللي جاوبها':a.length};
   });
   var ws=XLSX.utils.json_to_sheet(rows);
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'النتائج');

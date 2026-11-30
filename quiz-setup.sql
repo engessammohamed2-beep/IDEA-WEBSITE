@@ -25,6 +25,8 @@ create table if not exists public.quiz_sessions(
  show_timer boolean not null default true,
  header_text text default 'IDEA-EG · أسئلة وإجابات مباشرة',
  lang text not null default 'ar',
+ registration_minutes int,
+ live_started_at timestamptz,
  created_at timestamptz default now());
 
 -- run once on an existing database that was created before these columns existed:
@@ -40,6 +42,9 @@ create table if not exists public.quiz_sessions(
 --   add column if not exists show_timer boolean not null default true,
 --   add column if not exists header_text text default 'IDEA-EG · أسئلة وإجابات مباشرة';
 -- alter table public.quiz_sessions add column if not exists lang text not null default 'ar';
+-- alter table public.quiz_sessions
+--   add column if not exists registration_minutes int,
+--   add column if not exists live_started_at timestamptz;
 
 create table if not exists public.quiz_questions(
  id uuid primary key default gen_random_uuid(),
@@ -47,13 +52,27 @@ create table if not exists public.quiz_questions(
  sort_order int not null default 0,
  text text not null default '',
  image_url text default '',
- qtype text not null default 'mcq' check (qtype in ('mcq','truefalse','open')),
+ video_url text default '',
+ qtype text not null default 'mcq' check (qtype in ('mcq','truefalse','open','poll')),
  options jsonb not null default '[]'::jsonb,
  correct_option_id text,
  timer_seconds int not null default 20,
  reveal_mode text not null default 'show_result' check (reveal_mode in ('show_result','auto_next')),
  created_at timestamptz default now());
 create index if not exists quiz_q_session_idx on public.quiz_questions(session_id, sort_order);
+
+-- run once on an existing database that was created before these columns/values existed:
+-- alter table public.quiz_questions add column if not exists video_url text default '';
+-- alter table public.quiz_questions drop constraint if exists quiz_questions_qtype_check;
+-- alter table public.quiz_questions add constraint quiz_questions_qtype_check check (qtype in ('mcq','truefalse','open','poll'));
+
+create table if not exists public.quiz_teams(
+ id uuid primary key default gen_random_uuid(),
+ session_id uuid not null references public.quiz_sessions(id) on delete cascade,
+ name text default '',
+ slug text not null,
+ created_at timestamptz default now(),
+ unique(session_id, slug));
 
 alter table public.quiz_sessions
   add constraint quiz_sessions_current_question_fk
@@ -68,8 +87,11 @@ create table if not exists public.quiz_participants(
  specialty text default '',
  email text default '',
  extra jsonb not null default '{}'::jsonb,
+ team_id uuid references public.quiz_teams(id) on delete set null,
  created_at timestamptz default now(),
  unique(session_id, device_token));
+
+-- alter table public.quiz_participants add column if not exists team_id uuid references public.quiz_teams(id) on delete set null;
 
 create table if not exists public.quiz_answers(
  id uuid primary key default gen_random_uuid(),
@@ -89,18 +111,25 @@ alter table public.quiz_sessions enable row level security;
 alter table public.quiz_questions enable row level security;
 alter table public.quiz_participants enable row level security;
 alter table public.quiz_answers enable row level security;
+alter table public.quiz_teams enable row level security;
 
 create policy "quiz sessions public read" on public.quiz_sessions for select using (status in ('live','ended') or auth.role()='authenticated');
 create policy "quiz sessions admin all" on public.quiz_sessions for all to authenticated using (true) with check (true);
 create policy "quiz questions admin all" on public.quiz_questions for all to authenticated using (true) with check (true);
 create policy "quiz participants admin all" on public.quiz_participants for all to authenticated using (true) with check (true);
 create policy "quiz answers admin all" on public.quiz_answers for all to authenticated using (true) with check (true);
+create policy "quiz teams admin all" on public.quiz_teams for all to authenticated using (true) with check (true);
+-- note: quiz_teams has no public/anon read policy — team names are resolved only inside
+-- register_quiz_participant (security definer), never via a direct anon table read.
 
 -- ---------- public RPCs (security definer; anon never gets direct table access) ----------
 
-create or replace function public.register_quiz_participant(p_session uuid, p_device text, p_data jsonb)
+-- note: register_quiz_participant takes a 4th param (p_team_slug) — if updating an existing
+-- database, drop the old 3-arg version first (CREATE OR REPLACE cannot add new parameters):
+-- drop function if exists public.register_quiz_participant(uuid,text,jsonb);
+create or replace function public.register_quiz_participant(p_session uuid, p_device text, p_data jsonb, p_team_slug text default null)
 returns json language plpgsql security definer set search_path=public as $$
-declare s quiz_sessions; f jsonb; existing quiz_participants; pid uuid;
+declare s quiz_sessions; f jsonb; existing quiz_participants; pid uuid; team_row quiz_teams; tid uuid; tname text;
  nm text; ph text; sp text; em text; ex jsonb := '{}'::jsonb; k text; v text; req boolean; fld jsonb;
 begin
  select * into s from quiz_sessions where id=p_session;
@@ -110,7 +139,22 @@ begin
 
  select * into existing from quiz_participants where session_id=p_session and device_token=p_device;
  if found then
-  return json_build_object('id',existing.id,'name',existing.name,'already',true);
+  tname := null;
+  if existing.team_id is not null then
+   select name into tname from quiz_teams where id=existing.team_id;
+  end if;
+  return json_build_object('id',existing.id,'name',existing.name,'already',true,'team_name',tname);
+ end if;
+
+ if s.registration_minutes is not null and s.registration_minutes>0 and s.live_started_at is not null
+    and now() > s.live_started_at + (s.registration_minutes || ' minutes')::interval then
+  return json_build_object('error','registration_closed');
+ end if;
+
+ tid := null; tname := null;
+ if coalesce(trim(p_team_slug),'')<>'' then
+  select * into team_row from quiz_teams where session_id=p_session and slug=p_team_slug;
+  if found then tid := team_row.id; tname := team_row.name; end if;
  end if;
 
  nm := coalesce(p_data->>'name','');
@@ -133,10 +177,10 @@ begin
   end if;
  end loop;
 
- insert into quiz_participants(session_id,device_token,name,phone,specialty,email,extra)
- values (p_session, p_device, trim(nm), trim(ph), trim(sp), trim(em), ex)
+ insert into quiz_participants(session_id,device_token,name,phone,specialty,email,extra,team_id)
+ values (p_session, p_device, trim(nm), trim(ph), trim(sp), trim(em), ex, tid)
  returning id into pid;
- return json_build_object('id',pid,'name',nm,'already',false);
+ return json_build_object('id',pid,'name',nm,'already',false,'team_name',tname);
 end $$;
 
 create or replace function public.get_quiz_public_state(p_session uuid, p_device text)
@@ -188,7 +232,7 @@ begin
   'deadline', s.current_deadline,
   'registered', part.id is not null,
   'question', json_build_object(
-    'id', q.id, 'text', q.text, 'image_url', q.image_url, 'qtype', q.qtype,
+    'id', q.id, 'text', q.text, 'image_url', q.image_url, 'video_url', q.video_url, 'qtype', q.qtype,
     'options', opts, 'timer_seconds', q.timer_seconds,
     'correct_option_id', case when s.reveal then q.correct_option_id else null end,
     'tally', case when s.reveal then tally else null end,
@@ -213,7 +257,7 @@ begin
  select * into q from quiz_questions where id=p_question;
  if not found then return json_build_object('error','not_found'); end if;
 
- if q.qtype='open' then
+ if q.qtype in ('open','poll') then
   correct := null;
  else
   correct := (q.correct_option_id is not null and q.correct_option_id = p_option);
@@ -229,7 +273,7 @@ begin
  return json_build_object('ok',true,'is_correct',correct);
 end $$;
 
-grant execute on function public.register_quiz_participant(uuid,text,jsonb) to anon, authenticated;
+grant execute on function public.register_quiz_participant(uuid,text,jsonb,text) to anon, authenticated;
 grant execute on function public.get_quiz_public_state(uuid,text) to anon, authenticated;
 grant execute on function public.submit_quiz_answer(uuid,text,uuid,text,text,int) to anon, authenticated;
 
@@ -262,19 +306,22 @@ begin
   'reveal', s.reveal, 'deadline', s.current_deadline, 'show_timer', s.show_timer, 'lang', s.lang,
   'total_participants', total, 'answered_current', answered,
   'current_question', case when cur.id is not null then json_build_object(
-    'id',cur.id,'text',cur.text,'image_url',cur.image_url,'qtype',cur.qtype,
+    'id',cur.id,'text',cur.text,'image_url',cur.image_url,'video_url',cur.video_url,'qtype',cur.qtype,
     'options',cur.options,'correct_option_id',cur.correct_option_id,
     'timer_seconds',cur.timer_seconds,'reveal_mode',cur.reveal_mode
   ) else null end,
   'next_question', case when nxt.id is not null then json_build_object(
-    'id',nxt.id,'text',nxt.text,'image_url',nxt.image_url,'qtype',nxt.qtype,
+    'id',nxt.id,'text',nxt.text,'image_url',nxt.image_url,'video_url',nxt.video_url,'qtype',nxt.qtype,
     'options',nxt.options,'correct_option_id',nxt.correct_option_id,
     'timer_seconds',nxt.timer_seconds,'reveal_mode',nxt.reveal_mode
   ) else null end
  );
 end $$;
 
-create or replace function public.host_save_question(p_session uuid, p_token text, p_question uuid, p_text text, p_options jsonb, p_correct text, p_timer int, p_reveal_mode text)
+-- note: host_save_question takes a 9th param (p_video_url) — if updating an existing
+-- database, drop the old 8-arg version first (CREATE OR REPLACE cannot add new parameters):
+-- drop function if exists public.host_save_question(uuid,text,uuid,text,jsonb,text,int,text);
+create or replace function public.host_save_question(p_session uuid, p_token text, p_question uuid, p_text text, p_options jsonb, p_correct text, p_timer int, p_reveal_mode text, p_video_url text default null)
 returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions;
 begin
@@ -287,7 +334,8 @@ begin
   options=coalesce(p_options,options),
   correct_option_id=p_correct,
   timer_seconds=coalesce(p_timer,timer_seconds),
-  reveal_mode=coalesce(p_reveal_mode,reveal_mode)
+  reveal_mode=coalesce(p_reveal_mode,reveal_mode),
+  video_url=coalesce(p_video_url,video_url)
  where id=p_question and session_id=p_session;
  if not found then return json_build_object('error','not_found'); end if;
  return json_build_object('ok',true);
@@ -355,7 +403,7 @@ begin
 end $$;
 
 grant execute on function public.host_get_state(uuid,text) to anon, authenticated;
-grant execute on function public.host_save_question(uuid,text,uuid,text,jsonb,text,int,text) to anon, authenticated;
+grant execute on function public.host_save_question(uuid,text,uuid,text,jsonb,text,int,text,text) to anon, authenticated;
 grant execute on function public.host_next(uuid,text) to anon, authenticated;
 grant execute on function public.host_prev(uuid,text) to anon, authenticated;
 grant execute on function public.host_reveal(uuid,text) to anon, authenticated;
