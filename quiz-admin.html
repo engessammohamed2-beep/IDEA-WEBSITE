@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Q&amp;A | IDEA-EG</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="images/favicon-32.png">
+<style>
+.no-quiz .adm-only{display:none !important}
+[data-tab]{display:none}[data-tab].on{display:block}
+#qz-tabs .mini-btn.on{background:#E8631E;color:#fff;border-color:#E8631E}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.field-row{display:flex;gap:8px;align-items:center;margin:4px 0}
+.field-row input[type=text]{flex:1;padding:7px;border:1px solid var(--line);border-radius:5px}
+.opt-row{display:flex;gap:8px;align-items:center;margin:4px 0}
+.opt-row input{flex:1;padding:7px;border:1px solid var(--line);border-radius:5px}
+.qcard{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
+.qcard.current{border-color:#E8631E;box-shadow:0 0 0 2px #FCE7DA}
+.bar-wrap{margin:6px 0}
+.bar-label{display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:3px;color:var(--ink-soft)}
+.bar-track{background:var(--paper-2);border-radius:8px;height:14px;overflow:hidden}
+.bar-fill{background:#E8631E;height:100%;width:0;transition:width .5s ease;border-radius:8px}
+.bar-fill.correct{background:#16A34A}
+.timer-big{font-size:2.4rem;font-weight:800;color:#E8631E;text-align:center}
+.stat-box{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}
+.stat-box .s{background:var(--paper-2);border-radius:10px;padding:12px 16px;text-align:center;min-width:110px}
+.stat-box .s b{display:block;font-size:1.5rem}
+.wheel-name{font-size:1.6rem;font-weight:800;text-align:center;padding:30px 10px;color:#E8631E}
+.qr-box{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav">
+    <a class="brand" href="index.html"><img src="images/logo.png" alt="IDEA-EG logo"> IDEA<span style="color:var(--orange)">-EG</span> <span style="color:var(--ink-soft);font-weight:400;font-size:.85rem">/ live Q&amp;A</span></a>
+    <div id="auth-status" style="font-size:.85rem;color:var(--ink-soft)"></div>
+  </div>
+</header>
+
+<div class="admin-shell">
+  <div id="login-card" class="admin-card">
+    <h3>Sign in — تسجيل الدخول</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:360px">
+      <input id="email" placeholder="Phone or email — رقم التليفون أو الإيميل" dir="ltr" autocomplete="username" style="padding:10px;border:1px solid var(--line);border-radius:6px">
+      <input id="password" type="password" placeholder="Password — الباسورد" autocomplete="current-password" style="padding:10px;border:1px solid var(--line);border-radius:6px" onkeydown="if(event.key==='Enter')signIn()">
+      <div><button class="btn btn-primary" onclick="signIn()">Sign in</button></div>
+      <div id="auth-msg" style="font-size:.85rem;color:var(--orange-dark)"></div>
+    </div>
+  </div>
+
+  <div id="dashboard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="margin:0">Live Q&amp;A — الأسئلة المباشرة</h2>
+      <div style="display:flex;gap:8px"><a class="mini-btn" href="admin.html">← Website admin</a><button class="mini-btn" onclick="signOut()">Sign out</button></div>
+    </div>
+
+    <div class="admin-card">
+      <div class="row">
+        <select id="sess-select" style="padding:8px;border:1px solid var(--line);border-radius:5px;min-width:220px"></select>
+        <button class="mini-btn primary" onclick="newSession()">+ جلسة جديدة</button>
+        <button class="mini-btn danger" onclick="deleteSession()">حذف الجلسة</button>
+        <span id="sess-msg" style="font-size:.85rem"></span>
+      </div>
+    </div>
+
+    <div id="sess-body" style="display:none">
+      <div id="qz-tabs" style="display:flex;gap:6px;border-bottom:2px solid var(--line);margin:10px 0 14px;flex-wrap:wrap">
+        <button type="button" class="mini-btn" data-t="setup" onclick="tab('setup')">الإعدادات</button>
+        <button type="button" class="mini-btn" data-t="questions" onclick="tab('questions')">الأسئلة</button>
+        <button type="button" class="mini-btn" data-t="run" onclick="tab('run')">التشغيل والنتائج</button>
+      </div>
+
+      <!-- SETUP -->
+      <div data-tab="setup" class="admin-card">
+        <h3 style="margin-top:0">إعدادات الجلسة</h3>
+        <div class="row">
+          <div style="flex:1;min-width:200px"><label style="font-size:.82rem">عنوان الجلسة</label><input id="s-title" class="in" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px" oninput="markDirty()"></div>
+          <div style="flex:1;min-width:200px"><label style="font-size:.82rem">اسم المحاضر/الدكتور</label><input id="s-doctor" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px" oninput="markDirty()"></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label style="font-size:.85rem"><input type="checkbox" id="s-speed" onchange="markDirty()"> نقط إضافية للسرعة في الإجابة</label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="mini-btn" data-s="draft" onclick="setStatus('draft')">مسودة</button>
+          <button class="mini-btn" data-s="live" onclick="setStatus('live')">تشغيل (Live)</button>
+          <button class="mini-btn" data-s="ended" onclick="setStatus('ended')">إنهاء</button>
+          <span id="status-lbl" style="font-size:.85rem;color:var(--ink-soft)"></span>
+        </div>
+        <button class="mini-btn primary" style="margin-top:14px" onclick="saveSetup()">حفظ الإعدادات</button>
+        <span id="setup-msg" style="font-size:.85rem;margin-right:8px"></span>
+
+        <h3 style="margin-top:22px">بيانات المشارك (يملاها كل واحد أول ما يعمل سكان)</h3>
+        <div id="fields-list"></div>
+        <button class="mini-btn" onclick="addField()">+ إضافة حقل</button>
+
+        <h3 style="margin-top:22px">رابط الدخول / QR Code</h3>
+        <div class="qr-box">
+          <canvas id="qrCanvas"></canvas>
+          <div>
+            <div style="font-size:.85rem;word-break:break-all" id="qr-link"></div>
+            <div class="row" style="margin-top:8px">
+              <button class="mini-btn" onclick="copyLink()">نسخ اللينك</button>
+              <button class="mini-btn" onclick="downloadQR()">تحميل QR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUESTIONS -->
+      <div data-tab="questions" class="admin-card">
+        <h3 style="margin-top:0">الأسئلة (<span id="qcount">0</span>)</h3>
+        <div id="q-list"></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <h3 id="q-form-title">سؤال جديد</h3>
+        <input type="hidden" id="q-id">
+        <label style="font-size:.82rem">نص السؤال</label>
+        <textarea id="q-text" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;min-height:60px"></textarea>
+        <div class="row" style="margin-top:8px">
+          <input type="file" id="q-img-file" accept="image/*" onchange="uploadQImg(this)">
+          <span id="q-img-status" style="font-size:.82rem;color:var(--ink-soft)"></span>
+        </div>
+        <input type="hidden" id="q-img-url">
+        <div class="row" style="margin-top:8px">
+          <div><label style="font-size:.82rem">نوع السؤال</label><br>
+            <select id="q-type" onchange="renderOptEditor()" style="padding:7px;border:1px solid var(--line);border-radius:5px">
+              <option value="mcq">اختيار من متعدد</option>
+              <option value="truefalse">صح / غلط</option>
+              <option value="open">إجابة مكتوبة</option>
+            </select>
+          </div>
+          <div><label style="font-size:.82rem">مدة العداد (ثانية)</label><br><input type="number" id="q-timer" value="20" min="5" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:5px"></div>
+          <div><label style="font-size:.82rem">بعد ما الوقت يخلص</label><br>
+            <select id="q-reveal" style="padding:7px;border:1px solid var(--line);border-radius:5px">
+              <option value="show_result">يظهر الإجابة والنتيجة</option>
+              <option value="auto_next">يدخل على طول للي بعده</option>
+            </select>
+          </div>
+        </div>
+        <div id="opt-editor" style="margin-top:10px"></div>
+        <button class="mini-btn primary" style="margin-top:12px" onclick="saveQuestion()">حفظ السؤال</button>
+        <button class="mini-btn" style="margin-top:12px" onclick="resetQForm()">سؤال جديد (تفريغ الفورم)</button>
+        <span id="q-msg" style="font-size:.85rem;margin-right:8px"></span>
+      </div>
+
+      <!-- RUN -->
+      <div data-tab="run" class="admin-card">
+        <h3 style="margin-top:0">التحكم المباشر</h3>
+        <div class="stat-box">
+          <div class="s"><b id="st-total">0</b>مشارك مسجل</div>
+          <div class="s"><b id="st-answered">0</b>جاوبوا على السؤال الحالي</div>
+          <div class="s"><b id="st-perfect">0</b>جاوبوا كل حاجة صح</div>
+        </div>
+        <div class="row">
+          <button class="mini-btn" onclick="ctl('prev')">◀ السؤال اللي قبله</button>
+          <button class="mini-btn primary" onclick="ctl('next')">السؤال اللي بعده ▶</button>
+          <button class="mini-btn" onclick="ctl('reveal')">إظهار النتيجة الآن</button>
+          <button class="mini-btn danger" onclick="ctl('end')">إنهاء الجلسة</button>
+        </div>
+        <div id="run-current" style="margin-top:16px"></div>
+
+        <h3 style="margin-top:22px">عجلة الحظ 🎡</h3>
+        <p class="lead" style="font-size:.88rem">بتختار عشوائي من كل اللي جاوبوا كل الأسئلة صح 100%.</p>
+        <button class="mini-btn primary" onclick="spinWheel()">اسحب الفايز</button>
+        <div id="wheel-box"></div>
+
+        <h3 style="margin-top:22px">تصدير النتائج</h3>
+        <button class="mini-btn" onclick="exportExcel()">تحميل Excel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-init.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+var $=function(i){return document.getElementById(i);};
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var sb=window.getSupabaseClient();
+var SESS=null, SESSIONS=[], QUESTIONS=[], FIELDS=[], RUNPOLL=null;
+
+async function checkSession(){
+  var {data}=await sb.auth.getSession();
+  if(!data.session){$('login-card').style.display='block';$('dashboard').style.display='none';return;}
+  var me=(await sb.from('staff_members').select('role,active,perms').eq('user_id',data.session.user.id).maybeSingle()).data;
+  if(!me||!me.active||!(me.role==='admin'||(me.perms&&me.perms.quiz))){
+    $('login-card').style.display='block';$('dashboard').style.display='none';
+    $('auth-msg').textContent='الحساب ده مالوش صلاحية على الأسئلة المباشرة';return;
+  }
+  $('login-card').style.display='none';$('dashboard').style.display='block';
+  $('auth-status').textContent=data.session.user.email;
+  loadSessions();
+}
+async function signIn(){
+  $('auth-msg').textContent='';
+  var v=$('email').value.trim(),pw=$('password').value;
+  var email=v.indexOf('@')>-1?v:'staff-'+v.replace(/\D/g,'')+'@staff.ideaeg.online';
+  var r=await sb.auth.signInWithPassword({email:email,password:pw});
+  if(r.error){$('auth-msg').textContent='بيانات الدخول غلط';return;}
+  checkSession();
+}
+async function signOut(){await sb.auth.signOut();location.reload();}
+
+async function loadSessions(){
+  var r=await sb.from('quiz_sessions').select('id,slug,title,status').order('created_at',{ascending:false});
+  SESSIONS=r.data||[];
+  $('sess-select').innerHTML=SESSIONS.map(function(s){return '<option value="'+s.id+'">'+h(s.title||s.slug)+' ('+s.status+')</option>';}).join('');
+  $('sess-select').onchange=function(){pickSession($('sess-select').value);};
+  if(SESSIONS.length){pickSession($('sess-select').value||SESSIONS[0].id);}
+  else{$('sess-body').style.display='none';}
+}
+
+async function newSession(){
+  var title=prompt('اسم الجلسة؟');if(!title)return;
+  var slug=(title+'-'+Date.now()).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  var r=await sb.from('quiz_sessions').insert({title:title,slug:slug}).select('id').single();
+  if(r.error){alert('خطأ: '+r.error.message);return;}
+  await loadSessions();$('sess-select').value=r.data.id;pickSession(r.data.id);
+}
+async function deleteSession(){
+  if(!SESS)return;
+  if(!confirm('متأكد إنك عايز تمسح الجلسة دي وكل الأسئلة والمشاركين اللي فيها؟'))return;
+  await sb.from('quiz_sessions').delete().eq('id',SESS.id);
+  loadSessions();
+}
+
+async function pickSession(id){
+  SESS=SESSIONS.filter(function(s){return s.id===id;})[0];
+  if(!SESS){$('sess-body').style.display='none';return;}
+  clearInterval(RUNPOLL);
+  var r=await sb.from('quiz_sessions').select('*').eq('id',id).single();
+  SESS=r.data;
+  $('sess-body').style.display='block';
+  $('s-title').value=SESS.title||'';
+  $('s-doctor').value=SESS.doctor_name||'';
+  $('s-speed').checked=!!SESS.speed_scoring;
+  FIELDS=SESS.participant_fields||[];
+  renderFields();
+  updateStatusButtons();
+  drawQR();
+  tab('setup');
+  loadQuestions();
+  runTick();
+  RUNPOLL=setInterval(runTick,3000);
+}
+function markDirty(){}
+
+function updateStatusButtons(){
+  document.querySelectorAll('[data-s]').forEach(function(b){b.className='mini-btn'+(b.getAttribute('data-s')===SESS.status?' primary':'');});
+  var lbl={draft:'مسودة — لسه مبدأتش',live:'شغالة دلوقتي',ended:'خلصت'}[SESS.status]||'';
+  $('status-lbl').textContent=lbl;
+}
+async function setStatus(s){
+  var r=await sb.from('quiz_sessions').update({status:s}).eq('id',SESS.id);
+  if(r.error){alert(r.error.message);return;}
+  SESS.status=s;updateStatusButtons();loadSessions();
+}
+async function saveSetup(){
+  var r=await sb.from('quiz_sessions').update({
+    title:$('s-title').value.trim(), doctor_name:$('s-doctor').value.trim(),
+    speed_scoring:$('s-speed').checked, participant_fields:FIELDS
+  }).eq('id',SESS.id);
+  $('setup-msg').textContent=r.error?('خطأ: '+r.error.message):'✓ اتحفظ';
+  loadSessions();
+}
+
+function renderFields(){
+  $('fields-list').innerHTML=FIELDS.map(function(f,i){
+    return '<div class="field-row">'+
+      '<input type="text" placeholder="اسم الحقل بالعربي" value="'+h(f.label_ar||'')+'" oninput="FIELDS['+i+'].label_ar=this.value">'+
+      '<select onchange="FIELDS['+i+'].type=this.value" style="padding:6px;border:1px solid var(--line);border-radius:5px">'+
+        ['text','tel','email'].map(function(t){return '<option value="'+t+'"'+(f.type===t?' selected':'')+'>'+t+'</option>';}).join('')+
+      '</select>'+
+      '<label style="font-size:.8rem;white-space:nowrap"><input type="checkbox" '+(f.required?'checked':'')+' onchange="FIELDS['+i+'].required=this.checked"> إجباري</label>'+
+      '<button class="mini-btn danger" onclick="removeField('+i+')">حذف</button>'+
+    '</div>';
+  }).join('');
+}
+function addField(){
+  var key=prompt('مفتاح الحقل (بالإنجليزي، بدون مسافات)، مثلا: hospital');if(!key)return;
+  key=key.trim().toLowerCase().replace(/[^a-z0-9_]/g,'_');
+  FIELDS.push({key:key,label_ar:key,type:'text',required:false});
+  renderFields();
+}
+function removeField(i){FIELDS.splice(i,1);renderFields();}
+
+function drawQR(){
+  var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz.html')+'?s='+encodeURIComponent(SESS.slug);
+  $('qr-link').textContent=url;
+  QRCode.toCanvas($('qrCanvas'),url,{width:160},function(){});
+}
+function copyLink(){navigator.clipboard.writeText($('qr-link').textContent);}
+function downloadQR(){
+  var a=document.createElement('a');a.download='qr-'+SESS.slug+'.png';a.href=$('qrCanvas').toDataURL();a.click();
+}
+
+/* ---------- Questions ---------- */
+async function loadQuestions(){
+  var r=await sb.from('quiz_questions').select('*').eq('session_id',SESS.id).order('sort_order');
+  QUESTIONS=r.data||[];
+  $('qcount').textContent=QUESTIONS.length;
+  $('q-list').innerHTML=QUESTIONS.map(function(q,i){
+    return '<div class="qcard'+(q.id===SESS.current_question_id?' current':'')+'">'+
+      '<div class="row" style="justify-content:space-between"><b>'+(i+1)+'. '+h(q.text||'(بدون نص)')+'</b>'+
+      '<span style="font-size:.78rem;color:var(--ink-soft)">'+({mcq:'اختيار من متعدد',truefalse:'صح/غلط',open:'إجابة مكتوبة'}[q.qtype])+' · '+q.timer_seconds+' ث</span></div>'+
+      '<div class="row" style="margin-top:6px">'+
+        '<button class="mini-btn" onclick="moveQ('+i+',-1)">▲</button>'+
+        '<button class="mini-btn" onclick="moveQ('+i+',1)">▼</button>'+
+        '<button class="mini-btn" onclick="editQ(\''+q.id+'\')">تعديل</button>'+
+        '<button class="mini-btn danger" onclick="delQ(\''+q.id+'\')">حذف</button>'+
+      '</div></div>';
+  }).join('')||'<div style="color:var(--ink-soft)">لسه مفيش أسئلة</div>';
+}
+async function moveQ(i,dir){
+  var j=i+dir;if(j<0||j>=QUESTIONS.length)return;
+  var a=QUESTIONS[i],b=QUESTIONS[j];
+  await sb.from('quiz_questions').update({sort_order:b.sort_order}).eq('id',a.id);
+  await sb.from('quiz_questions').update({sort_order:a.sort_order}).eq('id',b.id);
+  loadQuestions();
+}
+function editQ(id){
+  var q=QUESTIONS.filter(function(x){return x.id===id;})[0];if(!q)return;
+  $('q-id').value=q.id;$('q-text').value=q.text||'';$('q-img-url').value=q.image_url||'';
+  $('q-img-status').textContent=q.image_url?'فيه صورة مرفوعة':'';
+  $('q-type').value=q.qtype;$('q-timer').value=q.timer_seconds;$('q-reveal').value=q.reveal_mode;
+  renderOptEditor(q.options||[],q.correct_option_id);
+  $('q-form-title').textContent='تعديل السؤال';
+  window.scrollTo({top:$('q-form-title').offsetTop,behavior:'smooth'});
+}
+async function delQ(id){
+  if(!confirm('متأكد؟'))return;
+  await sb.from('quiz_questions').delete().eq('id',id);
+  loadQuestions();
+}
+function resetQForm(){
+  $('q-id').value='';$('q-text').value='';$('q-img-url').value='';$('q-img-status').textContent='';
+  $('q-type').value='mcq';$('q-timer').value=20;$('q-reveal').value='show_result';
+  renderOptEditor();$('q-form-title').textContent='سؤال جديد';
+}
+async function uploadQImg(inp){
+  var f=inp.files[0];if(!f)return;
+  $('q-img-status').textContent='جاري الرفع...';
+  var path='quiz-'+Date.now()+'-'+f.name.replace(/[^a-zA-Z0-9.\-_]/g,'');
+  var r=await sb.storage.from('website-media').upload(path,f,{upsert:true});
+  if(r.error){$('q-img-status').textContent='خطأ: '+r.error.message;return;}
+  var url=sb.storage.from('website-media').getPublicUrl(path).data.publicUrl;
+  $('q-img-url').value=url;$('q-img-status').textContent='✓ اتحفظت الصورة';
+}
+function renderOptEditor(opts,correct){
+  var type=$('q-type').value;
+  if(!opts)opts=type==='truefalse'?[{id:'true',text:'صح'},{id:'false',text:'غلط'}]:[{id:'a',text:''},{id:'b',text:''}];
+  if(type==='open'){$('opt-editor').innerHTML='<div style="color:var(--ink-soft);font-size:.85rem">إجابة مفتوحة — مفيش إجابة صح/غلط تلقائي</div>';return;}
+  if(type==='truefalse')opts=[{id:'true',text:'صح'},{id:'false',text:'غلط'}];
+  window._opts=opts;
+  renderOptRows(correct);
+}
+function renderOptRows(correct){
+  var type=$('q-type').value;
+  var html=window._opts.map(function(o,i){
+    return '<div class="opt-row">'+
+      (type==='truefalse'?'<span style="flex:1">'+h(o.text)+'</span>':'<input type="text" value="'+h(o.text)+'" placeholder="نص الإجابة" oninput="window._opts['+i+'].text=this.value">')+
+      '<label style="font-size:.8rem;white-space:nowrap"><input type="radio" name="correctOpt" '+(correct===o.id?'checked':'')+' onchange="window._correct=\''+o.id+'\'"> الإجابة الصح</label>'+
+      (type==='mcq'?'<button class="mini-btn danger" onclick="rmOpt('+i+')">حذف</button>':'')+
+    '</div>';
+  }).join('');
+  if(type==='mcq')html+='<button class="mini-btn" onclick="addOpt()">+ إضافة إجابة</button>';
+  $('opt-editor').innerHTML=html;
+  window._correct=correct||null;
+}
+function addOpt(){window._opts.push({id:'o'+Date.now(),text:''});renderOptRows(window._correct);}
+function rmOpt(i){window._opts.splice(i,1);renderOptRows(window._correct);}
+
+async function saveQuestion(){
+  var type=$('q-type').value;
+  var payload={
+    session_id:SESS.id, text:$('q-text').value.trim(), image_url:$('q-img-url').value||'',
+    qtype:type, timer_seconds:parseInt($('q-timer').value,10)||20, reveal_mode:$('q-reveal').value
+  };
+  if(type==='open'){payload.options=[];payload.correct_option_id=null;}
+  else{
+    var opts=(window._opts||[]).filter(function(o){return o.text&&o.text.trim();});
+    if(opts.length<2){$('q-msg').textContent='لازم إجابتين على الأقل';return;}
+    payload.options=opts;payload.correct_option_id=window._correct||null;
+    if(!payload.correct_option_id){$('q-msg').textContent='اختار الإجابة الصح';return;}
+  }
+  var id=$('q-id').value;
+  var r=id? await sb.from('quiz_questions').update(payload).eq('id',id)
+          : await sb.from('quiz_questions').insert(Object.assign({sort_order:(QUESTIONS.reduce(function(m,x){return Math.max(m,x.sort_order);},-1)+1)},payload));
+  if(r.error){$('q-msg').textContent='خطأ: '+r.error.message;return;}
+  $('q-msg').textContent='✓ اتحفظ';resetQForm();loadQuestions();
+}
+
+/* ---------- Run & results ---------- */
+async function ctl(action){
+  var ordered=QUESTIONS.slice().sort(function(a,b){return a.sort_order-b.sort_order;});
+  var curIdx=ordered.findIndex(function(q){return q.id===SESS.current_question_id;});
+  if(action==='next'){
+    var nx=ordered[curIdx+1];
+    if(!nx){alert('مفيش سؤال بعد كده');return;}
+    await sb.from('quiz_sessions').update({current_question_id:nx.id,reveal:false,current_deadline:new Date(Date.now()+nx.timer_seconds*1000).toISOString(),status:'live'}).eq('id',SESS.id);
+  }else if(action==='prev'){
+    var pv=ordered[curIdx-1];if(!pv){alert('ده أول سؤال');return;}
+    await sb.from('quiz_sessions').update({current_question_id:pv.id,reveal:false,current_deadline:new Date(Date.now()+pv.timer_seconds*1000).toISOString()}).eq('id',SESS.id);
+  }else if(action==='reveal'){
+    await sb.from('quiz_sessions').update({reveal:true}).eq('id',SESS.id);
+  }else if(action==='end'){
+    if(!confirm('إنهاء الجلسة؟'))return;
+    await sb.from('quiz_sessions').update({status:'ended',reveal:true}).eq('id',SESS.id);
+  }
+  var r=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();SESS=r.data;
+  updateStatusButtons();loadQuestions();runTick();
+}
+
+var _autoFiredFor=null;
+async function runTick(){
+  if(!SESS)return;
+  var r=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();
+  if(r.error||!r.data)return;SESS=r.data;
+  var total=(await sb.from('quiz_participants').select('id',{count:'exact',head:true}).eq('session_id',SESS.id)).count||0;
+  $('st-total').textContent=total;
+
+  if(!SESS.current_question_id){$('run-current').innerHTML='<div style="color:var(--ink-soft)">مفيش سؤال شغال دلوقتي — دوس "السؤال اللي بعده"</div>';$('st-answered').textContent=0;renderPerfect();return;}
+  var q=(await sb.from('quiz_questions').select('*').eq('id',SESS.current_question_id).single()).data;
+  var answers=(await sb.from('quiz_answers').select('answer_option_id,is_correct').eq('question_id',q.id)).data||[];
+  $('st-answered').textContent=answers.length;
+
+  // client-side auto timer actions (requires this tab to stay open)
+  if(SESS.current_deadline && !SESS.reveal && Date.now()>new Date(SESS.current_deadline).getTime() && _autoFiredFor!==q.id+':deadline'){
+    _autoFiredFor=q.id+':deadline';
+    if(q.reveal_mode==='auto_next'){ctl('next');return;}
+    else{ctl('reveal');return;}
+  }
+
+  var html='<div class="qcard current"><b>'+h(q.text)+'</b>';
+  if(q.image_url)html+='<br><img src="'+h(q.image_url)+'" style="max-width:220px;border-radius:8px;margin-top:6px">';
+  if(SESS.current_deadline&&!SESS.reveal){
+    var left=Math.max(0,Math.ceil((new Date(SESS.current_deadline).getTime()-Date.now())/1000));
+    html+='<div class="timer-big">'+left+'</div>';
+  }
+  if(q.qtype!=='open'){
+    var tot=answers.length;
+    html+=(q.options||[]).map(function(o){
+      var c=answers.filter(function(a){return a.answer_option_id===o.id;}).length;
+      var pct=tot?Math.round(c/tot*100):0;
+      return '<div class="bar-wrap"><div class="bar-label"><span>'+h(o.text)+'</span><span>'+pct+'% ('+c+')</span></div><div class="bar-track"><div class="bar-fill'+(o.id===q.correct_option_id?' correct':'')+'" style="width:'+pct+'%"></div></div></div>';
+    }).join('');
+  }else{
+    html+='<div style="color:var(--ink-soft);margin-top:6px">'+tot_open(answers)+' إجابة مكتوبة</div>';
+  }
+  $('run-current').innerHTML=html;
+  renderPerfect();
+}
+function tot_open(a){return a.length;}
+
+async function renderPerfect(){
+  var gradedIds={};QUESTIONS.forEach(function(q){if(q.qtype!=='open')gradedIds[q.id]=true;});
+  var qCount=Object.keys(gradedIds).length;
+  if(!qCount){$('st-perfect').textContent=0;return;}
+  var r=await sb.from('quiz_answers').select('participant_id,question_id,is_correct').eq('session_id',SESS.id);
+  var rows=(r.data||[]).filter(function(a){return gradedIds[a.question_id];});
+  var byP={};
+  rows.forEach(function(a){byP[a.participant_id]=byP[a.participant_id]||{c:0,t:0};byP[a.participant_id].t++;if(a.is_correct)byP[a.participant_id].c++;});
+  var perfect=Object.keys(byP).filter(function(p){return byP[p].t===qCount&&byP[p].c===qCount;});
+  $('st-perfect').textContent=perfect.length;
+  window._perfectIds=perfect;
+}
+
+async function spinWheel(){
+  await renderPerfect();
+  var ids=window._perfectIds||[];
+  if(!ids.length){$('wheel-box').innerHTML='<div style="color:var(--ink-soft)">لسه مفيش حد جاوب كل الأسئلة صح 100%</div>';return;}
+  var parts=(await sb.from('quiz_participants').select('id,name').in('id',ids)).data||[];
+  if(!parts.length){return;}
+  $('wheel-box').innerHTML='<div class="wheel-name" id="wheelName">🎲</div>';
+  var el=$('wheelName'),n=0,max=24+Math.floor(Math.random()*10);
+  var iv=setInterval(function(){
+    el.textContent=parts[Math.floor(Math.random()*parts.length)].name;
+    n++;
+    if(n>=max){
+      clearInterval(iv);
+      var winner=parts[Math.floor(Math.random()*parts.length)];
+      el.textContent='🎉 '+winner.name+' 🎉';
+    }
+  },120);
+}
+
+async function exportExcel(){
+  var parts=(await sb.from('quiz_participants').select('*').eq('session_id',SESS.id)).data||[];
+  var answers=(await sb.from('quiz_answers').select('*').eq('session_id',SESS.id)).data||[];
+  var byP={};answers.forEach(function(a){(byP[a.participant_id]=byP[a.participant_id]||[]).push(a);});
+  var rows=parts.map(function(p){
+    var a=byP[p.id]||[],correct=a.filter(function(x){return x.is_correct;}).length;
+    return {الاسم:p.name,التليفون:p.phone,التخصص:p.specialty,الايميل:p.email,'عدد الإجابات الصح':correct,'عدد الأسئلة اللي جاوبها':a.length};
+  });
+  var ws=XLSX.utils.json_to_sheet(rows);
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'النتائج');
+  XLSX.writeFile(wb,(SESS.title||'quiz')+'-results.xlsx');
+}
+
+function tab(n){
+  document.querySelectorAll('[data-tab]').forEach(function(e){e.classList.toggle('on',e.getAttribute('data-tab')===n);});
+  document.querySelectorAll('#qz-tabs [data-t]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===n);});
+}
+
+checkSession();
+sb.auth.onAuthStateChange(function(e){if(e==='SIGNED_IN'||e==='INITIAL_SESSION')checkSession();});
+</script>
+</body>
+</html>
