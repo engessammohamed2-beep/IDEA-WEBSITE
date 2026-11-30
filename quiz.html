@@ -44,7 +44,7 @@ textarea.in{resize:vertical;min-height:80px}
 <body>
 <div class="wrap">
   <img id="headerImg" style="display:none;width:100%;border-radius:12px;margin-bottom:10px">
-  <div class="logo">IDEA-EG · أسئلة وإجابات مباشرة</div>
+  <div class="logo" id="logoLine">IDEA-EG · أسئلة وإجابات مباشرة</div>
   <div id="app"><div class="center muted" style="padding:40px 0">جاري التحميل...</div></div>
   <img id="footerImg" style="display:none;width:100%;border-radius:12px;margin-top:14px">
   <audio id="qSound" preload="auto"></audio>
@@ -66,6 +66,11 @@ function applyTheme(){
   if(!SESSION)return;
   var color=SESSION.theme_color||'#E8631E';
   document.documentElement.style.setProperty('--accent',color);
+  var logo=$('logoLine');
+  if(logo){
+    var t=(SESSION.header_text==null?'IDEA-EG · أسئلة وإجابات مباشرة':SESSION.header_text);
+    if(t){logo.textContent=t;logo.style.display='block';}else{logo.style.display='none';}
+  }
   var hdr=$('headerImg'),ftr=$('footerImg');
   if(hdr)hdr.style.display='none';if(ftr)ftr.style.display='none';
   if(SESSION.header_image_url){if(hdr){hdr.src=SESSION.header_image_url;hdr.style.display='block';}}
@@ -90,7 +95,7 @@ function getDevice(sid){
 
 async function boot(){
   if(!SLUG){$('app').innerHTML='<div class="card center">مفيش لينك جلسة صحيح. امسح الـ QR Code تاني.</div>';return;}
-  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url').eq('slug',SLUG).maybeSingle();
+  var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
     $('app').innerHTML='<div class="card center">الجلسة دي لسه ما بدأتش أو مش متاحة دلوقتي.<br><span class="muted">جرب تاني بعد شوية</span></div>';
     setTimeout(boot,5000);return;
@@ -103,7 +108,7 @@ async function boot(){
 function startPoll(){
   tick();
   if(POLL)clearInterval(POLL);
-  POLL=setInterval(tick,3000);
+  POLL=setInterval(tick,1500);
 }
 
 async function tick(){
@@ -162,8 +167,9 @@ function fmtSecs(s){return s<0?0:s;}
 
 function renderQuestion(st,q){
   var deadline=st.deadline?new Date(st.deadline).getTime():null;
+  var showTimer=SESSION.show_timer!==false;
   var html='<div class="card">';
-  if(deadline&&!st.reveal)html+='<div class="timer" id="timerBox">--</div>';
+  if(deadline&&!st.reveal&&showTimer)html+='<div class="timer" id="timerBox">--</div>';
   html+='<div class="q-text">'+h(q.text)+'</div>';
   if(q.image_url)html+='<img class="q-img" src="'+h(q.image_url)+'">';
 
@@ -204,7 +210,7 @@ function renderQuestion(st,q){
   html+='</div>';
   $('app').innerHTML=html;
 
-  if(deadline&&!st.reveal){
+  if(deadline&&!st.reveal&&showTimer){
     if(COUNTDOWN)clearInterval(COUNTDOWN);
     var box=$('timerBox');
     function upd(){

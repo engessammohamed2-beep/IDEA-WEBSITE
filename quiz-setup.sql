@@ -22,6 +22,8 @@ create table if not exists public.quiz_sessions(
  theme_color text default '#E8631E',
  sound_url text default '',
  host_token text default encode(gen_random_bytes(8),'hex'),
+ show_timer boolean not null default true,
+ header_text text default 'IDEA-EG · أسئلة وإجابات مباشرة',
  created_at timestamptz default now());
 
 -- run once on an existing database that was created before these columns existed:
@@ -33,6 +35,9 @@ create table if not exists public.quiz_sessions(
 --   add column if not exists host_token text default encode(gen_random_bytes(8),'hex');
 -- update public.quiz_sessions set host_token = encode(gen_random_bytes(8),'hex') where host_token is null or host_token = '';
 -- create unique index if not exists quiz_sessions_host_token_idx on public.quiz_sessions(host_token);
+-- alter table public.quiz_sessions
+--   add column if not exists show_timer boolean not null default true,
+--   add column if not exists header_text text default 'IDEA-EG · أسئلة وإجابات مباشرة';
 
 create table if not exists public.quiz_questions(
  id uuid primary key default gen_random_uuid(),
