@@ -28,6 +28,9 @@
 .stat-box .s{background:var(--paper-2);border-radius:10px;padding:12px 16px;text-align:center;min-width:110px}
 .stat-box .s b{display:block;font-size:1.5rem}
 .wheel-name{font-size:1.6rem;font-weight:800;text-align:center;padding:30px 10px;color:#E8631E}
+.wheel-stage{background:#0a1628;border-radius:16px;padding:10px;margin-top:10px;display:flex;align-items:center;justify-content:center;min-height:90px}
+.wheel-stage:fullscreen,.wheel-stage:-webkit-full-screen{width:100%;height:100%;background:#0a1628}
+.wheel-stage:fullscreen .wheel-name,.wheel-stage:-webkit-full-screen .wheel-name{font-size:5rem}
 .qr-box{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
@@ -238,8 +241,14 @@
 
         <h3 style="margin-top:22px">عجلة الحظ 🎡</h3>
         <p class="lead" style="font-size:.88rem">بتختار عشوائي من كل اللي جاوبوا كل الأسئلة صح 100%.</p>
-        <button class="mini-btn primary" onclick="spinWheel()">اسحب الفايز</button>
-        <div id="wheel-box"></div>
+        <div class="row" style="align-items:flex-end;gap:10px">
+          <div><label style="font-size:.82rem">مدة اللف (ثانية)</label><br>
+            <input type="number" id="wheel-duration" value="6" min="3" max="30" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:5px">
+          </div>
+          <button class="mini-btn primary" onclick="spinWheel()">اسحب الفايز</button>
+          <button class="mini-btn" onclick="toggleWheelFullscreen()">⛶ ملء الشاشة</button>
+        </div>
+        <div class="wheel-stage" id="wheelStage"><div class="wheel-name" id="wheelName">🎲</div></div>
 
         <h3 style="margin-top:22px">تصدير النتائج</h3>
         <button class="mini-btn" onclick="exportExcel()">تحميل Excel</button>
@@ -658,23 +667,58 @@ async function renderPerfect(){
   window._perfectIds=perfect;
 }
 
+/* ---------- Wheel sound (Web Audio — no external file / no CDN needed) ---------- */
+var WHEEL_AC=null;
+function wheelAC(){
+  if(!WHEEL_AC){try{WHEEL_AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  return WHEEL_AC;
+}
+function wheelBeep(freq,dur,vol){
+  var ctx=wheelAC();if(!ctx)return;
+  if(ctx.state==='suspended'){try{ctx.resume();}catch(e){}}
+  var o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='square';o.frequency.value=freq;
+  g.gain.value=vol||0.05;
+  o.connect(g);g.connect(ctx.destination);
+  o.start();o.stop(ctx.currentTime+dur);
+}
+function wheelWinFanfare(){
+  [523.25,659.25,783.99,1046.5].forEach(function(f,i){
+    setTimeout(function(){wheelBeep(f,0.25,0.07);},i*140);
+  });
+}
+function toggleWheelFullscreen(){
+  var el=$('wheelStage');if(!el)return;
+  var isFs=document.fullscreenElement||document.webkitFullscreenElement;
+  if(isFs){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}
+  else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}
+}
+
 async function spinWheel(){
   await renderPerfect();
   var ids=window._perfectIds||[];
-  if(!ids.length){$('wheel-box').innerHTML='<div style="color:var(--ink-soft)">لسه مفيش حد جاوب كل الأسئلة صح 100%</div>';return;}
+  var el=$('wheelName');
+  if(!ids.length){el.textContent='لسه مفيش حد جاوب كل الأسئلة صح 100%';return;}
   var parts=(await sb.from('quiz_participants').select('id,name').in('id',ids)).data||[];
-  if(!parts.length){return;}
-  $('wheel-box').innerHTML='<div class="wheel-name" id="wheelName">🎲</div>';
-  var el=$('wheelName'),n=0,max=24+Math.floor(Math.random()*10);
-  var iv=setInterval(function(){
-    el.textContent=parts[Math.floor(Math.random()*parts.length)].name;
-    n++;
-    if(n>=max){
-      clearInterval(iv);
-      var winner=parts[Math.floor(Math.random()*parts.length)];
+  if(!parts.length){el.textContent='لسه مفيش حد جاوب كل الأسئلة صح 100%';return;}
+
+  var durSec=parseInt($('wheel-duration').value,10)||6;
+  durSec=Math.max(3,Math.min(30,durSec));
+  var winner=parts[Math.floor(Math.random()*parts.length)];
+  var totalMs=durSec*1000, start=Date.now();
+
+  (function tick(){
+    var t=Math.min(1,(Date.now()-start)/totalMs);
+    var interval=80+t*t*420; /* slows down as it approaches the end */
+    if(t>=1){
       el.textContent='🎉 '+winner.name+' 🎉';
+      wheelWinFanfare();
+      return;
     }
-  },120);
+    el.textContent=parts[Math.floor(Math.random()*parts.length)].name;
+    wheelBeep(300+Math.random()*220,0.06,0.04);
+    setTimeout(tick,interval);
+  })();
 }
 
 async function exportExcel(){
