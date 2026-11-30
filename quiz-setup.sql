@@ -257,7 +257,7 @@ begin
 
  return json_build_object(
   'status', s.status, 'title', s.title, 'doctor_name', s.doctor_name,
-  'reveal', s.reveal, 'deadline', s.current_deadline,
+  'reveal', s.reveal, 'deadline', s.current_deadline, 'show_timer', s.show_timer,
   'total_participants', total, 'answered_current', answered,
   'current_question', case when cur.id is not null then json_build_object(
     'id',cur.id,'text',cur.text,'image_url',cur.image_url,'qtype',cur.qtype,

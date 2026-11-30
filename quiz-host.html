@@ -88,7 +88,7 @@ function renderTop(){
     html+='<div class="muted" style="margin-top:10px">لسه مفيش سؤال شغال.</div>';
   }else{
     var q=ST.current_question;
-    if(ST.deadline&&!ST.reveal){
+    if(ST.deadline&&!ST.reveal&&ST.show_timer!==false){
       html+='<div class="timer-big" id="hostTimer">--</div>';
     }
     html+='<div class="q-text-view">'+h(q.text)+'</div>';
@@ -108,7 +108,7 @@ function renderTop(){
   $('topBox').innerHTML=html;
 
   if(TIMER_IV){clearInterval(TIMER_IV);TIMER_IV=null;}
-  if(ST.current_question&&ST.deadline&&!ST.reveal){
+  if(ST.current_question&&ST.deadline&&!ST.reveal&&ST.show_timer!==false){
     var deadline=new Date(ST.deadline).getTime();
     var box=$('hostTimer');
     function upd(){if(!box)return;var left=Math.max(0,Math.ceil((deadline-Date.now())/1000));box.textContent=left;}

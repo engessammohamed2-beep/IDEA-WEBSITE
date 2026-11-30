@@ -199,6 +199,7 @@
           <button class="mini-btn primary" onclick="ctl('next')">السؤال اللي بعده ▶</button>
           <button class="mini-btn" onclick="ctl('reveal')">إظهار النتيجة الآن</button>
           <button class="mini-btn danger" onclick="ctl('end')">إنهاء الجلسة</button>
+          <button class="mini-btn danger" onclick="restartSession()">🔄 إعادة المسابقة من الأول</button>
         </div>
         <div id="run-current" style="margin-top:16px"></div>
 
@@ -486,6 +487,17 @@ async function ctl(action){
   }
   var r=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();SESS=r.data;
   updateStatusButtons();loadQuestions();runTick();
+}
+
+async function restartSession(){
+  if(!SESS)return;
+  if(!confirm('هيمسح كل الإجابات اللي اتسجلت ويرجع للسؤال الأول من جديد (المشاركين المسجلين هيفضلوا مسجلين ومش هياخدوا سكان تاني). متأكد؟'))return;
+  await sb.from('quiz_answers').delete().eq('session_id',SESS.id);
+  await sb.from('quiz_sessions').update({current_question_id:null,reveal:false,current_deadline:null,status:'live'}).eq('id',SESS.id);
+  var r=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();SESS=r.data;
+  _autoFiredFor=null;
+  updateStatusButtons();loadQuestions();runTick();
+  $('sess-msg').textContent='✓ اتعملت إعادة من الأول';
 }
 
 var _autoFiredFor=null;
