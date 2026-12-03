@@ -1020,6 +1020,25 @@ async function exportExcel(){
   });
   var ws=XLSX.utils.json_to_sheet(rows);
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'النتائج');
+
+  var pollQs=(QUESTIONS||[]).filter(function(q){return q.qtype==='poll';});
+  if(pollQs.length){
+    var byQ={};answers.forEach(function(a){(byQ[a.question_id]=byQ[a.question_id]||[]).push(a);});
+    var pollRows=pollQs.map(function(q,idx){
+      var qa=byQ[q.id]||[],total=qa.length;
+      var row={'م':idx+1,'نص السؤال':q.text};
+      (q.options||[]).forEach(function(o){
+        var c=qa.filter(function(a){return a.answer_option_id===o.id;}).length;
+        var pct=total?Math.round(c/total*100):0;
+        row[o.text]=c+' ('+pct+'%)';
+      });
+      row['الإجمالي']=total;
+      return row;
+    });
+    var ws2=XLSX.utils.json_to_sheet(pollRows);
+    XLSX.utils.book_append_sheet(wb,ws2,'نتائج الاستطلاع');
+  }
+
   XLSX.writeFile(wb,(SESS.title||'quiz')+'-results.xlsx');
 }
 

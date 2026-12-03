@@ -294,6 +294,7 @@ grant execute on function public.submit_quiz_answer(uuid,text,uuid,text,text,int
 create or replace function public.host_get_state(p_session uuid, p_token text)
 returns json language plpgsql security definer set search_path=public as $$
 declare s quiz_sessions; cur quiz_questions; nxt quiz_questions; total int := 0; answered int := 0;
+ tally jsonb := '[]'::jsonb; tally_total int := 0; row_rec record;
 begin
  select * into s from quiz_sessions where id=p_session;
  if not found or (coalesce(s.host_token,'')='' or s.host_token<>coalesce(p_token,'')) and (coalesce(s.host_token_2,'')='' or s.host_token_2<>coalesce(p_token,'')) then
@@ -313,6 +314,16 @@ begin
   select count(*) into answered from quiz_answers where question_id=cur.id;
  end if;
 
+ if cur.id is not null and s.reveal then
+  select count(*) into tally_total from quiz_answers where question_id=cur.id;
+  for row_rec in
+   select coalesce(answer_option_id,'') as oid, count(*) as c
+   from quiz_answers where question_id=cur.id group by answer_option_id
+  loop
+   tally := tally || jsonb_build_object('option_id', row_rec.oid, 'count', row_rec.c);
+  end loop;
+ end if;
+
  return json_build_object(
   'status', s.status, 'title', s.title, 'doctor_name', s.doctor_name,
   'reveal', s.reveal, 'deadline', s.current_deadline, 'show_timer', s.show_timer, 'lang', s.lang,
@@ -321,7 +332,9 @@ begin
   'current_question', case when cur.id is not null then json_build_object(
     'id',cur.id,'text',cur.text,'image_url',cur.image_url,'video_url',cur.video_url,'qtype',cur.qtype,
     'options',cur.options,'correct_option_id',cur.correct_option_id,
-    'timer_seconds',cur.timer_seconds,'reveal_mode',cur.reveal_mode
+    'timer_seconds',cur.timer_seconds,'reveal_mode',cur.reveal_mode,
+    'tally', case when s.reveal then tally else null end,
+    'total_answers', case when s.reveal then tally_total else null end
   ) else null end,
   'next_question', case when nxt.id is not null then json_build_object(
     'id',nxt.id,'text',nxt.text,'image_url',nxt.image_url,'video_url',nxt.video_url,'qtype',nxt.qtype,

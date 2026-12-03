@@ -30,9 +30,14 @@ textarea.in{min-height:60px;resize:vertical}
 .btn:disabled{opacity:.45;cursor:default}
 .timer-big{font-size:2rem;font-weight:800;color:#E8631E;text-align:center;margin:4px 0}
 .stat{font-size:.85rem;color:#cfd9ef}
-.q-text-view{font-size:1.1rem;font-weight:700;margin:6px 0;line-height:1.5}
+.q-text-view{font-size:1.1rem;font-weight:700;margin:6px 0;line-height:1.5;white-space:pre-line}
 .opt-view{background:#14305f;border-radius:10px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between}
 .opt-view.correct{background:#16803c}
+.bar-wrap{margin:8px 0}
+.bar-label{display:flex;justify-content:space-between;font-size:.9rem;margin-bottom:4px;font-weight:700}
+.bar-track{background:#0f1b33;border-radius:8px;height:18px;overflow:hidden}
+.bar-fill{background:#E8631E;height:100%;width:0;transition:width .5s ease;border-radius:8px}
+.poll-total{font-size:.8rem;opacity:.75;margin-top:6px}
 .err{color:#ffb4ab;font-size:.85rem;min-height:1.2em}
 .msg{color:#9fe8b0;font-size:.85rem}
 </style>
@@ -53,6 +58,7 @@ var I18N={
   doctorLabel:{ar:'المحاضر: ',en:'Lecturer: '},
   registered:{ar:'مسجّلين: ',en:'Registered: '},
   answeredCurrent:{ar:'جاوبوا على السؤال الحالي: ',en:'Answered current question: '},
+  totalVotesLabel:{ar:'إجمالي الأصوات: ',en:'Total votes: '},
   statusLabel:{ar:'الحالة: ',en:'Status: '},
   statusDraft:{ar:'مسودة',en:'Draft'},
   statusLive:{ar:'شغالة',en:'Live'},
@@ -156,9 +162,19 @@ function renderTop(){
     if(q.image_url)html+='<img src="'+h(q.image_url)+'" style="max-width:220px;border-radius:10px;margin-bottom:8px">';
     if(q.video_url)html+=hostMediaVideoHtml(q.video_url);
     if(q.qtype==='poll'){
-      html+=(q.options||[]).map(function(o){
-        return '<div class="opt-view">'+h(o.text)+'</div>';
-      }).join('');
+      if(ST.reveal&&q.tally){
+        var pollTotal=q.total_answers||0;
+        html+='<div style="margin-top:10px">'+(q.options||[]).map(function(o){
+          var c=(q.tally.filter(function(t){return t.option_id===o.id;})[0]||{}).count||0;
+          var pct=pollTotal?Math.round(c/pollTotal*100):0;
+          return '<div class="bar-wrap"><div class="bar-label"><span>'+h(o.text)+'</span><span>'+pct+'% ('+c+')</span></div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+        }).join('')+'</div>'+
+        '<div class="poll-total">'+T('totalVotesLabel')+pollTotal+'</div>';
+      }else{
+        html+=(q.options||[]).map(function(o){
+          return '<div class="opt-view">'+h(o.text)+'</div>';
+        }).join('');
+      }
     }else if(q.qtype!=='open'){
       html+=(q.options||[]).map(function(o){
         return '<div class="opt-view'+(o.id===q.correct_option_id?' correct':'')+'">'+h(o.text)+(o.id===q.correct_option_id?' ✓':'')+'</div>';
