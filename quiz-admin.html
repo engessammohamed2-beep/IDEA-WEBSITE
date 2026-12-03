@@ -493,6 +493,7 @@ function renderFields(){
   $('fields-list').innerHTML=FIELDS.map(function(f,i){
     return '<div class="field-row">'+
       '<input type="text" placeholder="اسم الحقل بالعربي" value="'+h(f.label_ar||'')+'" oninput="FIELDS['+i+'].label_ar=this.value">'+
+      '<input type="text" placeholder="Field name in English" value="'+h(f.label_en||'')+'" oninput="FIELDS['+i+'].label_en=this.value">'+
       '<select onchange="FIELDS['+i+'].type=this.value" style="padding:6px;border:1px solid var(--line);border-radius:5px">'+
         ['text','tel','email'].map(function(t){return '<option value="'+t+'"'+(f.type===t?' selected':'')+'>'+t+'</option>';}).join('')+
       '</select>'+
@@ -504,7 +505,7 @@ function renderFields(){
 function addField(){
   var key=prompt('مفتاح الحقل (بالإنجليزي، بدون مسافات)، مثلا: hospital');if(!key)return;
   key=key.trim().toLowerCase().replace(/[^a-z0-9_]/g,'_');
-  FIELDS.push({key:key,label_ar:key,type:'text',required:false});
+  FIELDS.push({key:key,label_ar:key,label_en:key,type:'text',required:false});
   renderFields();
 }
 function removeField(i){FIELDS.splice(i,1);renderFields();}

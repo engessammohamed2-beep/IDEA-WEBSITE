@@ -187,11 +187,16 @@ function render(st){
   renderQuestion(st,q);
 }
 
+function fieldLabel(f){
+  var isEn=SESSION&&SESSION.lang==='en';
+  return (isEn?(f.label_en||f.label_ar):f.label_ar)||f.key;
+}
+
 function renderForm(){
   var fields=(SESSION.participant_fields||[]);
   var html='<div class="card"><h1>'+T('registerTitle')+'</h1>'+
     fields.map(function(f){
-      var label=h(f.label_ar||f.key)+(f.required?' <span class="req">*</span>':'');
+      var label=h(fieldLabel(f))+(f.required?' <span class="req">*</span>':'');
       var type=f.type==='email'?'email':(f.type==='tel'?'tel':'text');
       return '<label style="display:block;font-size:.85rem;margin-top:8px">'+label+'</label><input class="in" id="f_'+h(f.key)+'" type="'+type+'" dir="'+(f.type==='email'||f.type==='tel'?'ltr':'rtl')+'">';
     }).join('')+
@@ -205,7 +210,7 @@ window.submitReg=async function(){
   for(var i=0;i<fields.length;i++){
     var f=fields[i],v=($('f_'+f.key)||{}).value||'';
     data[f.key]=v.trim();
-    if(f.required&&!data[f.key]){$('regErr').textContent=T('pleaseFill')+(f.label_ar||f.key);return;}
+    if(f.required&&!data[f.key]){$('regErr').textContent=T('pleaseFill')+fieldLabel(f);return;}
   }
   $('regErr').textContent='';
   var r=await sb.rpc('register_quiz_participant',{p_session:SESSION.id,p_device:DEVICE,p_data:data,p_team_slug:TEAM_SLUG});
