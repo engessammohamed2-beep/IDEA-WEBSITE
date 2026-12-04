@@ -328,12 +328,13 @@ window.rgBadgePreview=function(){
   bpMark();
 };
 /* certificates */
-window.rgCertModeUI=function(){
+window.rgCertModeUI=function(fromUserClick){
   var checked=document.querySelector('input[name="rg-cert_print_mode"]:checked');
   var mode=checked?checked.value:'full';
   $('rg-cert_print_mode').value=mode;
   var tplRow=$('rg-cert-tpl-row');if(tplRow)tplRow.style.display=(mode==='name_only')?'none':'';
   rgCertPreview();
+  if(fromUserClick&&EV)rgSave(true);
 };
 window.rgCertPreview=function(){
   var mode=$('rg-cert_print_mode').value||'full',nameOnly=mode==='name_only';
@@ -380,7 +381,7 @@ window.rgCertUpload=async function(inp){
   inp.value='';
 };
 function printCerts(list){
-  var nameOnly=EV.cert_print_mode==='name_only';
+  var modeEl=$('rg-cert_print_mode'),nameOnly=(modeEl?modeEl.value:EV.cert_print_mode)==='name_only';
   if(!nameOnly&&!EV.cert_template_url){alert('Upload the certificate template first');return false;}
   if(!list.length){alert('No registrants match (certificates default to attended only)');return false;}
   var land=EV.cert_orientation!=='portrait',W=land?297:210,H=land?210:297;
