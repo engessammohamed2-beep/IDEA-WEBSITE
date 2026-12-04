@@ -44,6 +44,11 @@ create table if not exists public.reg_registrations(
  created_at timestamptz default now());
 create index if not exists reg_reg_event_idx on public.reg_registrations(event_id);
 alter table public.reg_events enable row level security;
+
+-- migration (2026-12-04): certificate print mode — full design vs name-only
+-- (for a certificate that's already pre-printed on paper; only the name/title
+-- text prints, positioned to land on the pre-printed sheet fed into the printer)
+-- alter table public.reg_events add column if not exists cert_print_mode text not null default 'full' check (cert_print_mode in ('full','name_only'));
 alter table public.reg_packages enable row level security;
 alter table public.reg_registrations enable row level security;
 create policy "events public read" on public.reg_events for select using (published or auth.role()='authenticated');

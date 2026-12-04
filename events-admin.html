@@ -179,7 +179,13 @@
             </div>
           </div></div>
         <p style="font-size:.85rem;color:var(--ink-soft)">النيم تاج: اللقب + الاسم (إنجليزي) + QR. الشهادة: ارفع تصميم الشهادة (صورة) وحدد مكان الاسم.</p>
-        <div style="margin-top:8px"><b>Certificate template</b> — صورة أو PDF <input type="file" accept="image/*,application/pdf" onchange="rgCertUpload(this)"> <button class="mini-btn" onclick="rgCertClear()">Remove</button><input id="rg-cert_template_url" type="hidden"></div>
+        <div style="margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:10px"><b>Print mode — وضع الطباعة</b>
+          <p style="font-size:.82rem;color:var(--ink-soft);margin:4px 0 8px">الشهادة كاملة (التصميم + الاسم)، أو الاسم بس لو الشهادة مطبوعة مسبقاً وهتحط الورقة في البرنتر وتطبع الاسم عليها بس في نفس المكان.</p>
+          <label style="display:inline-flex;gap:6px;align-items:center;margin-left:16px"><input type="radio" name="rg-cert_print_mode" value="full" onchange="rgCertModeUI()"> Full certificate — الشهادة كاملة</label>
+          <label style="display:inline-flex;gap:6px;align-items:center"><input type="radio" name="rg-cert_print_mode" value="name_only" onchange="rgCertModeUI()"> Name only (pre-printed certificate) — الاسم فقط (الشهادة مطبوعة مسبقاً)</label>
+          <input id="rg-cert_print_mode" type="hidden" value="full">
+        </div>
+        <div id="rg-cert-tpl-row" style="margin-top:8px"><b>Certificate template</b> — صورة أو PDF <input type="file" accept="image/*,application/pdf" onchange="rgCertUpload(this)"> <button class="mini-btn" onclick="rgCertClear()">Remove</button><input id="rg-cert_template_url" type="hidden"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0">
           <label>Name X % <input id="rg-cert_name_x" type="number" min="0" max="100" step="0.5" oninput="rgCertPreview()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
           <label>Name Y % <input id="rg-cert_name_y" type="number" min="0" max="100" step="0.5" oninput="rgCertPreview()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
