@@ -513,7 +513,9 @@ html[dir="rtl"] td.act{text-align:left}
     checkin_none: ["Nobody matches that.", "مفيش حد بالبيانات دي."],
     checkin_hint: ["Find the doctor, then press Check in", "دوّر على الدكتور وبعدين اضغط تسجيل حضور"],
     event_shared: ["Payment accounts are shared across all your events. This page shows the ones linked to this event.", "حسابات الدفع مشتركة بين كل مؤتمراتك. الصفحة دي بتعرض اللي مربوط بالمؤتمر ده."],
-    write_note: ["Changes save straight to your live data.", "التعديلات بتتحفظ على بياناتك الحقيقية."]
+    write_note: ["Changes save straight to your live data.", "التعديلات بتتحفظ على بياناتك الحقيقية."],
+    sender_name: ["Sender name on emails", "اسم المرسل في الإيميلات"],
+    sender_hint: ["The name doctors see as the sender of confirmation emails for this event.", "الاسم اللي الدكتور بيشوفه كمرسل إيميلات التأكيد للمؤتمر ده."]
   });
   function t(k) { var v = D[k]; return v ? (lang === "ar" ? v[1] : v[0]) : k; }
   function applyLang() {
@@ -1356,6 +1358,13 @@ html[dir="rtl"] td.act{text-align:left}
   function switchRow(id, label, on) {
     return '<label class="sw"><span>' + esc(label) + '</span><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "></label>";
   }
+  var SENDER_COLS = ["sender_name", "email_sender_name", "from_name", "sender_display_name", "sender"];
+  function senderCol() {
+    for (var i = 0; i < SENDER_COLS.length; i++) {
+      if (Object.prototype.hasOwnProperty.call(EV, SENDER_COLS[i])) return SENDER_COLS[i];
+    }
+    return "";
+  }
   function curList(cur) {
     var L = [{ v: "EGP", l: "EGP · جنيه" }, { v: "USD", l: "USD · دولار" }, { v: "EUR", l: "EUR · يورو" }];
     if (cur && !L.some(function (x) { return x.v === cur; })) L.push({ v: cur, l: cur });
@@ -1431,7 +1440,9 @@ html[dir="rtl"] td.act{text-align:left}
       field(t("loc_en"), '<input id="s-location_en" dir="ltr" value="' + esc(EV.location_en || "") + '">') +
       field(t("map_url"), '<input id="s-map_url" dir="ltr" value="' + esc(EV.map_url || "") + '">'));
 
+    var sc = senderCol();
     var moneyCard = card(t("money_contact"),
+      (sc ? field(t("sender_name"), '<input id="s-sender" value="' + esc(EV[sc] || "") + '"><div class="hint">' + esc(t("sender_hint")) + "</div>") : "") +
       field(t("currency"), '<select id="s-currency">' + options(curList(cur), cur) + "</select>") +
       field(t("contact_email"), '<input id="s-contact_email" dir="ltr" value="' + esc(EV.contact_email || "") + '">') +
       field(t("admin_email"), '<input id="s-admin_email" dir="ltr" value="' + esc(EV.admin_email || "") + '">') +
@@ -1467,6 +1478,8 @@ html[dir="rtl"] td.act{text-align:left}
       published: val("s-published"), registration_open: val("s-registration_open"),
       show_prices: val("s-show_prices"), show_payment: val("s-show_payment"), show_countdown: val("s-show_countdown")
     };
+    var sc = senderCol();
+    if (sc) o[sc] = val("s-sender");
     if (!o.slug) { toast(t("slug"), true); return; }
     var btn = $("ev-save");
     if (btn) btn.disabled = true;
@@ -1863,4 +1876,4 @@ html[dir="rtl"] td.act{text-align:left}
 
 </script>
 </body>
-      </html>
+    </html>
