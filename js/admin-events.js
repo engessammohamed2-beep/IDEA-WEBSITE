@@ -60,7 +60,7 @@ async function pick(){
   f.forEach(function(k){if(k==='currency'){$('rg-currency').innerHTML=curOpts(EV.currency||'EGP');}$('rg-'+k).value=EV[k]||(k==='currency'?'EGP':k==='payment_lang'?'auto':'');});
   var sn=$('rg-sender_name');if(sn)sn.value=EV.sender_name||'ONTiC 2026';
   $('rg-start_at').value=toLocal(EV.start_at);$('rg-end_at').value=toLocal(EV.end_at);$('rg-registration_deadline').value=toLocal(EV.registration_deadline);
-  $('rg-form_lang').value=EV.form_lang||'auto';$('rg-badge_show_qr').checked=EV.badge_show_qr!==false;$('rg-cert_scope_all').checked=EV.cert_scope==='all';$('rg-cert_online').checked=!!EV.cert_online;$('rg-cert_search_phone').checked=EV.cert_search_phone!==false;$('rg-cert_search_code').checked=EV.cert_search_code!==false;$('rg-cert_search_email').checked=!!EV.cert_search_email;$('rg-cert-link').value=location.origin+'/event.html?e='+EV.slug+'&cert=1';
+  $('rg-form_lang').value=EV.form_lang||'auto';$('rg-badge_show_qr').checked=EV.badge_show_qr!==false;$('rg-cert_scope_all').checked=EV.cert_scope==='all';$('rg-cert_online').checked=!!EV.cert_online;$('rg-cert_search_phone').checked=EV.cert_search_phone!==false;$('rg-cert_search_code').checked=EV.cert_search_code!==false;$('rg-cert_search_email').checked=!!EV.cert_search_email;$('rg-cert-link').value=location.origin+'/event.html?e='+EV.slug+'&cert=1';$('rg-print-link').value=location.origin+'/print-station.html';
   ['badge_size','badge_bg_url','badge_w_mm','badge_h_mm','cert_template_url','cert_orientation','cert_name_x','cert_name_y','cert_font','cert_font_mm','cert_color','cert_print_mode','badge_name_x','badge_name_y','badge_name_mm','badge_qr_x','badge_qr_y','badge_qr_mm','badge_cat_x','badge_cat_y','badge_cat_mm'].forEach(function(k){var el=$('rg-'+k);if(el&&EV[k]!=null)el.value=EV[k];});
   CATS=(EV.categories&&EV.categories.length?EV.categories:DEFCATS).map(function(c){return {label:c.label,color:c.color};});$('rg-badge_cat_print').checked=!!EV.badge_cat_print;payLoad();ITEMS=(EV.items||[]).map(function(i){return {key:i.key,ar:i.ar||'',en:i.en||'',pkgs:Array.isArray(i.pkgs)?i.pkgs.slice():null};});$('rg-items_enabled').checked=!!EV.items_enabled;itemsUI();catUI();rgBadgeSizeUI();
   document.querySelectorAll('input[name="rg-cert_print_mode"]').forEach(function(r){r.checked=(r.value===$('rg-cert_print_mode').value);});
@@ -421,6 +421,7 @@ function printCerts(list){
 window.rgCertAll=function(){var sc=$('rg-cert_scope_all').checked?'all':'attended';printCerts(REGS.filter(function(x){return sc==='all'?(x.status==='confirmed'||x.status==='attended'):x.status==='attended';}));};
 window.rgCopyLink=function(code){var u=location.origin+'/event.html?e='+EV.slug+'&ticket='+code;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Link copied');},function(){prompt('Copy the link',u);});};
 window.rgCopyCertLink=function(){var el=$('rg-cert-link');el.select();document.execCommand('copy');toast('Link copied');};
+window.rgCopyPrintLink=function(){var el=$('rg-print-link');el.select();document.execCommand('copy');toast('Link copied');};
 function kioskUrl(k){return location.origin+'/event.html?e='+EV.slug+'&kiosk='+k;}
 window.rgKiosk=async function(regen){
   if(!EV)return;var r=await sb.from('reg_event_secrets').select('kiosk_key').eq('event_id',EV.id).maybeSingle();var k=r.data&&r.data.kiosk_key;
