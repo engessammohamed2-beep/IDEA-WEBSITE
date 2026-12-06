@@ -13,6 +13,31 @@ function toast(t,bad){
   clearTimeout(d._t);d._t=setTimeout(function(){d.style.opacity='0';},3200);
 }
 function msg(t,bad){toast(t,bad);var e=$('rg-msg');e.style.color=bad?'var(--orange-dark)':'#2FBE7A';e.textContent=t;if(!bad)setTimeout(function(){e.textContent='';},3500);}
+// Postgres unique violation on (event_id, phone_norm) or (event_id, lower(email)):
+// say it in words, not in SQL.
+function regErr(e){
+  var m=(e&&e.message)||String(e||'');
+  if((e&&e.code==='23505')||/duplicate key value|unique constraint/i.test(m)){
+    return 'This phone or email is already registered for this event - الرقم أو الإيميل مسجل بالفعل في هذا المؤتمر';
+  }
+  return m;
+}
+// Light check on the page, then the same autosave as the neighbouring fields.
+// The database canonicalises the phone anyway, so nothing strict here.
+window.rgSetField=async function(id,k,el){
+  var v=(el.value||'').trim();
+  if(k==='email'&&v!==''&&!/^\S+@\S+\.\S+$/.test(v)){
+    msg('Enter a valid email address - اكتب إيميل صحيح',true);loadRegs();return;
+  }
+  if(k==='phone'&&v!==''){
+    var digits=(v.match(/\d/g)||[]).length;
+    if(!/^[+0-9 ()\-]+$/.test(v)||digits<7||digits>15){
+      msg('Phone: digits only, optional leading + - الرقم أرقام فقط ويمكن علامة + في الأول',true);loadRegs();return;
+    }
+  }
+  el.value=v;
+  await rgSet(id,k,v);
+};
 function toLocal(d){if(!d)return '';var x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16);}
 function fromLocal(v){return v?new Date(v).toISOString():null;}
 
@@ -216,14 +241,14 @@ function renderRegs(){
   function sel(arr,val,fn){return '<select onchange="'+fn+'">'+arr.map(function(s){return '<option value="'+s+'"'+(s===val?' selected':'')+'>'+(s||'—')+'</option>';}).join('')+'</select>';}
   $('rg-tbody').innerHTML=list.map(function(x){var id="'"+x.id+"'";return '<tr><td dir="ltr" style="font-size:.82rem;word-break:keep-all"><b>'+h(x.code)+'</b></td>'+
    '<td><div style="display:flex;gap:4px"><span style="flex:0 0 auto">'+sel(TT,x.title||'','rgSet('+id+',\'title\',this.value)')+'</span><input value="'+h(x.name)+'" dir="ltr" onchange="rgSet('+id+',\'name\',this.value)" style="padding:5px;border:1px solid var(--line);border-radius:5px;flex:1;min-width:0"></div><div style="margin-top:5px">'+catSel(x.category||'Delegate','rgSet('+id+',\'category\',this.value)')+'</div>'+(itemsOn()?'<div style="margin-top:4px">'+itemChips(x)+'</div>':'')+'</td>'+
-   '<td dir="ltr" style="font-size:.8rem">'+h(x.email)+'<br>'+h(x.phone)+'</td>'+
+   '<td dir="ltr" style="font-size:.8rem"><input value="'+h(x.email)+'" dir="ltr" onchange="rgSetField('+id+',\'email\',this)" style="width:100%;min-width:160px;padding:4px 5px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"><input value="'+h(x.phone)+'" dir="ltr" onchange="rgSetField('+id+',\'phone\',this)" style="margin-top:4px;width:100%;min-width:160px;padding:4px 5px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"></td>'+
    '<td style="font-size:.8rem">'+h(pname(x.package_id))+'<div style="color:var(--ink-soft);font-size:.72rem;margin-top:3px">'+(x.source==='walkin'?'walk-in':'online')+'<br>'+new Date(x.created_at).toLocaleString()+'</div></td>'+
    '<td><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:.78rem;font-weight:600;color:'+(x.status==='attended'?'#1a8f55':(x.arrived_at&&x.status==='confirmed'?'#B77900':'#C0392B'))+'"><span style="width:11px;height:11px;border-radius:50%;flex:none;background:'+(x.status==='attended'?'#22C55E;box-shadow:0 0 6px 2px rgba(34,197,94,.7)':(x.arrived_at&&x.status==='confirmed'?'#F59E0B;box-shadow:0 0 6px 2px rgba(245,158,11,.7)':'#E5382B;box-shadow:0 0 5px 1px rgba(229,56,43,.5)'))+'"></span>'+(x.status==='attended'?'Attended - حضر':(x.arrived_at&&x.status==='confirmed'?'Arrived - وصل (مستني النيم تاج)':'Not attended - لم يحضر'))+'</div>'+sel(ST,x.status,'rgSet('+id+',\'status\',this.value)')+'</td>'+
    '<td>'+sel(PY,x.payment_status,'rgSet('+id+',\'payment_status\',this.value)')+'<div style="margin-top:4px">'+sel(PM,x.payment_method||'','rgSet('+id+',\'payment_method\',this.value)')+'</div></td>'+
    '<td class="act"><button class="mini-btn" title="Copy ticket link" onclick="rgCopyLink(\''+x.code+'\')">Copy link</button>'+tagBtn(x)+''+prBtn(x,'cert')+'<button class="mini-btn" title="Send the confirmation email again" onclick="rgResendEmail(\''+x.code+'\')">Resend email</button><button class="mini-btn pm-edit" onclick="rgDelReg('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="7" style="color:var(--ink-soft)">No registrations</td></tr>';
 }
 window.rgRender=renderRegs;
-window.rgSet=async function(id,k,v){var o={};o[k]=v;if(k==='status')o.attended_at=v==='attended'?new Date().toISOString():null;var r=await sb.from('reg_registrations').update(o).eq('id',id);if(r.error)msg(r.error.message,true);else msg('تم الحفظ');loadRegs();};
+window.rgSet=async function(id,k,v){var o={};o[k]=v;if(k==='status')o.attended_at=v==='attended'?new Date().toISOString():null;var r=await sb.from('reg_registrations').update(o).eq('id',id);if(r.error)msg(regErr(r.error),true);else msg('تم الحفظ');loadRegs();};
 window.rgResendEmail=async function(code){if(!confirm('Send the confirmation email for '+code+' again?'))return;var r=await sb.rpc('resend_registration_email',{p_code:code});if(r.error)return msg(r.error.message,true);if(r.data&&r.data.ok===false)return msg('Not sent: '+(r.data.error||'error')+' ('+code+')',true);msg('Email queued - '+code);};
 window.rgDelReg=async function(id){if(!confirm('Delete registration?'))return;await sb.from('reg_registrations').delete().eq('id',id);loadRegs();};
 
@@ -452,7 +477,7 @@ window.rgWalkin=async function(){
     data:{first_name:first,last_name:last,title:$('rg-w-title').value,phone:f('rg-w-phone')},status:'attended',attended_at:new Date().toISOString(),source:'walkin',
     payment_status:paid?(method?'paid':'unpaid'):'free',payment_method:paid?method:''};
   var r=await sb.from('reg_registrations').insert(o).select().single();
-  if(r.error)return msg(r.error.message,true);
+  if(r.error)return msg(regErr(r.error),true);
   msg('تم تسجيل '+o.name+'');
   ['rg-w-first','rg-w-last','rg-w-email','rg-w-phone'].forEach(function(i){$(i).value='';});
   await loadRegs();
