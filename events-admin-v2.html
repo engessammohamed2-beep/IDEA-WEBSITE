@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Events &amp; Registration — نسخة جديدة (قراءة فقط) | IDEA-EG</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="images/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --paper:#FAFAF7;--card:#fff;--line:#E4E0D2;--ink:#17181C;--soft:#5F5F5A;--muted:#8C8C85;
+ --orange:#E8631E;--orange-dark:#C24F12;--orange-soft:#FFF1E8;
+ --navy:#111A26;--navy2:#1A2431;--green:#16A34A;--green-soft:#EAF7EF;--amber:#D97706;--blue:#2563EB;
+ --radius:10px;
+}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;letter-spacing:-.01em}
+a{text-decoration:none;color:inherit}
+.app{display:flex;min-height:100vh}
+
+/* sidebar */
+.side{width:252px;background:var(--navy);color:#AEB6C2;flex:0 0 252px;display:flex;flex-direction:column;padding:18px 0 14px}
+.side .brand{display:flex;align-items:center;gap:9px;padding:0 20px 16px;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px}
+.side .brand .btxt{display:flex;flex-direction:column;line-height:1.05}
+.side .brand img{height:26px;width:auto}
+.side .brand .eg{color:var(--orange)}
+.side .brand small{font-family:'Inter',sans-serif;font-size:8.5px;letter-spacing:.18em;color:#6E7783;font-weight:600;margin-top:3px}
+.ev-switch{margin:0 14px 14px;background:var(--navy2);border:1px solid #26313F;border-radius:8px;padding:9px 11px}
+.ev-switch .lbl{font-size:9.5px;letter-spacing:.14em;color:#6E7783;text-transform:uppercase}
+.ev-switch .nm{display:flex;align-items:center;gap:6px;color:#fff;font-size:12.5px;font-weight:600;margin-top:3px}
+.dot{width:6px;height:6px;border-radius:50%;background:#22C55E;display:inline-block}
+.ev-switch .caret{margin-left:auto;color:#6E7783;font-size:10px}
+.nav{overflow:hidden}
+.grp{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:#5F6875;padding:14px 20px 6px;font-weight:600}
+.item{display:flex;align-items:center;gap:10px;padding:7px 20px;font-size:12.8px;color:#AEB6C2;border-left:2px solid transparent}
+.item .ic{width:15px;text-align:center;font-size:12px;color:#7A8494}
+.item .cnt{margin-left:auto;font-size:10.5px;background:#242F3D;color:#C7CEDA;border-radius:20px;padding:1px 7px;font-weight:600}
+.item.on{background:linear-gradient(90deg,rgba(232,99,30,.18),rgba(232,99,30,.04));border-left-color:var(--orange);color:#fff;font-weight:600}
+.item.on .ic{color:var(--orange)}
+.item .new{font-size:8.5px;letter-spacing:.1em;background:rgba(232,99,30,.18);color:#F0A075;border:1px solid rgba(232,99,30,.35);border-radius:4px;padding:1px 5px;margin-left:auto;font-weight:700}
+.side .foot{margin-top:auto;padding:12px 20px 0;border-top:1px solid #232E3C;display:flex;align-items:center;gap:9px}
+.side .foot .av{width:26px;height:26px;border-radius:50%;background:#2B3746;color:#fff;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700}
+.side .foot .who{font-size:11.5px;color:#D5DAE2}
+.side .foot .who small{display:block;color:#6E7783;font-size:10px}
+
+/* main */
+.main{flex:1;min-width:0}
+.top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:18px;padding:0 28px}
+.crumb{font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink);font-weight:600}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 11px;font-size:12px;color:var(--muted);width:250px}
+.btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:12.5px;font-weight:600;color:var(--ink);font-family:'Inter',sans-serif}
+.btn-dark{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-orange{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:7px}
+.wrap{padding:26px 28px 40px}
+.pagehead{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px}
+.pagehead h1{font-size:26px;letter-spacing:-.02em}
+.pagehead .sub{font-size:12.5px;color:var(--muted);margin-top:5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 9px}
+.pill.green{background:var(--green-soft);color:#15803D}
+.pill.grey{background:#F1F0EA;color:#6B6B66}
+.pill.orange{background:var(--orange-soft);color:var(--orange-dark)}
+.pill.blue{background:#EFF4FF;color:#1D4ED8}
+.pagehead .acts{margin-left:auto;display:flex;gap:8px}
+
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.kpi .lab{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .val{font-family:'Space Grotesk',sans-serif;font-size:29px;line-height:1.1;margin-top:8px;letter-spacing:-.02em}
+.kpi .val small{font-size:13px;color:var(--muted);font-weight:500;letter-spacing:0}
+.kpi .note{font-size:11.5px;color:var(--muted);margin-top:6px}
+.kpi .note b{color:#15803D;font-weight:600}
+
+.cols{display:grid;grid-template-columns:1fr 348px;gap:16px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:0;overflow:hidden}
+.card .hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card .hd h3{font-size:14.5px}
+.card .hd .muted{font-size:11.5px;color:var(--muted)}
+.card .hd .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+.card .bd{padding:16px 18px}
+.filters{display:flex;gap:8px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:#FCFCF9;font-size:12px}
+.sel{border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:#fff;color:var(--soft);font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;background:#fff}
+td{padding:12px 14px;border-bottom:1px solid #F0EEE6;font-size:12.5px;vertical-align:middle}
+td.mono{font-family:'Space Grotesk',monospace;font-size:11.5px;color:var(--soft);letter-spacing:.04em;white-space:nowrap}
+td.act{white-space:nowrap;text-align:right}
+td .nm{font-weight:600}
+td .sm{font-size:11px;color:var(--muted)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:5px;padding:2px 7px;letter-spacing:.04em}
+.tag.g{background:var(--green-soft);color:#15803D}
+.tag.o{background:var(--orange-soft);color:var(--orange-dark)}
+.tag.n{background:#F1F0EA;color:#6B6B66}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:16px 18px}
+.qa a{border:1px solid var(--line);border-radius:9px;padding:12px 10px;text-align:center;font-size:12px;font-weight:600;color:var(--ink);background:#FDFDFB}
+.qa a .ic{display:block;font-size:15px;margin-bottom:5px;color:var(--orange)}
+.check{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:9px 18px;border-bottom:1px solid #F0EEE6}
+.check .box{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex:0 0 auto}
+.check .box.done{background:var(--green);border-color:var(--green)}
+.check .t{flex:1;color:var(--soft)}
+.check .t.done{color:var(--muted);text-decoration:line-through}
+.bar{height:6px;border-radius:6px;background:#EFEDE4;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--orange);border-radius:6px}
+.mini{display:flex;gap:12px;align-items:center;padding:14px 18px}
+.mini .thumb{width:96px;height:62px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(135deg,#14305f,#1b3d72);display:flex;align-items:center;justify-content:center;color:#EBD9A9;font-family:'Space Grotesk',sans-serif;font-size:9px;letter-spacing:.1em;text-align:center;padding:6px}
+.mini .txt{font-size:11.5px;color:var(--muted);line-height:1.45}
+.mini .txt b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:3px}
+/* program page specifics */
+.tabs{display:flex;gap:6px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:#FCFCF9}
+.tab{font-size:12px;font-weight:600;color:var(--soft);padding:6px 12px;border-radius:7px;border:1px solid transparent}
+.tab.on{background:var(--orange-soft);color:var(--orange-dark);border-color:#F3CDB7}
+.tabs .sp{flex:1}
+.drawer{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.drawer .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.drawer .hd h3{font-size:13.5px}
+.drawer .bd{padding:14px 16px}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+.fld .in{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:12px;color:var(--ink);background:#fff}
+.fld .in.sel2{display:flex;justify-content:space-between;align-items:center;color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chipx{font-size:10.5px;background:#F4F2EA;border:1px solid var(--line);border-radius:20px;padding:2px 8px;color:var(--soft)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--soft);margin:10px 0}
+.sw{width:30px;height:17px;border-radius:20px;background:var(--orange);position:relative}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+
+/* ---------- v2 additions ---------- */
+body.rtl{font-family:'Tajawal','Inter',sans-serif}
+body.rtl h1,body.rtl h2,body.rtl h3,body.rtl h4{font-family:'Tajawal','Space Grotesk',sans-serif;letter-spacing:0}
+body.rtl .side .brand,body.rtl .kpi .val,body.rtl td.mono{font-family:'Tajawal',sans-serif}
+.ro-badge{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:#FFF4E5;color:#A16207;border:1px solid #F3D9A4;border-radius:20px;padding:3px 10px}
+.lang-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.lang-btn:hover{border-color:var(--orange);color:var(--orange-dark)}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--paper);padding:24px}
+.auth .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:34px;width:400px;max-width:100%}
+.auth h1{font-size:22px;margin-bottom:6px}
+.auth p.sub{font-size:12.5px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.auth label{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:12px 0 5px}
+.auth input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:13.5px}
+.auth button{width:100%;margin-top:18px;background:var(--orange);border:1px solid var(--orange);color:#fff;border-radius:8px;padding:11px;font:inherit;font-weight:600;cursor:pointer}
+.auth .msg{color:#B91C1C;font-size:12.5px;margin-top:12px;min-height:18px}
+.auth .foot{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.6}
+.loading{padding:60px;text-align:center;color:var(--muted);font-size:13px}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:12.5px}
+.linkbtn{border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:var(--orange-dark);cursor:pointer;padding:0}
+.muted2{color:var(--muted);font-size:11.5px}
+.nowrap{white-space:nowrap}
+.side .item .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner{background:#FFFBEB;border:1px solid #F3D9A4;color:#854D0E;border-radius:9px;padding:9px 14px;font-size:12px;margin-bottom:16px;display:flex;gap:9px;align-items:center}
+.banner b{font-weight:700}
+.rowlink{color:var(--ink);text-decoration:none}
+a.btn:hover{border-color:#CFC9B8}
+body.rtl .side .item.on{background:linear-gradient(270deg,rgba(232,99,30,.18),rgba(232,99,30,.04))}
+body.rtl .side .item{border-left:0;border-right:2px solid transparent}
+body.rtl .side .item.on{border-right-color:var(--orange)}
+body.rtl .item .cnt,body.rtl .item .new{margin-left:0;margin-right:auto}
+body.rtl .grp{text-align:right}
+body.rtl th{text-align:right}
+body.rtl .pagehead .acts{margin-left:0;margin-right:auto}
+body.rtl .top .sp{order:0}
+body.rtl td.act{text-align:left}
+.auth .box .linkbtn{background:none;border:1px solid var(--line);color:var(--ink);width:auto;padding:7px 16px;margin:0;font-size:12px;font-weight:600;border-radius:8px}
+.auth .box .linkbtn:hover{background:var(--paper)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .cols{grid-template-columns:1fr}
+  .cols > div + div{margin-top:16px}
+}
+@media (max-width:980px){
+  .app{display:block}
+  .side{width:auto;flex:none;padding:12px 0 0}
+  .side .brand{padding:0 14px 10px}
+  .side .brand img{height:22px}
+  .ev-switch{display:none}
+  .nav{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 10px 6px;gap:2px}
+  .nav::-webkit-scrollbar{height:0}
+  .nav .grp{display:none}
+  .nav .item{flex:0 0 auto;margin:0 2px;border-radius:8px;padding:8px 10px}
+  .nav .item .ic{display:none}
+  .side .foot{display:none}
+  .top{height:auto;min-height:52px;padding:8px 14px;flex-wrap:wrap;gap:8px}
+  .top .crumb{width:100%;order:-1;font-size:11px}
+  .wrap{padding:18px 14px 34px}
+  .pagehead{flex-direction:column;align-items:flex-start;gap:10px}
+  .pagehead h1{font-size:20px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .qa{grid-template-columns:1fr 1fr}
+  .card{overflow-x:auto}
+  .card table{min-width:620px}
+  .tabs{flex-wrap:wrap;gap:6px}
+  .banner{font-size:11.5px}
+}
+@media (max-width:560px){
+  .kpis{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+}
+.cols > *{min-width:0}
+.kpis > *{min-width:0}
+body{overflow-x:hidden}
+
+</style>
+</head>
+<body>
+<div id="root"><div class="loading">…</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* Events & Registration — v2 (read-only preview)
+   Reads the same Supabase backend as events-admin.html.
+   Every write path is blocked at the client (see guardReadOnly). */
+(function () {
+  'use strict';
+
+  var SB_URL = "https://qqdqkpdclkvppdilbjdg.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxZHFrcGRjbGt2cHBkaWxiamRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyODI0ODAsImV4cCI6MjEwMTg1ODQ4MH0.UV7ejhUMy7S4ayUonwpRDK3QfbgaAMy-6x42MYyE3cE";
+  var SESSIONS = [{"d": "1", "t": "09:00–09:45", "h": "Hall Aida", "n": "Registration & Networking Breakfast", "k": "Break", "c": 0, "x": 0}, {"d": "1", "t": "09:45–10:00", "h": "Hall Aida", "n": "Welcome Note", "k": "Ceremony", "c": 0, "x": 0}, {"d": "1", "t": "10:00–11:30", "h": "Hall Aida", "n": "Session 1 — Precision Oncology Summit 2027", "k": "Session 1", "c": 7, "x": 5}, {"d": "1", "t": "11:30–11:45", "h": "Hall Aida", "n": "Pfizer Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "1", "t": "11:45–12:00", "h": "Hall Aida", "n": "AstraZeneca Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "1", "t": "12:00–13:00", "h": "Hall Aida", "n": "Opening Ceremony & Welcome Remarks", "k": "Ceremony", "c": 0, "x": 0}, {"d": "1", "t": "13:00–14:00", "h": "Hall Aida", "n": "Presidential Session 1 — Joint Presidential Symposium: Oncology Meets Pulmonology", "k": "Presidential", "c": 0, "x": 0}, {"d": "1", "t": "14:00–15:00", "h": "Hall Aida", "n": "Session 2 — Keynote Lectures", "k": "Session 2", "c": 5, "x": 4}, {"d": "1", "t": "15:00–15:30", "h": "Hall Aida", "n": "EVA Symposium", "k": "Premium Symposium", "c": 0, "x": 0}, {"d": "1", "t": "15:30–17:00", "h": "Hall Aida", "n": "Session 3 — Presidential Session 2", "k": "Session 3", "c": 0, "x": 6}, {"d": "1", "t": "17:00–18:00", "h": "Hall Aida", "n": "Session 4 — Immunotherapy in 2027", "k": "Session 4", "c": 0, "x": 4}, {"d": "1", "t": "18:00–18:30", "h": "Hall Aida", "n": "Coffee Break & Poster Viewing", "k": "Break", "c": 0, "x": 0}, {"d": "1", "t": "18:30–19:30", "h": "Hall Aida", "n": "Session 6 — The Cairo ONTiC Consensus on Lung Cancer Management in Low-Resource Countries (v2)", "k": "Session 6", "c": 0, "x": 0}, {"d": "1", "t": "20:30", "h": "Hall Aida", "n": "Gala Dinner & Awards", "k": "Gala", "c": 0, "x": 0}, {"d": "2", "t": "09:00–09:20", "h": "Hall Aida", "n": "Welcome Back & Highlights", "k": "Session", "c": 6, "x": 2}, {"d": "2", "t": "09:20–10:30", "h": "Hall Aida", "n": "Session 7 — Joint Presidential Symposium, Oncology Meets Pulmonology", "k": "Session 7", "c": 0, "x": 5}, {"d": "2", "t": "10:30–11:00", "h": "Hall Aida", "n": "Session 8 — Debate & Panel Discussion", "k": "Session 8", "c": 0, "x": 0}, {"d": "2", "t": "11:00–11:30", "h": "Hall Aida", "n": "Beyond the Care Continuum", "k": "Special Session", "c": 0, "x": 0}, {"d": "2", "t": "11:30–11:45", "h": "Hall Aida", "n": "Coffee Break & Poster Viewing", "k": "Break", "c": 0, "x": 0}, {"d": "2", "t": "11:45–13:00", "h": "Hall Aida", "n": "Prayer Break, Women for Oncology Panel & Lunch", "k": "Break", "c": 0, "x": 0}, {"d": "2", "t": "13:00–13:15", "h": "Hall Aida", "n": "Merck Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "2", "t": "13:15–13:30", "h": "Hall Aida", "n": "Roche Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "2", "t": "13:30–13:45", "h": "Hall Aida", "n": "Egyptian Health Care Council — Egyptian Practical Lung Cancer Algorithms (2026 Edition)", "k": "Special Session", "c": 0, "x": 0}, {"d": "2", "t": "13:45–14:30", "h": "Hall Aida", "n": "Session 9 — ONTiC Multidisciplinary Tumor Board", "k": "Session 9", "c": 0, "x": 2}, {"d": "2", "t": "14:30–15:00", "h": "Hall Aida", "n": "Session 10 — Local Therapy Updates", "k": "Session 10", "c": 0, "x": 2}, {"d": "2", "t": "15:00–15:45", "h": "Hall Aida", "n": "Session 11 — Small Cell Lung Cancer: Breaking the Therapeutic Ceiling", "k": "Session 11", "c": 5, "x": 3}, {"d": "2", "t": "15:45–16:45", "h": "Hall Aida", "n": "Mesothelioma at a Crossroads: Rethinking Treatment, Surgery, and Survival", "k": "Mesothelioma", "c": 0, "x": 3}, {"d": "2", "t": "16:45–17:55", "h": "Hall Aida", "n": "Session 12 — From Innovation to Access: Executive Policy Summit", "k": "Session 12", "c": 9, "x": 3}, {"d": "2", "t": "17:55–18:25", "h": "Hall Aida", "n": "Session 13 — Industry, Private Insurance & Healthcare Providers", "k": "Session 13", "c": 0, "x": 0}, {"d": "2", "t": "18:25–19:25", "h": "Hall Aida", "n": "Session 14 — Clinical Trials: Building Clinical Trial Networks in LMICs", "k": "Session 14", "c": 10, "x": 2}, {"d": "2", "t": "19:55–20:10", "h": "Hall Aida", "n": "Vision 2030 Lecture: The Future of Lung Cancer", "k": "Lecture", "c": 0, "x": 0}, {"d": "2", "t": "from 20:10", "h": "Hall Aida", "n": "ONTiC 2027 Practical Recommendations, Summary & Announcement of Cairo ONTiC 2027", "k": "Closing", "c": 0, "x": 0}, {"d": "2", "t": "To be confirmed", "h": "Hall Aida", "n": "Consortium Single NGS Testing in Egypt (Meetings A & B) · MENA NGS & Screening · ISLB/ONTiC Developing Country Committee", "k": "Closed meetings", "c": 0, "x": 0}, {"d": "w", "t": "15:00–18:00", "h": "Fayoumi Hall", "n": "Master Class in Precision Diagnostics and Precision Cancer Care — Module 1", "k": "ONTiC × ISLB Master Class", "c": 0, "x": 2}, {"d": "w", "t": "09:00–12:00", "h": "Fayoumi Hall", "n": "AI-Enhanced Lung Cancer Screening & Multimodality Oncology Imaging — Hands-On PACS Workshop", "k": "ONTiC AI Workshop", "c": 0, "x": 4}, {"d": "w", "t": "10:00–12:00", "h": "Fayoumi Hall", "n": "Precision Diagnostics Master Class — Module 2", "k": "ONTiC × ISLB Master Class", "c": 0, "x": 2}, {"d": "w", "t": "13:00–15:00", "h": "Fayoumi Hall", "n": "Pain Management in Thoracic Malignancies: Practical, Multidisciplinary Approaches", "k": "ONTiC Pain Workshop", "c": 0, "x": 8}, {"d": "w", "t": "15:00–18:00", "h": "Fayoumi Hall", "n": "Precision, Innovation & Integration: New Frontiers in Radiotherapy for Lung Cancer", "k": "ONTiC Radiotherapy Workshop", "c": 1, "x": 5}];
+  var EXISTING_ADMIN = "events-admin.html";
+  var WEBSITE_ADMIN = "admin.html";
+
+  /* ---------------- i18n ---------------- */
+  var T = {
+    app_title:      ["Events & Registration", "المؤتمرات والتسجيل"],
+    preview:        ["Preview", "نسخة تجريبية"],
+    readonly:       ["Read-only", "قراءة فقط"],
+    ro_note:        ["Read-only preview: nothing you click here can change a registration. Every action opens the current admin.", "نسخة للقراءة فقط: مفيش أي حاجة هنا تقدر تغيّر تسجيل حقيقي. أي إجراء بيفتح الأدمن الحالي."],
+    sign_in:        ["Sign in", "تسجيل الدخول"],
+    sign_sub:       ["Use the same phone or email and password you use for the events admin.", "استخدم نفس رقم التليفون أو الإيميل والباسورد اللي بتدخل بيهم على أدمن المؤتمرات."],
+    phone_email:    ["Phone or email", "رقم التليفون أو الإيميل"],
+    password:       ["Password", "الباسورد"],
+    bad_login:      ["Wrong phone/email or password.", "بيانات الدخول غلط."],
+    no_access:      ["This account has no access to the events admin.", "الحساب ده مش مصرّح له بالدخول على أدمن المؤتمرات."],
+    sign_out:       ["Sign out", "خروج"],
+    event:          ["Event", "المؤتمر"],
+    dashboard:      ["Overview", "نظرة عامة"],
+    g_event:        ["Event", "المؤتمر"],
+    g_program:      ["Program", "البرنامج"],
+    g_people:       ["People", "الأشخاص"],
+    g_regs:         ["Registrations", "التسجيلات"],
+    g_onsite:       ["On site", "في المكان"],
+    g_partners:     ["Partners", "الرعاة"],
+    g_app:          ["App", "التطبيق"],
+    g_settings:     ["Settings", "الإعدادات"],
+    n_details:      ["Event details", "بيانات المؤتمر"],
+    n_form:         ["Registration form", "فورم التسجيل"],
+    n_packages:     ["Packages & pricing", "الباقات والأسعار"],
+    n_badges:       ["Badges & certificates", "النيم تاج والشهادات"],
+    n_payments:     ["Payment accounts", "حسابات الدفع"],
+    n_sessions:     ["Sessions", "الجلسات"],
+    n_speakers:     ["Speakers", "المتحدثون"],
+    n_halls:        ["Halls & tracks", "القاعات والمسارات"],
+    n_pubprogram:   ["Public program page", "صفحة البرنامج العامة"],
+    n_contacts:     ["Contacts", "جهات الاتصال"],
+    n_invitations:  ["Invitations", "الدعوات"],
+    n_imports:      ["Imports", "الاستيراد"],
+    n_allregs:      ["All registrations", "كل التسجيلات"],
+    n_exports:      ["Exports & reports", "التصدير والتقارير"],
+    n_certs:        ["Certificates", "الشهادات"],
+    n_checkin:      ["Check-in", "تسجيل الحضور"],
+    n_reception:    ["Reception · walk-in", "الاستقبال · تسجيل في المكان"],
+    n_arrivals:     ["Arrivals", "الوصول"],
+    n_kiosk:        ["Kiosk link", "لينك الكشك"],
+    n_badgesprint:  ["Badge printing", "طباعة النيم تاج"],
+    n_sponsors:     ["Sponsors & exhibitors", "الرعاة والعارضين"],
+    n_app:          ["Attendee app", "تطبيق الحضور"],
+    n_staff:        ["Staff & permissions", "الموظفون والصلاحيات"],
+    n_website:      ["Website admin", "أدمن الموقع"],
+    new:            ["NEW", "جديد"],
+    published:      ["Published", "منشور"],
+    draft:          ["Draft", "مسودة"],
+    k_regs:         ["Registrations", "التسجيلات"],
+    k_revenue:      ["Collected", "المحصّل"],
+    k_contacts:     ["Contacts", "جهات الاتصال"],
+    k_program:      ["Program sessions", "جلسات البرنامج"],
+    attended:       ["attended", "حضر"],
+    waiting:        ["waiting", "مستني"],
+    show_rate:      ["show rate", "نسبة الحضور"],
+    paid:           ["paid", "مدفوع"],
+    unpaid:         ["unpaid", "غير مدفوع"],
+    countries:      ["countries", "دولة"],
+    sessions_word:  ["sessions", "جلسة"],
+    workshops_word: ["workshops", "ورشة"],
+    halls_word:     ["halls", "قاعات"],
+    card_regs:      ["Registrations", "التسجيلات"],
+    card_program:   ["Scientific program", "البرنامج العلمي"],
+    program_feed:   ["the published program", "البرنامج المنشور"],
+    open_builder:   ["Open sessions", "افتح الجلسات"],
+    quick:          ["Quick actions", "إجراءات سريعة"],
+    q_checkin:      ["Check in", "تسجيل حضور"],
+    q_walkin:       ["Walk-in register", "تسجيل في المكان"],
+    q_badges:       ["Print badges", "طباعة النيم تاج"],
+    q_invite:       ["Send invitation", "إرسال دعوة"],
+    q_kiosk:        ["Kiosk link", "لينك الكشك"],
+    q_export:       ["Export list", "تصدير القائمة"],
+    opens_admin:    ["Opens the current admin", "بيفتح الأدمن الحالي"],
+    checklist:      ["Setup checklist", "تشيك ليست الإعداد"],
+    of_word:        ["of", "من"],
+    c_details:      ["Event details & dates", "بيانات المؤتمر والمواعيد"],
+    c_form:         ["Registration form fields", "حقول فورم التسجيل"],
+    c_packages:     ["Packages & prices", "الباقات والأسعار"],
+    c_payments:     ["Payment accounts linked", "حسابات الدفع مربوطة"],
+    c_badges:       ["Badge & certificate layout", "تصميم النيم تاج والشهادة"],
+    c_program:      ["Program published", "البرنامج منشور"],
+    c_sponsors:     ["Sponsors & exhibitors", "الرعاة والعارضون"],
+    c_app:          ["Attendee app", "تطبيق الحضور"],
+    activity:       ["Recent registrations", "أحدث التسجيلات"],
+    no_activity:    ["No registrations yet.", "مفيش تسجيلات لسه."],
+    onsite:         ["On site · today", "النهاردة في المكان"],
+    checked_in:     ["Checked in", "حضر"],
+    waiting_tag:    ["Waiting for tag", "مستني تاج"],
+    walkin:         ["Walk-in", "في المكان"],
+    not_paid:       ["Not paid", "غير مدفوع"],
+    quick_find:     ["Quick find · phone / code / name", "بحث سريع · تليفون / كود / اسم"],
+    scan_qr:        ["Scan QR", "سكان QR"],
+    reception:      ["Reception", "الاستقبال"],
+    kiosk:          ["Kiosk", "الكشك"],
+    code:           ["Code", "الكود"],
+    name:           ["Name", "الاسم"],
+    package:        ["Package", "الباقة"],
+    status:         ["Status", "الحالة"],
+    payment:        ["Payment", "الدفع"],
+    source:         ["Source", "المصدر"],
+    when:           ["Registered", "وقت التسجيل"],
+    time_h:         ["Time", "الوقت"],
+    all_status:     ["All status", "كل الحالات"],
+    all_packages:   ["All packages", "كل الباقات"],
+    search:         ["Search name, code, phone", "بحث بالاسم أو الكود أو التليفون"],
+    st_attended:    ["Attended", "حضر"],
+    st_confirmed:   ["Confirmed", "مؤكد"],
+    st_waitlist:    ["Waitlist", "قائمة انتظار"],
+    st_cancelled:   ["Cancelled", "ملغي"],
+    ps_paid:        ["Paid", "مدفوع"],
+    ps_free:        ["Free", "مجاني"],
+    ps_unpaid:      ["Unpaid", "غير مدفوع"],
+    src_walkin:     ["walk-in", "في المكان"],
+    src_online:     ["online", "أونلاين"],
+    sessions_title: ["Sessions", "الجلسات"],
+    sessions_sub:   ["From the published program on ontic-eg.org · read-only here", "من البرنامج المنشور على ontic-eg.org · للقراءة فقط هنا"],
+    day1:           ["Day 1 · Thu 3 Dec", "اليوم الأول · الخميس ٣ ديسمبر"],
+    day2:           ["Day 2 · Fri 4 Dec", "اليوم الثاني · الجمعة ٤ ديسمبر"],
+    workshops:      ["Workshops", "الورش"],
+    all_halls:      ["All halls", "كل القاعات"],
+    hall:           ["Hall", "القاعة"],
+    chairs:         ["chairs", "رئيس جلسة"],
+    talks:          ["talks", "محاضرة"],
+    speakers_note:  ["Speaker pages live on the congress site.", "صفحات المتحدثين على موقع المؤتمر."],
+    open_site:      ["Open ontic-eg.org", "افتح ontic-eg.org"],
+    loading:        ["Loading…", "بيتحمّل…"],
+    no_rows:        ["No registrations match this filter.", "مفيش تسجيلات مطابقة."],
+    lang_btn:       ["عربي", "English"],
+    total:          ["Total", "الإجمالي"],
+    view_public:    ["Public page", "الصفحة العامة"],
+    search_top:     ["Search registrations, contacts, codes", "بحث في التسجيلات وجهات الاتصال والأكواد"],
+    owner:          ["Owner", "مالك"],
+    staff:          ["Staff", "موظف"],
+    read_only_badge:["READ-ONLY", "قراءة فقط"]
+  };
+  var lang = (function () {
+    try { var q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "ar") return q; } catch (e) {}
+    return localStorage.getItem("v2_lang") || "ar";
+  })();
+  function t(k) { var r = T[k]; if (!r) return k; return lang === "ar" ? r[1] : r[0]; }
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function num(n) { try { return Number(n || 0).toLocaleString("en-US"); } catch (e) { return String(n); } }
+  function dt(iso) { if (!iso) return "—"; try { return new Date(iso).toLocaleString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return "—"; } }
+  function toEmail(v) { v = (v || "").trim(); if (v.indexOf("@") > -1) return v; var d = v.replace(/\D/g, ""); return "staff-" + d + "@staff.ideaeg.online"; }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------------- read-only guard ---------------- */
+  function guardReadOnly(sb) {
+    var origFrom = sb.from.bind(sb);
+    sb.from = function (table) {
+      var q = origFrom(table);
+      ["insert", "update", "delete", "upsert"].forEach(function (m) {
+        try { q[m] = function () { throw new Error("read-only preview: " + m + " blocked on " + table); }; } catch (e) {}
+      });
+      return q;
+    };
+    sb.rpc = function () { throw new Error("read-only preview: rpc blocked"); };
+    return sb;
+  }
+
+  /* ---------------- state ---------------- */
+  var sb = null, ME = null, EV = null, REGS = [], PKGS = [], PAYMENTS = [], CONTACTS = 0, VIEW = "overview";
+  var FILTER = { status: "", pkg: "", q: "" };
+  var SDAY = "1", SHALL = "";
+
+  /* ---------------- boot ---------------- */
+  function init() {
+    applyLang();
+    sb = guardReadOnly(window.supabase.createClient(SB_URL, SB_KEY));
+    sb.auth.getSession().then(function (r) {
+      if (r.data && r.data.session) start(r.data.session);
+      else showAuth();
+    });
+    sb.auth.onAuthStateChange(function (_e, session) {
+      if (!session) showAuth();
+    });
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.body.classList.toggle("rtl", lang === "ar");
+  }
+
+  function showAuth(msg) {
+    applyLang();
+    document.getElementById("root").innerHTML =
+      '<div class="auth"><div class="box">' +
+      '<h1>' + esc(t("app_title")) + ' <span class="ro-badge">' + esc(t("read_only_badge")) + "</span></h1>" +
+      '<p class="sub">' + esc(t("sign_sub")) + "</p>" +
+      '<label>' + esc(t("phone_email")) + '</label><input id="a-user" autocomplete="username">' +
+      '<label>' + esc(t("password")) + '</label><input id="a-pass" type="password" autocomplete="current-password">' +
+      '<button id="a-go">' + esc(t("sign_in")) + "</button>" +
+      '<div class="msg" id="a-msg">' + esc(msg || "") + "</div>" +
+      '<div class="foot">' + esc(t("ro_note")) + "</div>" +
+      '<div class="foot"><button class="linkbtn" id="a-lang">' + esc(t("lang_btn")) + "</button></div>" +
+      "</div></div>";
+    $("a-go").onclick = doSignIn;
+    $("a-lang").onclick = toggleLang;
+    $("a-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") doSignIn(); });
+  }
+
+  function doSignIn() {
+    var u = $("a-user").value, p = $("a-pass").value;
+    $("a-msg").textContent = "";
+    sb.auth.signInWithPassword({ email: toEmail(u), password: p }).then(function (r) {
+      if (r.error) { $("a-msg").textContent = t("bad_login"); return; }
+      start(r.data.session);
+    });
+  }
+
+  function start(session) {
+    document.getElementById("root").innerHTML = '<div class="loading">' + esc(t("loading")) + "</div>";
+    sb.from("staff_members").select("name,role,active,perms").eq("user_id", session.user.id).maybeSingle().then(function (r) {
+      ME = r.data || { name: (session.user.email || "").split("@")[0], role: "staff", active: true };
+      if (ME.active === false) { sb.auth.signOut(); showAuth(t("no_access")); return; }
+      loadData();
+    });
+  }
+
+  /* ---------------- data ---------------- */
+  function loadData() {
+    var params = new URLSearchParams(location.search);
+    var slug = params.get("e") || "event-ontic";
+    sb.from("reg_events").select("*").eq("slug", slug).maybeSingle().then(function (r) {
+      EV = r.data;
+      if (!EV) { document.getElementById("root").innerHTML = '<div class="loading">Event not found: ' + esc(slug) + "</div>"; return; }
+      Promise.all([
+        sb.from("reg_registrations").select("*").eq("event_id", EV.id).order("created_at", { ascending: false }),
+        sb.from("reg_packages").select("*").eq("event_id", EV.id).order("sort_order"),
+        sb.from("reg_payment_accounts").select("id,type,active").eq("active", true),
+        sb.from("reg_contacts").select("id", { count: "exact", head: true })
+      ]).then(function (res) {
+        REGS = (res[0].data || []);
+        PKGS = (res[1].data || []);
+        PAYMENTS = (res[2].data || []);
+        CONTACTS = res[3].count || 0;
+        render();
+      });
+    });
+  }
+
+  function pkgName(id) {
+    for (var i = 0; i < PKGS.length; i++) if (PKGS[i].id === id) return PKGS[i].name_en || PKGS[i].name_ar || "—";
+    return "—";
+  }
+  function pkgOf(id) { for (var i = 0; i < PKGS.length; i++) if (PKGS[i].id === id) return PKGS[i]; return null; }
+  function revenue() {
+    var sums = {};
+    REGS.forEach(function (r) {
+      if (r.payment_status !== "paid") return;
+      var p = pkgOf(r.package_id); if (!p) return;
+      var c = p.currency || EV.currency || "EGP";
+      sums[c] = (sums[c] || 0) + Number(p.price || 0);
+    });
+    var keys = Object.keys(sums);
+    if (!keys.length) return { main: 0, cur: EV.currency || "EGP", extra: "" };
+    var main = EV.currency || keys[0];
+    if (!sums[main]) main = keys[0];
+    var extra = keys.filter(function (k) { return k !== main; }).map(function (k) { return num(sums[k]) + " " + k; }).join(" · ");
+    return { main: sums[main], cur: main, extra: extra };
+  }
+  function sessionCount() { return SESSIONS.length; }
+  function workshopCount() { return SESSIONS.filter(function (s) { return s.d === "w"; }).length; }
+
+  /* ---------------- render shell ---------------- */
+  function navItem(id, label, view, count, isNew, href) {
+    var on = (VIEW === view && view) ? " on" : "";
+    var badge = count != null ? '<span class="cnt">' + num(count) + "</span>" : (isNew ? '<span class="new">' + esc(t("new")) + "</span>" : "");
+    var attrs = href ? ' href="' + href + '"' : ' href="#/' + view + '"';
+    return '<a class="item' + on + '"' + attrs + '><span class="ic">' + (id || "•") + '</span><span class="lbl">' + esc(label) + "</span>" + badge + "</a>";
+  }
+
+  function shell(body) {
+    var evName = (EV && (EV.title_en || EV.slug)) || "—";
+    var rev = revenue();
+    var html =
+      '<div class="app">' +
+      '<aside class="side">' +
+      '<div class="brand"><img src="images/logo.png" alt=""><div class="btxt"><span>IDEA<span class="eg">-EG</span></span><small>' + esc(t("app_title")) + "</small></div></div>" +
+      '<div class="ev-switch"><div class="lbl">' + esc(t("event")) + '</div><div class="nm"><span class="dot"></span> ' + esc(evName) + ' <span class="caret">▾</span></div></div>' +
+      '<nav class="nav">' +
+      '<div class="grp"></div>' + navItem("◧", t("dashboard"), "overview") +
+      '<div class="grp">' + esc(t("g_event")) + "</div>" +
+      navItem("◫", t("n_details"), null, null, false, EXISTING_ADMIN) +
+      navItem("≡", t("n_form"), null, null, false, EXISTING_ADMIN) +
+      navItem("◇", t("n_packages"), null, null, false, EXISTING_ADMIN) +
+      navItem("▤", t("n_badges"), null, null, false, EXISTING_ADMIN) +
+      navItem("◈", t("n_payments"), null, null, false, EXISTING_ADMIN) +
+      '<div class="grp">' + esc(t("g_program")) + "</div>" +
+      navItem("☰", t("n_sessions"), "sessions", null, true) +
+      navItem("◉", t("n_speakers"), null, null, false, "https://ontic-eg.org/speakers.html") +
+      navItem("▥", t("n_halls"), null, null, false, "https://ontic-eg.org/program.html") +
+      navItem("↗", t("n_pubprogram"), null, null, false, "https://ontic-eg.org/program.html") +
+      '<div class="grp">' + esc(t("g_people")) + "</div>" +
+      navItem("◍", t("n_contacts"), null, CONTACTS, false, EXISTING_ADMIN) +
+      navItem("✉", t("n_invitations"), null, null, false, EXISTING_ADMIN) +
+      navItem("⇪", t("n_imports"), null, null, false, EXISTING_ADMIN) +
+      '<div class="grp">' + esc(t("g_regs")) + "</div>" +
+      navItem("▦", t("n_allregs"), "registrations", REGS.length) +
+      navItem("⇩", t("n_exports"), null, null, false, EXISTING_ADMIN) +
+      navItem("✧", t("n_certs"), null, null, false, EXISTING_ADMIN) +
+      '<div class="grp">' + esc(t("g_onsite")) + "</div>" +
+      navItem("✓", t("n_checkin"), null, null, false, EXISTING_ADMIN) +
+      navItem("⊕", t("n_reception"), null, null, false, EXISTING_ADMIN) +
+      navItem("◔", t("n_arrivals"), null, null, false, EXISTING_ADMIN) +
+      navItem("▣", t("n_kiosk"), null, null, false, EXISTING_ADMIN) +
+      navItem("⎙", t("n_badgesprint"), null, null, false, EXISTING_ADMIN) +
+      '<div class="grp">' + esc(t("g_partners")) + "</div>" +
+      navItem("◈", t("n_sponsors"), null, null, true, EXISTING_ADMIN) +
+      '<div class="grp">' + esc(t("g_app")) + "</div>" +
+      navItem("▢", t("n_app"), null, null, true, EXISTING_ADMIN) +
+      '<div class="grp">' + esc(t("g_settings")) + "</div>" +
+      navItem("⚙", t("n_staff"), null, null, false, WEBSITE_ADMIN) +
+      navItem("↩", t("n_website"), null, null, false, WEBSITE_ADMIN) +
+      "</nav>" +
+      '<div class="foot"><div class="av">' + esc((ME && ME.name ? ME.name : "?").slice(0, 2).toUpperCase()) + '</div><div class="who">' + esc((ME && ME.name) || "") + "<small>" + esc(ME && ME.role === "admin" ? t("owner") : t("staff")) + "</small></div></div>" +
+      "</aside>" +
+      '<div class="main">' +
+      '<div class="top">' +
+      '<div class="crumb">' + esc(t("app_title")) + " &nbsp;/&nbsp; <b>" + esc(evName) + "</b></div>" +
+      '<div class="sp"></div>' +
+      '<span class="ro-badge">' + esc(t("read_only_badge")) + "</span>" +
+      '<button class="lang-btn" id="lang-btn">' + esc(t("lang_btn")) + "</button>" +
+      '<a class="btn btn-sm" id="signout-btn">' + esc(t("sign_out")) + "</a>" +
+      "</div>" +
+      '<div class="wrap">' + body + "</div>" +
+      "</div></div>";
+    document.getElementById("root").innerHTML = html;
+    $("lang-btn").onclick = toggleLang;
+    $("signout-btn").onclick = function () { sb.auth.signOut(); };
+    wireView();
+  }
+
+  function toggleLang() {
+    lang = lang === "ar" ? "en" : "ar";
+    localStorage.setItem("v2_lang", lang);
+    applyLang();
+    if (ME) render(); else showAuth();
+  }
+
+  /* ---------------- overview ---------------- */
+  function kpis() {
+    var attended = REGS.filter(function (r) { return r.status === "attended"; }).length;
+    var rev = revenue();
+    var total = REGS.length;
+    var rate = total ? Math.round(attended * 100 / total) : 0;
+    var halls = {};
+    SESSIONS.forEach(function (s) { halls[s.h] = 1; });
+    return '' +
+      '<div class="kpis">' +
+      '<div class="kpi"><div class="lab">' + esc(t("k_regs")) + '</div><div class="val">' + num(total) + '</div><div class="note"><b>' + num(attended) + " " + esc(t("attended")) + "</b> · " + num(rate) + "% " + esc(t("show_rate")) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("k_revenue")) + '</div><div class="val">' + num(rev.main) + " <small>" + esc(rev.cur) + '</small></div><div class="note">' + (rev.extra ? esc(rev.extra) : esc(t("paid"))) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("k_contacts")) + '</div><div class="val">' + num(CONTACTS) + '</div><div class="note">' + esc(t("n_invitations")) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("k_program")) + '</div><div class="val">' + num(sessionCount()) + ' <small>' + esc(t("sessions_word")) + '</small></div><div class="note">' + num(Object.keys(halls).length) + " " + esc(t("halls_word")) + " · " + num(workshopCount()) + " " + esc(t("workshops_word")) + "</div></div>" +
+      "</div>";
+  }
+
+  function regsTable(full) {
+    var rows = REGS.filter(function (r) {
+      if (FILTER.status && r.status !== FILTER.status) return false;
+      if (FILTER.pkg && r.package_id !== FILTER.pkg) return false;
+      if (FILTER.q) {
+        var hay = ((r.name || "") + " " + (r.email || "") + " " + (r.phone || "") + " " + (r.code || "")).toLowerCase();
+        if (hay.indexOf(FILTER.q.toLowerCase()) < 0) return false;
+      }
+      return true;
+    });
+    var body = rows.length ? rows.map(function (r) {
+      var p = pkgOf(r.package_id);
+      var stMap = { attended: ["g", t("st_attended")], confirmed: ["o", t("st_confirmed")], waitlist: ["n", t("st_waitlist")], cancelled: ["n", t("st_cancelled")] };
+      var st = stMap[r.status] || ["n", r.status || "—"];
+      var pay = r.payment_status === "paid" ? ["g", t("ps_paid")] : (r.payment_status === "free" ? ["n", t("ps_free")] : ["o", t("ps_unpaid")]);
+      return "<tr>" +
+        '<td class="mono">' + esc(r.code || "—") + "</td>" +
+        "<td><div class=\"nm\">" + esc(((r.title || "") + " " + (r.name || "")).trim()) + '</div><div class="sm">' + esc(r.category || "") + (r.source ? " · " + esc(r.source === "walkin" ? t("src_walkin") : r.source) : "") + "</div></td>" +
+        "<td>" + esc(p ? (p.name_en || p.name_ar) : "—") + (p ? '<div class="sm">' + num(p.price) + " " + esc(p.currency || EV.currency) + "</div>" : "") + "</td>" +
+        '<td><span class="tag ' + st[0] + '">' + esc(st[1]) + "</span></td>" +
+        '<td><span class="tag ' + pay[0] + '">' + esc(pay[1]) + "</span>" + (r.payment_method ? '<div class="sm">' + esc(r.payment_method) + "</div>" : "") + "</td>" +
+        "<td>" + esc(dt(r.created_at)) + "</td>" +
+        "</tr>";
+    }).join("") : '<tr><td colspan="6"><div class="empty">' + esc(t("no_rows")) + "</div></td></tr>";
+
+    var filters = '<div class="filters">' +
+      '<select class="sel" id="f-status"><option value="">' + esc(t("all_status")) + "</option>" +
+      ["attended", "confirmed", "waitlist", "cancelled"].map(function (s) { return '<option value="' + s + '"' + (FILTER.status === s ? " selected" : "") + ">" + esc(t("st_" + s)) + "</option>"; }).join("") +
+      "</select>" +
+      '<select class="sel" id="f-pkg"><option value="">' + esc(t("all_packages")) + "</option>" +
+      PKGS.map(function (p) { return '<option value="' + p.id + '"' + (FILTER.pkg === p.id ? " selected" : "") + ">" + esc(p.name_en || p.name_ar) + "</option>"; }).join("") +
+      "</select>" +
+      '<input class="sel" id="f-q" placeholder="' + esc(t("search")) + '" value="' + esc(FILTER.q) + '" style="flex:1;min-width:180px">' +
+      "</div>";
+
+    return '<div class="card">' +
+      '<div class="hd"><h3>' + esc(t("card_regs")) + '</h3><span class="muted">' + num(rows.length) + " " + esc(t("of_word")) + " " + num(REGS.length) + "</span></div>" +
+      filters +
+      '<table><thead><tr><th>' + esc(t("code")) + "</th><th>" + esc(t("name")) + "</th><th>" + esc(t("package")) + "</th><th>" + esc(t("status")) + "</th><th>" + esc(t("payment")) + "</th><th>" + esc(t("when")) + "</th></tr></thead><tbody>" + body + "</tbody></table>" +
+      "</div>";
+  }
+
+  function onsiteCard() {
+    var attended = REGS.filter(function (r) { return r.status === "attended"; }).length;
+    var waiting = REGS.filter(function (r) { return r.arrived_at && r.status !== "attended"; }).length;
+    var walk = REGS.filter(function (r) { return r.source === "walkin"; }).length;
+    var unpaid = REGS.filter(function (r) { return r.payment_status !== "paid" && r.payment_status !== "free"; }).length;
+    return '<div class="card" style="margin-top:16px">' +
+      '<div class="hd"><h3>' + esc(t("onsite")) + '</h3><span class="muted">' + esc(t("opens_admin")) + "</span></div>" +
+      '<div class="bd" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">' +
+      cell(t("checked_in"), num(attended) + " / " + num(REGS.length)) +
+      cell(t("waiting_tag"), num(waiting)) +
+      cell(t("walkin"), num(walk)) +
+      cell(t("not_paid"), num(unpaid)) +
+      "</div>" +
+      '<div class="filters" style="border-bottom:0;border-top:1px solid var(--line)">' +
+      '<a class="sel" href="' + EXISTING_ADMIN + '">⌕ ' + esc(t("quick_find")) + "</a>" +
+      '<a class="sel" href="' + EXISTING_ADMIN + '">' + esc(t("scan_qr")) + "</a>" +
+      '<a class="sel" href="' + EXISTING_ADMIN + '">' + esc(t("reception")) + "</a>" +
+      '<a class="sel" href="' + EXISTING_ADMIN + '">' + esc(t("kiosk")) + "</a>" +
+      "</div></div>";
+  }
+  function cell(label, val) {
+    return '<div><div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600">' + esc(label) + '</div><div style="font-family:\'Space Grotesk\',sans-serif;font-size:22px;margin-top:4px">' + val + "</div></div>";
+  }
+
+  function programCard() {
+    var live = SESSIONS.slice(0, 3);
+    return '<div class="card" style="margin-top:16px">' +
+      '<div class="hd"><h3>' + esc(t("card_program")) + '</h3><span class="muted">' + esc(t("program_feed")) + '</span><div class="right"><a class="btn btn-sm btn-orange" href="#/sessions">' + esc(t("open_builder")) + "</a></div></div>" +
+      '<div class="mini"><div class="thumb">ONTiC<br>PROGRAM</div><div class="txt"><b>' + num(SESSIONS.length) + " " + esc(t("sessions_word")) + " · " + num(workshopCount()) + " " + esc(t("workshops_word")) + "</b>" + esc(t("sessions_sub")) + "</div></div>" +
+      "<table><thead><tr><th>" + esc(t("time_h")) + "</th><th>" + esc(t("n_sessions")) + "</th><th>" + esc(t("hall")) + "</th></tr></thead><tbody>" +
+      live.map(function (s) {
+        return '<tr><td class="mono" dir="ltr" style="text-align:center">' + esc(s.t) + '</td><td><div class="nm">' + esc(s.n) + "</div><div class=\"sm\">" + esc(s.k) + "</div></td><td>" + esc(s.h) + "</td></tr>";
+      }).join("") +
+      "</tbody></table></div>";
+  }
+
+  function quickCard() {
+    var items = [["✓", t("q_checkin")], ["⊕", t("q_walkin")], ["⎙", t("q_badges")], ["✉", t("q_invite")], ["▣", t("q_kiosk")], ["⇩", t("q_export")]];
+    return '<div class="card"><div class="hd"><h3>' + esc(t("quick")) + '</h3><span class="muted">' + esc(t("opens_admin")) + "</span></div>" +
+      '<div class="qa">' + items.map(function (i) { return '<a href="' + EXISTING_ADMIN + '"><span class="ic">' + i[0] + "</span>" + esc(i[1]) + "</a>"; }).join("") + "</div></div>";
+  }
+
+  function checklistCard() {
+    var done = {
+      c_details: !!(EV.title_en && EV.start_at && EV.location_en),
+      c_form: !!(EV.form_fields && EV.form_fields.length),
+      c_packages: PKGS.length > 0,
+      c_payments: PAYMENTS.length > 0,
+      c_badges: !!EV.cert_template_url,
+      c_program: SESSIONS.length > 0,
+      c_sponsors: false,
+      c_app: false
+    };
+    var keys = ["c_details", "c_form", "c_packages", "c_payments", "c_badges", "c_program", "c_sponsors", "c_app"];
+    var n = keys.filter(function (k) { return done[k]; }).length;
+    return '<div class="card" style="margin-top:16px"><div class="hd"><h3>' + esc(t("checklist")) + '</h3><span class="muted" style="margin-left:auto">' + num(n) + " " + esc(t("of_word")) + " " + num(keys.length) + "</span></div>" +
+      '<div class="bd" style="padding:14px 18px 6px"><div class="bar"><i style="width:' + Math.round(n * 100 / keys.length) + '%"></i></div></div>' +
+      keys.map(function (k, i) {
+        var d = done[k];
+        return '<div class="check"' + (i === keys.length - 1 ? ' style="border:0"' : "") + '><span class="box' + (d ? " done" : "") + '">' + (d ? "✓" : "") + '</span><span class="t' + (d ? " done" : "") + '">' + esc(t(k)) + "</span></div>";
+      }).join("") + "</div>";
+  }
+
+  function activityCard() {
+    var rows = REGS.slice(0, 4);
+    return '<div class="card" style="margin-top:16px"><div class="hd"><h3>' + esc(t("activity")) + "</h3></div>" +
+      '<div class="bd" style="padding:6px 18px 14px">' +
+      (rows.length ? rows.map(function (r, i) {
+        return '<div style="font-size:11.5px;color:var(--soft);padding:8px 0' + (i === rows.length - 1 ? "" : ";border-bottom:1px solid #F0EEE6") + '"><b style="color:var(--ink)">' + esc(((r.title || "") + " " + (r.name || "")).trim()) + "</b> · " + esc(pkgName(r.package_id)) + " · " + esc(dt(r.created_at)) + "</div>";
+      }).join("") : '<div class="empty">' + esc(t("no_activity")) + "</div>") +
+      "</div></div>";
+  }
+
+  function overviewView() {
+    var evName = (EV.title_en || EV.slug);
+    var head = '<div class="pagehead"><div><h1>' + esc(t("dashboard")) + "</h1>" +
+      '<div class="sub"><span class="pill ' + (EV.published ? "green" : "grey") + '">● ' + esc(EV.published ? t("published") : t("draft")) + "</span> " + esc(evName) + " · " + esc(dt(EV.start_at)) + " · " + esc(EV.location_en || "") + "</div></div>" +
+      '<div class="acts"><a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("n_details")) + "</a></div></div>";
+    var banner = '<div class="banner">ⓘ <span><b>' + esc(t("preview")) + " · " + esc(t("readonly")) + ".</b> " + esc(t("ro_note")) + "</span></div>";
+    return head + banner + kpis() +
+      '<div class="cols"><div>' + regsTable(false) + onsiteCard() + programCard() + "</div>" +
+      "<div>" + quickCard() + checklistCard() + activityCard() + "</div></div>";
+  }
+
+  function registrationsView() {
+    var head = '<div class="pagehead"><div><h1>' + esc(t("n_allregs")) + "</h1>" +
+      '<div class="sub">' + esc(EV.title_en || EV.slug) + " · " + num(REGS.length) + " " + esc(t("k_regs")) + "</div></div>" +
+      '<div class="acts"><a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("opens_admin")) + "</a></div></div>";
+    return head + regsTable(true);
+  }
+
+  function sessionsView() {
+    var halls = {};
+    SESSIONS.forEach(function (s) { halls[s.h] = 1; });
+    var rows = SESSIONS.filter(function (s) {
+      if (SDAY === "w") { if (s.d !== "w") return false; }
+      else if (s.d !== SDAY) return false;
+      if (SHALL && s.h !== SHALL) return false;
+      return true;
+    });
+    var head = '<div class="pagehead"><div><h1>' + esc(t("sessions_title")) + "</h1>" +
+      '<div class="sub">' + num(SESSIONS.length) + " " + esc(t("sessions_word")) + " · " + num(Object.keys(halls).length) + " " + esc(t("halls_word")) + " · " + esc(t("sessions_sub")) + "</div></div>" +
+      '<div class="acts"><a class="btn" href="https://ontic-eg.org/program.html" target="_blank" rel="noopener">' + esc(t("open_site")) + " ↗</a></div></div>";
+    var banner = '<div class="banner">ⓘ <span><b>' + esc(t("readonly")) + ".</b> " + esc(t("sessions_sub")) + "</span></div>";
+    var tabs = '<div class="tabs">' +
+      '<a class="tab' + (SDAY === "1" ? " on" : "") + '" data-day="1">' + esc(t("day1")) + "</a>" +
+      '<a class="tab' + (SDAY === "2" ? " on" : "") + '" data-day="2">' + esc(t("day2")) + "</a>" +
+      '<a class="tab' + (SDAY === "w" ? " on" : "") + '" data-day="w">' + esc(t("workshops")) + "</a>" +
+      '<div class="sp"></div>' +
+      '<select class="sel" id="s-hall"><option value="">' + esc(t("all_halls")) + "</option>" +
+      Object.keys(halls).map(function (h) { return '<option value="' + esc(h) + '"' + (SHALL === h ? " selected" : "") + ">" + esc(h) + "</option>"; }).join("") +
+      "</select></div>";
+    var table = '<div class="card">' + tabs +
+      '<table><thead><tr><th style="width:116px">' + esc(t("time_h")) + "</th><th>" + esc(t("n_sessions")) + "</th><th style=\"width:120px\">" + esc(t("hall")) + "</th></tr></thead><tbody>" +
+      rows.map(function (s) {
+        var meta = [];
+        if (s.c) meta.push(num(s.c) + " " + t("chairs"));
+        if (s.x) meta.push(num(s.x) + " " + t("talks"));
+        return '<tr><td class="mono" dir="ltr" style="text-align:center">' + esc(s.t) + '</td><td><div class="nm">' + esc(s.n) + '</div><div class="sm">' + esc(s.k) + (meta.length ? " · " + esc(meta.join(" · ")) : "") + "</div></td><td>" + esc(s.h) + "</td></tr>";
+      }).join("") +
+      "</tbody></table></div>";
+    var note = '<div class="card" style="margin-top:16px"><div class="hd"><h3>' + esc(t("n_speakers")) + "</h3></div><div class=\"bd\"><div class=\"muted2\">" + esc(t("speakers_note")) + ' <a class="linkbtn" href="https://ontic-eg.org/speakers.html" target="_blank" rel="noopener">ontic-eg.org/speakers.html ↗</a></div></div></div>';
+    return head + banner + table + note;
+  }
+
+  /* ---------------- render ---------------- */
+  function setViewFromHash() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    VIEW = (h === "sessions" || h === "registrations") ? h : "overview";
+  }
+
+  function render() {
+    setViewFromHash();
+    var body = VIEW === "sessions" ? sessionsView() : (VIEW === "registrations" ? registrationsView() : overviewView());
+    shell(body);
+  }
+
+  function wireView() {
+    var fs = $("f-status"), fp = $("f-pkg"), fq = $("f-q");
+    if (fs) fs.onchange = function () { FILTER.status = fs.value; render(); };
+    if (fp) fp.onchange = function () { FILTER.pkg = fp.value; render(); };
+    if (fq) fq.oninput = function () { FILTER.q = fq.value; var v = fq.value; render(); var el = $("f-q"); if (el) { el.focus(); el.value = v; } };
+    var sh = $("s-hall");
+    if (sh) sh.onchange = function () { SHALL = sh.value; render(); };
+    Array.prototype.forEach.call(document.querySelectorAll("[data-day]"), function (el) {
+      el.onclick = function () { SDAY = el.getAttribute("data-day"); render(); };
+    });
+  }
+
+  window.addEventListener("hashchange", function () {
+    if (!ME) return;
+    render();
+    window.scrollTo(0, 0);
+  });
+
+  document.addEventListener("DOMContentLoaded", init);
+})();
+
+</script>
+</body>
+</html>
