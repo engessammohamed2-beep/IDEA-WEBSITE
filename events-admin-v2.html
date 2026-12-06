@@ -1595,7 +1595,10 @@ html[dir="rtl"] td.act{text-align:left}
     var ids = [];
     Array.prototype.forEach.call(box.querySelectorAll("[data-pev]"), function (el) { if (el.checked) ids.push(el.getAttribute("data-pev")); });
     var activeEl = box.querySelector("[data-pa]");
-    save("reg_payment_accounts", { data: d, active: activeEl ? activeEl.checked : true, event_ids: ids }, id).then(function (ok) { if (ok) loadEventData(); });
+    var cur = null;
+    for (var i = 0; i < PAYMENTS.length; i++) if (PAYMENTS[i].id === id) cur = PAYMENTS[i];
+    var data = Object.assign({}, (cur && cur.data) || {}, d);
+    save("reg_payment_accounts", { data: data, active: activeEl ? activeEl.checked : true, event_ids: ids }, id).then(function (ok) { if (ok) loadEventData(); });
   }
   function addPay(tp) {
     save("reg_payment_accounts", { type: tp, data: {}, active: true, event_ids: [EV.id], sort_order: PAYMENTS.length })
@@ -1860,4 +1863,4 @@ html[dir="rtl"] td.act{text-align:left}
 
 </script>
 </body>
-</html>
+      </html>
