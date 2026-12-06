@@ -550,7 +550,6 @@ html[dir="rtl"] td.act{text-align:left}
       '<div class="brand"><img src="images/logo.png" alt="" onerror="this.style.display=\'none\'"><div class="btxt"><span>IDEA<span class="eg">-EG</span></span><small>' + esc(t("app_title")) + "</small></div></div>" +
       '<div class="ev-switch"><div class="lbl">' + esc(t("event")) + '</div><select id="ev-sel" class="ev-select">' + opts + "</select></div>" +
       '<nav class="nav">' +
-      '<div class="grp">' + esc(t("event")) + "</div>" +
       navItem(t("overview"), "overview", VIEW === "overview") +
       navItem(t("program"), "program/sessions", prog, SESS.length) +
       (prog ? '<div class="sub">' +
@@ -629,7 +628,7 @@ html[dir="rtl"] td.act{text-align:left}
           return '<div class="tl"><div class="tm" dir="ltr">' + esc(hhmm(s.start_time)) + (s.end_time ? "–" + esc(hhmm(s.end_time)) : "") + '</div><div class="tc"><b>' + esc(s.title_en) + "</b><span>" + esc((s.hall && s.hall.name) || "—") + (s.track ? " · " + esc(s.track.name) : "") + "</span></div></div>";
         }).join("")
       : '<div class="empty sm">' + esc(t("today_none")) + "</div>";
-    return '<div class="card"><div class="hd"><h3>' + esc(title) + '</h3><span class="muted">' + esc(label) + '</span><div class="right"><a class="btn btn-sm" href="#/program/sessions">' + esc(t("sessions")) + " →</a></div></div><div class=\"bd tight\">" + list + "</div></div>";
+    return '<div class="card"><div class="hd"><h3>' + esc(title) + '</h3>' + (label === title ? "" : '<span class="muted">' + esc(label) + "</span>") + '<div class="right"><a class="btn btn-sm" href="#/program/sessions">' + esc(t("sessions")) + " →</a></div></div><div class=\"bd tight\">" + list + "</div></div>";
   }
 
   function quickCard() {
