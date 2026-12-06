@@ -443,7 +443,7 @@ async function submit(e){
 function kioskDone(o,name,email,p){
   regDone=true;
   document.getElementById('reg-area').innerHTML='<div class="ok-box" style="max-width:640px;margin:0 auto"><h2 style="margin:0 0 8px">'+esc(T('شكراً '+name+'، تم تسجيلك','Thank you '+name+', you are registered'))+'</h2><p>'+esc(T('تم إرسال رابط شهادتك إلى بريدك الإلكتروني. للحصول على بطاقة الاسم أو الشهادة المطبوعة، اذكر رقم هاتفك لفريق الاستقبال.','A link to your certificate has been sent to your email. For a printed name tag or certificate, give your phone number to the reception team.'))+'</p><button class="btn btn-primary" onclick="location.reload()">'+esc(T('تسجيل شخص آخر','Register another person'))+'</button></div>';
-  window.scrollTo({top:0});sendMails(o,name,email,p);setTimeout(function(){location.reload();},15000);
+  window.scrollTo({top:0});setTimeout(function(){location.reload();},15000);
 }
 function showQr(code){document.getElementById('qr').innerHTML='<img alt="QR" width="200" height="200" src="'+qrDataUrl(code,400)+'">';}
 function ics(){
@@ -469,10 +469,6 @@ function success(o,name,email,p,data){
     if(!url)return;var a=document.createElement('a');a.href=url;a.download='QR-'+o.code+'.png';document.body.appendChild(a);a.click();a.remove();
   };
   window.scrollTo({top:0,behavior:'smooth'});
-  sendMails(o,name,email,p);
-}
-function sendMails(o,name,email,p){
-  fetch('https://qqdqkpdclkvppdilbjdg.supabase.co/functions/v1/send-registration-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:o.code})}).catch(function(){});
 }
 var regDone=false;
 document.addEventListener('langchange',function(){var b=document.getElementById('rf');if(!b&&!regDone)render();});
