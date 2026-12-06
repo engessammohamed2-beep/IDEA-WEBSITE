@@ -80,6 +80,9 @@ var I18N={
   answersWord:{ar:' إجابة',en:' answers'},
   timeUpNoAnswer:{ar:'قفل الوقت ولسه ما جاوبتش.',en:"Time's up and you didn't answer."},
   openPlaceholder:{ar:'اكتب إجابتك هنا',en:'Type your answer here'},
+  wcPlaceholder:{ar:'اكتب كلمة أو كلمتين بس',en:'Type one word or two'},
+  wcYourWord:{ar:'كلمتك: ',en:'Your word: '},
+  wcOnScreen:{ar:'✓ كلمتك ظهرت على الشاشة',en:'✓ Your word is on the screen'},
   sendBtn:{ar:'إرسال',en:'Send'},
   waitingResult:{ar:'تم إرسال إجابتك، استنى النتيجة...',en:'Your answer was submitted, waiting for the result...'},
   correctBadge:{ar:'✓ إجابة صح',en:'✓ Correct answer'},
@@ -267,14 +270,16 @@ function renderQuestion(st,q){
   html+='<div class="q-text">'+h(q.text)+'</div>';
   html+=mediaHtml(q);
 
-  if(q.qtype==='open'){
+  if(q.qtype==='open'||q.qtype==='wordcloud'){
+    var isWC=(q.qtype==='wordcloud');
     if(st.my_answer){
-      html+='<div class="muted">'+T('yourAnswer')+'<b>'+h(st.my_answer.text||'')+'</b></div>';
-      if(st.reveal)html+='<div class="muted" style="margin-top:6px">'+T('sentAnswers')+(q.total_answers||0)+T('answersWord')+'</div>';
+      html+='<div class="muted">'+(isWC?T('wcYourWord'):T('yourAnswer'))+'<b>'+h(st.my_answer.text||'')+'</b></div>';
+      if(isWC)html+='<div class="muted" style="margin-top:6px">'+T('wcOnScreen')+'</div>';
+      else if(st.reveal)html+='<div class="muted" style="margin-top:6px">'+T('sentAnswers')+(q.total_answers||0)+T('answersWord')+'</div>';
     }else if(st.reveal){
       html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';
     }else{
-      html+='<textarea class="in" id="openAns" placeholder="'+T('openPlaceholder')+'"></textarea><button class="btn" onclick="sendOpen()">'+T('sendBtn')+'</button>';
+      html+='<textarea class="in" id="openAns" '+(isWC?'maxlength="60" rows="2" dir="auto"':'')+' placeholder="'+T(isWC?'wcPlaceholder':'openPlaceholder')+'"></textarea><button class="btn" onclick="'+(isWC?'sendWordCloud()':'sendOpen()')+'">'+T('sendBtn')+'</button>';
     }
   }else{
     var opts=shuffledOptions(q.options||[],q.id);
@@ -324,6 +329,12 @@ window.pickOpt=async function(id){
   if(ANSWERED_LOCAL)return;ANSWERED_LOCAL=true;PICK=id;
   var t0=window.__qStart||Date.now();
   var r=await sb.rpc('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:id,p_text:null,p_ms:Date.now()-t0});
+  tick();
+};
+window.sendWordCloud=async function(){
+  var v=($('openAns')||{}).value||'';if(!v.trim())return;
+  ANSWERED_LOCAL=true;
+  await sb.rpc('submit_quiz_word_cloud',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_text:v.trim(),p_ms:0});
   tick();
 };
 window.sendOpen=async function(){
