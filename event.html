@@ -472,14 +472,7 @@ function success(o,name,email,p,data){
   sendMails(o,name,email,p);
 }
 function sendMails(o,name,email,p){
-  var C=window.EMAILJS_CONFIG||{};
-  if(!window.emailjs||!C.registerTemplateId)return;
-  emailjs.init({publicKey:C.publicKey});
-  var base={event_title:f(EV,'title'),package_name:f(p,'name'),code:o.code,status:o.status==='waitlist'?'Waitlist / قائمة انتظار':'Confirmed / مؤكد',
-    event_date:EV.start_at?fmt(EV.start_at):'',location:f(EV,'location'),map_url:EV.map_url||'',
-    ticket_url:ticketUrl(o.code),cert_note:'Your certificate will be available at this link after the conference / ستكون شهادتك متاحة على هذا الرابط بعد المؤتمر: '+ticketUrl(o.code),reply_to:EV.contact_email||'info@ideaeg.online',registrant_name:name,registrant_email:email,payment_info:(payOn(p)&&o.status!=='waitlist')?payPlain(name,o.code):'',payment_info_html:(payOn(p)&&o.status!=='waitlist')?payMail(name,o.code):'',whatsapp_number:waShow()};
-  emailjs.send(C.serviceId,C.registerTemplateId,Object.assign({to_email:email,to_name:name,is_admin_copy:''},base)).catch(function(){});
-  if(!kioskKey&&EV.notify_admin&&EV.admin_email)emailjs.send(C.serviceId,C.registerTemplateId,Object.assign({},base,{to_email:EV.admin_email,to_name:'Admin',is_admin_copy:'yes'})).catch(function(){});
+  fetch('https://qqdqkpdclkvppdilbjdg.supabase.co/functions/v1/send-registration-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:o.code})}).catch(function(){});
 }
 var regDone=false;
 document.addEventListener('langchange',function(){var b=document.getElementById('rf');if(!b&&!regDone)render();});
