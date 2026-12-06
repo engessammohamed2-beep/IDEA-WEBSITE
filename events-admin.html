@@ -42,6 +42,13 @@
       <h2 style="margin:0">Events &amp; Registration</h2>
       <div style="display:flex;gap:8px"><a class="mini-btn sa-only" href="admin.html">← Website admin</a><button class="mini-btn" onclick="signOut()">Sign out</button></div>
     </div>
+
+    <div class="admin-card" id="mq-card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;margin-bottom:16px">
+      <div style="font-size:.78rem;font-weight:700;color:var(--ink-soft);letter-spacing:.05em;text-transform:uppercase">Confirmation emails — إيميلات التأكيد</div>
+      <div style="flex:1;min-width:120px;height:8px;background:var(--paper-2);border:1px solid var(--line);border-radius:99px;overflow:hidden"><div id="mq-fill" style="height:100%;width:0%;background:var(--orange);border-radius:99px;transition:width .3s"></div></div>
+      <div id="mq-text" style="font-size:.9rem;white-space:nowrap">…</div>
+      <button class="mini-btn" type="button" onclick="mqLoad()" title="Refresh">↻</button>
+    </div>
     <div class="admin-card" id="rg-card">
       <h3 style="margin-top:0">Events &amp; Registration — المؤتمرات والتسجيل</h3>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
@@ -297,6 +304,25 @@ rgTab(cur);
 var k=0,t=setInterval(function(){var b=document.querySelector('#rg-tabs [data-t="'+cur+'"]');
  if(b&&b.offsetParent===null){var v=[].slice.call(document.querySelectorAll('#rg-tabs [data-t]')).filter(function(x){return x.offsetParent!==null;})[0];if(v)rgTab(v.getAttribute('data-t'));}
  if(++k>40)clearInterval(t);},500);})();
+</script>
+<script>
+async function mqLoad(){
+  var t=document.getElementById('mq-text'),f=document.getElementById('mq-fill');
+  if(!t||!f||typeof sb==='undefined')return;
+  try{
+    var r=await sb.rpc('email_usage_today');
+    if(r.error)throw r.error;
+    var d=r.data||{},sent=Number(d.sent||0),lim=Number(d.limit||300);
+    var left=(d.left!=null)?Number(d.left):Math.max(0,lim-sent);
+    var pct=lim?Math.min(100,Math.round(sent/lim*100)):0;
+    f.style.width=pct+'%';
+    f.style.background=pct>=90?'#DC2626':(pct>=70?'#D97706':'var(--orange)');
+    t.innerHTML='<b>'+sent+'</b> / '+lim+' <span style="color:var(--ink-soft)">sent today · مُرسل اليوم</span> — <b>'+left+'</b> <span style="color:var(--ink-soft)">left · متبقي</span>';
+    t.style.color=left<=0?'#DC2626':'';
+  }catch(e){t.textContent='—';}
+}
+mqLoad();
+if(typeof sb!=='undefined'&&sb.auth)sb.auth.onAuthStateChange(function(){setTimeout(mqLoad,700);});
 </script>
 <script src="js/topscroll.js"></script>
 </body>
