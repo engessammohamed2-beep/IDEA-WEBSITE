@@ -457,7 +457,7 @@ window.rgWalkin=async function(){
   if($('rg-w-print').checked){printBadges([r.data]);await sb.from('reg_registrations').update({tag_printed_at:new Date().toISOString(),tag_printed_by:window.STAFF_NAME||''}).eq('id',r.data.id);loadRegs();}
   $('rg-w-first').focus();
 };
-setInterval(function(){if(EV&&!document.hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rg-card')))loadRegs();},20000);
+setInterval(function(){if(EV&&!document.hidden&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[data-tab="setup"]')))loadRegs();},20000);
 
 /* ---- check-in ---- */
 async function checkin(code){
