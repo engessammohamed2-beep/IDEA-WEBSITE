@@ -113,6 +113,32 @@ function tick(){tone(1800,.11,0,'square',.3);try{if(navigator.vibrate)navigator.
 function beep(kind){if(kind==='warn'){tone(1100,.09,0);tone(1100,.09,.16);}else if(kind==='bad'){tone(260,.4,0,'sawtooth',.3);try{if(navigator.vibrate)navigator.vibrate([120,60,120]);}catch(e){}}}
 function show(cls,html){var r=$('res');r.className=cls;r.setAttribute('data-keep','1');r.innerHTML=html;if(cls!=='ok')beep(cls);}
 function fmtT(t){return new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}
+/* ---- send a print job to the Print Station computer (via print_jobs + Realtime) ---- */
+function printBtnsHtml(id){
+  if(!id)return'';
+  return '<div style="margin-top:10px;display:flex;gap:8px">'+
+    '<button class="btn" style="background:#1d3f7a" onclick="reqPrint(\''+id+'\',\'tag\')">'+T('🖨️ طباعة النيم تاج','🖨️ Print name tag')+'</button>'+
+    '<button class="btn" style="background:#1d3f7a" onclick="reqPrint(\''+id+'\',\'cert\')">'+T('🖨️ طباعة الشهادة','🖨️ Print certificate')+'</button>'+
+    '</div><div id="prMsg-'+id+'" class="muted" style="margin-top:6px"></div>';
+}
+window.reqPrint=async function(regId,kind){
+  if(!EV||!ME)return;
+  var msg=$('prMsg-'+regId);if(msg)msg.textContent=T('...عم يتبعت الأمر','Sending...');
+  var r=await sb.from('print_jobs').insert({event_id:EV.id,registration_id:regId,job_type:kind,requested_by:ME.name}).select('id').single();
+  if(r.error){msg=$('prMsg-'+regId);if(msg)msg.textContent=T('⚠ خطأ: ','⚠ Error: ')+r.error.message;return;}
+  msg=$('prMsg-'+regId);if(msg)msg.textContent=T('✓ اتبعت لجهاز الطباعة — مستني يطبع','✓ Sent to the print station — waiting to print');
+  watchJob(r.data.id,regId);
+};
+function watchJob(jobId,regId){
+  var done=false;
+  var ch=sb.channel('pj-'+jobId).on('postgres_changes',{event:'UPDATE',schema:'public',table:'print_jobs',filter:'id=eq.'+jobId},function(p){
+    var row=p.new,msg=$('prMsg-'+regId);done=true;
+    if(row.status==='done'){if(msg)msg.textContent=T('✓ اتطبعت فعلاً','✓ Printed');}
+    else if(row.status==='error'){if(msg)msg.textContent=T('⚠ حصل خطأ في الطباعة — جرّب تاني','⚠ Print failed — try again');}
+    try{ch.unsubscribe();}catch(e){}
+  }).subscribe();
+  setTimeout(function(){if(!done)try{ch.unsubscribe();}catch(e){}},120000);
+}
 async function boot(){
   var s=(await sb.auth.getSession()).data.session;
   if(!s){$('login').style.display='block';applyLang();return;}
@@ -153,7 +179,8 @@ function drawGuest(){var g=CURG;if(!g){return;}
     (g.payment_status==='unpaid'?'<div style="background:#b77900;border-radius:8px;padding:8px;margin-bottom:6px;font-weight:700">'+T('⚠ لم يدفع','⚠ UNPAID')+'</div>':'')+
     '<div class="sr"><span>'+T('وصل','Arrived')+'</span>'+yn(!!g.arrived_at,g.arrived_at?ts(g.arrived_at,g.arrived_by):'')+'</div>'+
     '<div class="sr"><span>'+T('طبع النيم تاج','Name tag printed')+'</span>'+yn(!!g.tag_printed_at,g.tag_printed_at?ts(g.tag_printed_at,g.tag_printed_by):'')+'</div>'+
-    '<div class="sr"><span>'+T('طبع الشهادة','Certificate printed')+'</span>'+yn(!!g.cert_printed_at,g.cert_printed_at?ts(g.cert_printed_at,g.cert_printed_by):'')+'</div>';
+    '<div class="sr"><span>'+T('طبع الشهادة','Certificate printed')+'</span>'+yn(!!g.cert_printed_at,g.cert_printed_at?ts(g.cert_printed_at,g.cert_printed_by):'')+'</div>'+
+    printBtnsHtml(g.id);
   if(itemsOn())html+=EV.items.map(function(it){var got=rec[it.key],ok=inc(g,it),nm=LANG==='en'?(it.en||it.ar||it.key):(it.ar||it.en||it.key);return '<'+(canHand()?'button':'div')+' class="it'+(got?' got':'')+(ok?'':' warn')+'"'+(canHand()?' onclick="togItem(\''+it.key+'\')"':'')+'>'+(got?'✓ ':'✗ ')+(ok?'':'⚠ ')+T('استلم ','Received ')+h(nm)+(got?'<br><span style="font-weight:400;font-size:.8rem">'+ts(got.at,got.by)+'</span>':'')+(ok?'':'<br><span style="font-weight:400;font-size:.8rem">'+T('الباقة دي مفيهاش البند ده','This package does not include it')+'</span>')+'</'+(canHand()?'button':'div')+'>';}).join('')+(canHand()?'':'<div class="muted" style="margin-top:8px">'+T('عرض فقط — التسليم لموظف عنده صلاحية التسليم','View only — handing over needs the handout permission')+'</div>');
   $('stat').innerHTML=html;}
 async function lookup(code){
@@ -186,13 +213,13 @@ async function scan(txt){
     var x=r.data;
     if(!x){show('bad','<b>'+T('الكود مش موجود','Code not found')+'</b><span dir="ltr">'+h(code)+'</span>');return;}
     if(x.status==='cancelled'||x.status==='waitlist'){show('bad','<b>'+h(x.name)+'</b>'+T('الحالة: ','Status: ')+h(x.status));return;}
-    if(x.status==='attended'){show('warn','<b>'+h(x.name)+'</b>'+T('متسجل بالفعل — اتسلّم النيم تاج','Already checked in'));return;}
-    if(x.arrived_at){openOpt(x);show('warn','<b>'+h(x.name)+'</b>'+T('متسجل بالفعل — اتمسح الساعة ','Already scanned at ')+fmtT(x.arrived_at)+(x.arrived_by?' ('+h(x.arrived_by)+')':''));return;}
+    if(x.status==='attended'){show('warn','<b>'+h(x.name)+'</b>'+T('متسجل بالفعل — اتسلّم النيم تاج','Already checked in')+printBtnsHtml(x.id));return;}
+    if(x.arrived_at){openOpt(x);show('warn','<b>'+h(x.name)+'</b>'+T('متسجل بالفعل — اتمسح الساعة ','Already scanned at ')+fmtT(x.arrived_at)+(x.arrived_by?' ('+h(x.arrived_by)+')':'')+printBtnsHtml(x.id));return;}
     var u=await sb.from('reg_registrations').update({arrived_at:new Date().toISOString(),arrived_by:ME.name}).eq('id',x.id).is('arrived_at',null).select('id');
     if(u.error){show('bad','<b>Error</b>'+h(u.error.message));return;}
-    if(!u.data||!u.data.length){show('warn','<b>'+h(x.name)+'</b>'+T('متسجل بالفعل','Already scanned'));return;}
+    if(!u.data||!u.data.length){show('warn','<b>'+h(x.name)+'</b>'+T('متسجل بالفعل','Already scanned')+printBtnsHtml(x.id));return;}
     openOpt(x);
-    show('ok','<b>'+h(x.name)+'</b>'+(x.payment_status==='unpaid'?'<span>'+T('⚠ لم يدفع','⚠ UNPAID')+'</span>':'')+'<span>'+T('وصل ✓ — الاستقبال هيطبع','Arrived ✓ — reception will print')+'</span>');
+    show('ok','<b>'+h(x.name)+'</b>'+(x.payment_status==='unpaid'?'<span>'+T('⚠ لم يدفع','⚠ UNPAID')+'</span>':'')+'<span>'+T('وصل ✓ — الاستقبال هيطبع','Arrived ✓ — reception will print')+'</span>'+printBtnsHtml(x.id));
     CNT++;drawCount();
   }finally{busy=false;}
 }

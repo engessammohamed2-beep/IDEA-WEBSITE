@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14305f">
+<title>Print Station</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.1rem;margin:6px 0 10px}
+input,select,button{font:inherit}
+.in{width:100%;padding:12px;border-radius:10px;border:0;margin:6px 0;color:#111}
+.btn{background:#E8631E;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:700;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top a,.top button{color:#9fc4ff;background:none;border:0;font-size:.85rem}
+.lang{border:1px solid #9fc4ff !important;border-radius:8px;padding:4px 10px}
+.muted{opacity:.7;font-size:.85rem}
+.live{display:flex;align-items:center;gap:8px;background:#16803c;border-radius:10px;padding:10px 14px;margin:10px 0;font-weight:700}
+.live.off{background:#b3261e}
+.dot{width:10px;height:10px;border-radius:99px;background:#fff;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.job{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #ffffff22;padding:10px 0}
+.job .nm{flex:1;min-width:0}
+.job small{display:block;opacity:.7}
+.badge{display:inline-block;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:700}
+.badge.pending{background:#1d3f7a}
+.badge.printing{background:#b77900}
+.badge.done{background:#16803c}
+.badge.error{background:#b3261e}
+.mini{background:#1d3f7a;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.85rem;white-space:nowrap}
+#printFrame{position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="login" style="display:none">
+    <div class="top"><h1 data-ar="شاشة الطباعة — تسجيل الدخول" data-en="Print Station — Sign in"></h1><button class="lang" onclick="toggleLang()" data-ar="EN" data-en="عربي"></button></div>
+    <input class="in" id="email" data-ph-ar="رقم التليفون أو الإيميل" data-ph-en="Phone or email" dir="ltr" autocomplete="username">
+    <input class="in" id="password" type="password" data-ph-ar="الباسورد" data-ph-en="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
+    <button class="btn" onclick="signIn()" data-ar="دخول" data-en="Sign in"></button>
+    <div id="amsg" class="muted" style="margin-top:8px;color:#ffb4ab"></div>
+  </div>
+
+  <div id="app" style="display:none">
+    <div class="top"><h1 data-ar="شاشة الطباعة" data-en="Print Station"></h1><div><span id="who" class="muted"></span> <button class="lang" onclick="toggleLang()" data-ar="EN" data-en="عربي"></button> <button onclick="signOut()" data-ar="خروج" data-en="Sign out"></button></div></div>
+    <p class="muted" data-ar="سيب الصفحة دي مفتوحة على الكمبيوتر الموصل بالبرنتر. أي أمر طباعة من الموبايل هيوصل هنا ويتطبع أوتوماتيك." data-en="Leave this page open on the computer connected to the printer. Any print request from a phone arrives here and prints automatically."></p>
+    <select class="in" id="ev"></select>
+    <div id="liveBox" class="live off"><span class="dot"></span><span id="liveTxt"></span></div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<iframe id="printFrame"></iframe>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-init.js"></script>
+<script src="js/qr.js"></script>
+<script>
+var LANG='ar';try{LANG=localStorage.getItem('scan_lang')==='en'?'en':'ar';}catch(e){}
+function T(ar,en){return LANG==='en'?en:ar;}
+var $=function(i){return document.getElementById(i);};
+function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function applyLang(){
+  document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';
+  document.querySelectorAll('[data-ar]').forEach(function(e){e.textContent=LANG==='en'?e.getAttribute('data-en'):e.getAttribute('data-ar');});
+  document.querySelectorAll('[data-ph-ar]').forEach(function(e){e.placeholder=LANG==='en'?e.getAttribute('data-ph-en'):e.getAttribute('data-ph-ar');});
+  drawLive();drawLog();
+}
+window.toggleLang=function(){LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('scan_lang',LANG);}catch(e){}applyLang();};
+
+var sb=window.getSupabaseClient(),ME=null,EV=null,EVS=[],booted=null,chan=null;
+var LOG=[],JQ=[],printing=false;
+function toEmail(v){v=(v||'').trim();if(v.indexOf('@')>-1)return v;var d=v.replace(/\D/g,'');return 'staff-'+d+'@staff.ideaeg.online';}
+async function signIn(){$('amsg').textContent='';var r=await sb.auth.signInWithPassword({email:toEmail($('email').value),password:$('password').value});if(r.error)$('amsg').textContent=T('بيانات الدخول غلط','Wrong login');}
+async function signOut(){await sb.auth.signOut();location.reload();}
+
+function tone(f,d){try{var AC=window._psAC||(window._psAC=new (window.AudioContext||window.webkitAudioContext)());if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=.3;o.connect(g);g.connect(AC.destination);var t=AC.currentTime;o.start(t);o.stop(t+d);}catch(e){}}
+function ding(){tone(1500,.1);setTimeout(function(){tone(1900,.14);},130);}
+
+async function boot(){
+  var s=(await sb.auth.getSession()).data.session;
+  if(!s){$('login').style.display='block';applyLang();return;}
+  if(booted===s.user.id)return;booted=s.user.id;
+  var me=(await sb.from('staff_members').select('name,role,active,perms').eq('user_id',s.user.id).maybeSingle()).data;
+  if(!me||!me.active){await sb.auth.signOut();booted=null;$('login').style.display='block';$('amsg').textContent=T('الحساب ده مش مصرّح له','No access');applyLang();return;}
+  var p=me.perms||{};
+  if(!(me.role==='admin'||p.checkin)){$('login').style.display='none';$('app').style.display='block';$('app').innerHTML='<h1>'+T('مفيش صلاحية check-in للحساب ده','This account has no check-in permission')+'</h1>';return;}
+  ME=me;window.STAFF_NAME=me.name;$('who').textContent=me.name;$('login').style.display='none';$('app').style.display='block';
+  var r=await sb.from('reg_events').select('*').order('created_at',{ascending:false});
+  EVS=r.data||[];
+  var keep=null;try{keep=localStorage.getItem('ps_event');}catch(e){}
+  $('ev').innerHTML=EVS.map(function(e){return '<option value="'+e.id+'">'+h(e.title_en||e.title_ar||e.slug)+'</option>';}).join('');
+  if(EVS.some(function(e){return e.id===keep;}))$('ev').value=keep;
+  $('ev').onchange=function(){pickEv();};pickEv();applyLang();
+}
+async function pickEv(){
+  EV=EVS.filter(function(e){return e.id===$('ev').value;})[0]||null;
+  try{localStorage.setItem('ps_event',$('ev').value);}catch(e){}
+  LOG=[];JQ=[];drawLog();
+  if(chan){try{sb.removeChannel(chan);}catch(e){}chan=null;}
+  if(!EV){drawLive();return;}
+  chan=sb.channel('printq-'+EV.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'print_jobs',filter:'event_id=eq.'+EV.id},function(p){
+    onIncomingJob(p.new);
+  }).subscribe(function(status){drawLive(status);});
+  drawLive('SUBSCRIBING');
+  var old=await sb.from('print_jobs').select('*').eq('event_id',EV.id).eq('status','pending').order('created_at',{ascending:true});
+  (old.data||[]).forEach(function(row){onIncomingJob(row);});
+}
+function drawLive(status){
+  var box=$('liveBox'),txt=$('liveTxt');if(!box)return;
+  var on=(chan&&status==='SUBSCRIBED'),bad=(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED');
+  box.className='live'+(on?'':' off');
+  txt.textContent=!EV?T('اختار الحدث الأول','Pick an event first'):on?T('شغّالة — مستنية أوامر الطباعة','Live — waiting for print requests'):bad?T('⚠ الاتصال انقطع — اعمل تحديث للصفحة','⚠ Connection lost — refresh the page'):T('بتتوصل...','Connecting...');
+}
+
+/* ---- queue ---- */
+async function onIncomingJob(row){
+  if(!row||row.status!=='pending')return;
+  if(LOG.some(function(x){return x.id===row.id;}))return;
+  var r=await sb.from('reg_registrations').select('id,name,title,code,category,package_id').eq('id',row.registration_id).maybeSingle();
+  row._reg=r.data||null;row._err='';
+  LOG.unshift(row);drawLog();ding();
+  JQ.push(row);processQueue();
+}
+function logSet(id,status,err){
+  var row=LOG.filter(function(x){return x.id===id;})[0];if(!row)return;
+  row.status=status;if(err)row._err=err;drawLog();
+}
+async function processQueue(){
+  if(printing||!JQ.length)return;printing=true;
+  var job=JQ.shift();
+  await handleJob(job);
+  printing=false;
+  setTimeout(processQueue,300);
+}
+window.rePrint=function(id){var job=LOG.filter(function(x){return x.id===id;})[0];if(!job)return;job.status='pending';logSet(id,'pending');JQ.push(job);processQueue();};
+
+/* ---- rendering the name tag / certificate (same layout as the admin panel) ---- */
+function fitMm(text,W,mm){return Math.max(3,Math.min(mm,(W*0.9)/Math.max(6,String(text).length*0.55)));}
+function L2(){var g=function(k,d){var v=Number(EV[k]);return isNaN(v)||EV[k]==null?d:v;};return {nx:g('badge_name_x',50),ny:g('badge_name_y',38),nm:g('badge_name_mm',9),qx:g('badge_qr_x',50),qy:g('badge_qr_y',74),qm:g('badge_qr_mm',40)};}
+function badgeBlock(x,W,H){
+  var l=L2(),nm=(x.title?x.title+' ':'')+x.name;
+  return '<div class="bg" style="width:'+W+'mm;height:'+H+'mm">'+(EV.badge_bg_url?'<img src="'+h(EV.badge_bg_url)+'" alt="" style="position:absolute;inset:0;width:100%;height:100%">':'')+
+   '<div style="position:absolute;top:3mm;left:0;right:0;font-size:'+(W*0.04)+'mm;color:#555">'+h(EV.title_en||EV.title_ar)+'</div>'+
+   '<div style="position:absolute;left:'+l.nx+'%;top:'+l.ny+'%;transform:translate(-50%,-50%);width:94%;font-size:'+fitMm(nm,W,l.nm)+'mm;font-weight:700;line-height:1.15">'+h(nm)+'</div>'+
+   (EV.badge_cat_print?'<div style="position:absolute;left:'+(Number(EV.badge_cat_x)||50)+'%;top:'+(Number(EV.badge_cat_y)||58)+'%;transform:translate(-50%,-50%);width:94%;font-size:'+fitMm(x.category||'Delegate',W,Number(EV.badge_cat_mm)||7)+'mm;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#000">'+h(x.category||'Delegate')+'</div>':'')+
+   (EV.badge_show_qr===false?'':'<div style="position:absolute;left:'+l.qx+'%;top:'+l.qy+'%;transform:translate(-50%,-50%);text-align:center"><img style="width:'+l.qm+'mm;height:'+l.qm+'mm;display:block" alt="" src="'+qrDataUrl(x.code,300)+'"><div style="font:700 '+(W*0.035)+'mm monospace;letter-spacing:.1em">'+h(x.code)+'</div></div>')+'</div>';
+}
+function tagDoc(x){
+  var W=Number(EV.badge_w_mm)||105,H=Number(EV.badge_h_mm)||148;
+  return '<!doctype html><meta charset="utf-8"><title>Name tag</title><style>@page{size:'+W+'mm '+H+'mm;margin:0}body{margin:0;font-family:Arial,sans-serif;background:#fff}.bg{background:#fff;box-sizing:border-box;text-align:center;position:relative;overflow:hidden}</style>'+badgeBlock(x,W,H);
+}
+function certDoc(x){
+  var nameOnly=EV.cert_print_mode==='name_only';
+  if(!nameOnly&&!EV.cert_template_url)return null;
+  var land=EV.cert_orientation!=='portrait',W=land?297:210,H=land?210:297;
+  return '<!doctype html><meta charset="utf-8"><title>Certificate</title><style>@page{size:A4 '+(land?'landscape':'portrait')+';margin:0}body{margin:0;background:#fff}.c{position:relative;width:'+W+'mm;height:'+H+'mm;overflow:hidden;background:#fff}.c img{position:absolute;inset:0;width:100%;height:100%}.c div{position:absolute;left:'+EV.cert_name_x+'%;top:'+EV.cert_name_y+'%;transform:translate(-50%,-50%);white-space:nowrap;font-family:'+EV.cert_font+';color:'+EV.cert_color+';font-size:'+EV.cert_font_mm+'mm}</style>'+
+   '<div class="c">'+(nameOnly?'':'<img src="'+h(EV.cert_template_url)+'" alt="">')+'<div>'+h((x.title?x.title+' ':'')+x.name)+'</div></div>';
+}
+function loadFrame(doc){
+  return new Promise(function(res){
+    var frame=$('printFrame');
+    frame.onload=function(){res(frame);};
+    frame.srcdoc=doc;
+  });
+}
+async function handleJob(job){
+  logSet(job.id,'printing');
+  var x=job._reg;
+  if(!x){logSet(job.id,'error',T('السجل مش موجود','Registrant not found'));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
+  var doc=job.job_type==='tag'?tagDoc(x):certDoc(x);
+  if(!doc){logSet(job.id,'error',T('ارفع تصميم الشهادة الأول من لوحة التحكم','Upload the certificate template first in the admin panel'));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
+  try{
+    var frame=await loadFrame(doc);
+    await new Promise(function(res){setTimeout(res,job.job_type==='tag'?700:900);});
+    frame.contentWindow.focus();frame.contentWindow.print();
+  }catch(e){logSet(job.id,'error',e.message||String(e));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
+  var now=new Date().toISOString();
+  var upd=job.job_type==='tag'?{tag_printed_at:now,tag_printed_by:ME.name}:{cert_printed_at:now,cert_printed_by:ME.name};
+  await sb.from('reg_registrations').update(upd).eq('id',x.id);
+  await sb.from('print_jobs').update({status:'done',done_at:now}).eq('id',job.id);
+  logSet(job.id,'done');
+  await new Promise(function(res){setTimeout(res,900);});
+}
+
+function statusLabel(s){return {pending:T('مستني','Pending'),printing:T('بتتطبع...','Printing...'),done:T('اتطبعت ✓','Printed ✓'),error:T('خطأ','Error')}[s]||s;}
+function drawLog(){
+  var box=$('log');if(!box)return;
+  if(!LOG.length){box.innerHTML='<p class="muted" style="margin-top:14px">'+T('لسه مفيش أوامر طباعة وصلت','No print requests yet')+'</p>';return;}
+  box.innerHTML=LOG.map(function(j){
+    var nm=j._reg?((j._reg.title?j._reg.title+' ':'')+j._reg.name):'...';
+    var kind=j.job_type==='tag'?T('نيم تاج','Name tag'):T('شهادة','Certificate');
+    var t=new Date(j.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    return '<div class="job"><div class="nm"><b>'+h(nm)+'</b><small>'+kind+' · '+t+(j._err?' · '+h(j._err):'')+'</small></div>'+
+      '<span class="badge '+j.status+'">'+statusLabel(j.status)+'</span>'+
+      '<button class="mini" onclick="rePrint(\''+j.id+'\')">🖨 '+T('اطبع تاني','Reprint')+'</button></div>';
+  }).join('');
+}
+
+boot();
+sb.auth.onAuthStateChange(function(){boot();});
+</script>
+</body>
+</html>

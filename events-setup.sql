@@ -86,3 +86,27 @@ returns json language sql security definer set search_path=public as $$
  from reg_registrations r where r.code=upper(p_code) limit 1 $$;
 grant execute on function public.register_for_event(uuid,uuid,text,text,text,jsonb) to anon,authenticated;
 grant execute on function public.get_registration(text) to anon,authenticated;
+
+-- migration (2026-12-06): print-jobs queue — lets the mobile Scanner Station
+-- (scan.html) request a name-tag or certificate print for a scanned guest,
+-- and a desktop "Print Station" page (print-station.html) sitting next to
+-- the printer picks the job up over Supabase Realtime and prints it.
+create table if not exists public.print_jobs (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.reg_events(id) on delete cascade,
+  registration_id uuid not null references public.reg_registrations(id) on delete cascade,
+  job_type text not null check (job_type in ('tag','cert')),
+  status text not null default 'pending' check (status in ('pending','done','error')),
+  requested_by text,
+  created_at timestamptz not null default now(),
+  done_at timestamptz
+);
+create index if not exists print_jobs_event_status_idx on public.print_jobs(event_id, status, created_at);
+alter table public.print_jobs enable row level security;
+drop policy if exists "print_jobs select" on public.print_jobs;
+drop policy if exists "print_jobs insert" on public.print_jobs;
+drop policy if exists "print_jobs update" on public.print_jobs;
+create policy "print_jobs select" on public.print_jobs for select using (has_perm('checkin'));
+create policy "print_jobs insert" on public.print_jobs for insert with check (has_perm('checkin'));
+create policy "print_jobs update" on public.print_jobs for update using (has_perm('checkin')) with check (has_perm('checkin'));
+alter publication supabase_realtime add table public.print_jobs;
