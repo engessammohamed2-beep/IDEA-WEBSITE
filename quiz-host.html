@@ -40,6 +40,11 @@ textarea.in{min-height:60px;resize:vertical}
 .poll-total{font-size:.8rem;opacity:.75;margin-top:6px}
 .err{color:#ffb4ab;font-size:.85rem;min-height:1.2em}
 .msg{color:#9fe8b0;font-size:.85rem}
+.wc-wrap{background:#fff;border-radius:14px;padding:18px;margin-top:12px;min-height:220px;display:flex;align-items:center;justify-content:center}
+.wc-inner{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:center;line-height:1.1}
+.wc-word{color:#14305f;font-weight:800;direction:auto;unicode-bidi:plaintext}
+.wc-empty{color:#6b7a90;font-size:1rem}
+.wc-total{color:#6b7a90;font-size:.8rem;margin-top:10px}
 </style>
 </head>
 <body>
@@ -79,7 +84,10 @@ var I18N={
   saveBtn:{ar:'حفظ التعديل',en:'Save changes'},
   startBtn:{ar:'ابدأ السؤال ده ▶',en:'Start this question ▶'},
   savedMsg:{ar:'✓ اتحفظ',en:'✓ Saved'},
-  genericError:{ar:'حصل خطأ، جرب تاني',en:'Something went wrong, try again'}
+  genericError:{ar:'حصل خطأ، جرب تاني',en:'Something went wrong, try again'},
+  wcEmpty:{ar:'استنى أول الكلمات...',en:'Waiting for the first words...'},
+  wcNote:{ar:'سحابة كلمات — المشاركين بيكتبوا كلمة والشاشة بتجمعها',en:'Word cloud — participants type a word and the screen gathers them'},
+  wcTotal:{ar:'كلمات: ',en:'Words: '}
 };
 function T(key){
   var lang=(ST&&ST.lang==='en')?'en':'ar';
@@ -161,7 +169,9 @@ function renderTop(){
     html+='<div class="q-text-view">'+h(q.text)+'</div>';
     if(q.image_url)html+='<img src="'+h(q.image_url)+'" style="max-width:220px;border-radius:10px;margin-bottom:8px">';
     if(q.video_url)html+=hostMediaVideoHtml(q.video_url);
-    if(q.qtype==='poll'){
+    if(q.qtype==='wordcloud'){
+      html+='<div class="wc-wrap" id="wcBox">'+(WC_HTML||'<div class="wc-empty">'+T('wcEmpty')+'</div>')+'</div>';
+    }else if(q.qtype==='poll'){
       if(ST.reveal&&q.tally){
         var pollTotal=q.total_answers||0;
         html+='<div style="margin-top:10px">'+(q.options||[]).map(function(o){
@@ -188,6 +198,7 @@ function renderTop(){
   '</div></div>';
 
   $('topBox').innerHTML=html;
+  if(ST.current_question&&ST.current_question.qtype==='wordcloud'){startWC();}else{stopWC();}
 
   if(TIMER_IV){clearInterval(TIMER_IV);TIMER_IV=null;}
   if(ST.current_question&&ST.deadline&&!ST.reveal&&ST.show_timer!==false){
@@ -196,6 +207,35 @@ function renderTop(){
     function upd(){if(!box)return;var left=Math.max(0,Math.ceil((deadline-Date.now())/1000));box.textContent=left;}
     upd();TIMER_IV=setInterval(upd,500);
   }
+}
+
+/* ---------- word cloud ---------- */
+var WC_IV=null, WC_HASH='', WC_HTML='';
+function startWC(){
+  if(WC_IV)return;
+  WC_IV=setInterval(loadWC,3000);
+  loadWC();
+}
+function stopWC(){if(WC_IV){clearInterval(WC_IV);WC_IV=null;}WC_HASH='';WC_HTML='';}
+async function loadWC(){
+  var r=await sb.rpc('host_wordcloud_state',{p_session:SID,p_token:TOKEN});
+  if(r.error||!r.data)return;
+  var words=r.data||[];
+  var key=JSON.stringify(words);
+  if(key===WC_HASH)return;
+  WC_HASH=key;
+  if(!words.length){WC_HTML='<div class="wc-empty">'+T('wcEmpty')+'</div>';}
+  else{
+    var max=1,min=words[0].count;
+    words.forEach(function(w){if(w.count>max)max=w.count;if(w.count<min)min=w.count;});
+    WC_HTML='<div class="wc-inner">'+words.map(function(w){
+      var t=max===min?1:(w.count-min)/(max-min);
+      var fs=Math.round(20+t*54);
+      var op=(0.62+t*0.38).toFixed(2);
+      return '<span class="wc-word" style="font-size:'+fs+'px;opacity:'+op+'" title="'+w.count+'">'+h(w.word)+'</span>';
+    }).join(' ')+'</div><div class="wc-total">'+T('wcTotal')+words.length+'</div>';
+  }
+  var box=$('wcBox');if(box)box.innerHTML=WC_HTML;
 }
 
 /* Rebuilt only when the "next" question's id changes — never on a routine
@@ -220,6 +260,8 @@ function renderNext(){
           '<input type="text" value="'+h(o.text)+'" oninput="EDIT_NEXT.options['+i+'].text=this.value">'+
         '</div>';
       }).join('')+'</div>';
+    }else if(EDIT_NEXT.qtype==='wordcloud'){
+      html+='<div class="muted" style="font-size:.82rem">'+T('wcNote')+'</div>';
     }else if(EDIT_NEXT.qtype!=='open'){
       html+='<div id="hOptEditor">'+EDIT_NEXT.options.map(function(o,i){
         return '<div class="opt-row">'+
@@ -248,8 +290,9 @@ function renderNext(){
 async function saveNext(){
   if(!EDIT_NEXT||BUSY)return;BUSY=true;
   $('hostErr').textContent='';$('hostMsg').textContent='';
-  var opts=EDIT_NEXT.qtype==='open'?null:EDIT_NEXT.options;
-  var correct=(EDIT_NEXT.qtype==='open'||EDIT_NEXT.qtype==='poll')?null:EDIT_NEXT.correct_option_id;
+  var isOpenLike=(EDIT_NEXT.qtype==='open'||EDIT_NEXT.qtype==='wordcloud');
+  var opts=isOpenLike?(EDIT_NEXT.qtype==='wordcloud'?[]:null):EDIT_NEXT.options;
+  var correct=(isOpenLike||EDIT_NEXT.qtype==='poll')?null:EDIT_NEXT.correct_option_id;
   var r=await sb.rpc('host_save_question',{p_session:SID,p_token:TOKEN,p_question:EDIT_NEXT.id,p_text:EDIT_NEXT.text,p_options:opts,p_correct:correct,p_timer:EDIT_NEXT.timer_seconds,p_reveal_mode:EDIT_NEXT.reveal_mode,p_video_url:EDIT_NEXT.video_url||null});
   BUSY=false;
   if(r.error||!r.data||r.data.error){$('hostErr').textContent=T('genericError');return;}
