@@ -31,7 +31,14 @@ input,select,button{font:inherit}
 .badge.done{background:#16803c}
 .badge.error{background:#b3261e}
 .mini{background:#1d3f7a;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.85rem;white-space:nowrap}
+#printArea{display:none}
+.bg{background:#fff;box-sizing:border-box;text-align:center;position:relative;overflow:hidden;color:#000}
+@media print{
+  body>*:not(#printArea){display:none !important}
+  #printArea{display:block !important;color:#000;background:#fff}
+}
 </style>
+<style id="pageSizeStyle"></style>
 </head>
 <body>
 <div class="wrap">
@@ -51,6 +58,7 @@ input,select,button{font:inherit}
     <div id="log"></div>
   </div>
 </div>
+<div id="printArea"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-init.js"></script>
@@ -146,42 +154,31 @@ function badgeBlock(x,W,H){
    (EV.badge_cat_print?'<div style="position:absolute;left:'+(Number(EV.badge_cat_x)||50)+'%;top:'+(Number(EV.badge_cat_y)||58)+'%;transform:translate(-50%,-50%);width:94%;font-size:'+fitMm(x.category||'Delegate',W,Number(EV.badge_cat_mm)||7)+'mm;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#000">'+h(x.category||'Delegate')+'</div>':'')+
    (EV.badge_show_qr===false?'':'<div style="position:absolute;left:'+l.qx+'%;top:'+l.qy+'%;transform:translate(-50%,-50%);text-align:center"><img style="width:'+l.qm+'mm;height:'+l.qm+'mm;display:block" alt="" src="'+qrDataUrl(x.code,300)+'"><div style="font:700 '+(W*0.035)+'mm monospace;letter-spacing:.1em">'+h(x.code)+'</div></div>')+'</div>';
 }
-function tagDoc(x){
-  var W=Number(EV.badge_w_mm)||105,H=Number(EV.badge_h_mm)||148;
-  return '<!doctype html><meta charset="utf-8"><title>Name tag</title><style>@page{size:'+W+'mm '+H+'mm;margin:0}body{margin:0;font-family:Arial,sans-serif;background:#fff}.bg{background:#fff;box-sizing:border-box;text-align:center;position:relative;overflow:hidden}</style>'+badgeBlock(x,W,H);
-}
-function certDoc(x){
+function setPageSize(w,h){$('pageSizeStyle').textContent='@page{size:'+w+'mm '+h+'mm;margin:0}';}
+function printFragment(x,jobType){
+  if(jobType==='tag'){
+    var W=Number(EV.badge_w_mm)||105,H=Number(EV.badge_h_mm)||148;
+    setPageSize(W,H);
+    return badgeBlock(x,W,H);
+  }
   var nameOnly=EV.cert_print_mode==='name_only';
   if(!nameOnly&&!EV.cert_template_url)return null;
   var land=EV.cert_orientation!=='portrait',W=land?297:210,H=land?210:297;
-  return '<!doctype html><meta charset="utf-8"><title>Certificate</title><style>@page{size:A4 '+(land?'landscape':'portrait')+';margin:0}body{margin:0;background:#fff}.c{position:relative;width:'+W+'mm;height:'+H+'mm;overflow:hidden;background:#fff}.c img{position:absolute;inset:0;width:100%;height:100%}.c div{position:absolute;left:'+EV.cert_name_x+'%;top:'+EV.cert_name_y+'%;transform:translate(-50%,-50%);white-space:nowrap;font-family:'+EV.cert_font+';color:'+EV.cert_color+';font-size:'+EV.cert_font_mm+'mm}</style>'+
-   '<div class="c">'+(nameOnly?'':'<img src="'+h(EV.cert_template_url)+'" alt="">')+'<div>'+h((x.title?x.title+' ':'')+x.name)+'</div></div>';
-}
-function loadFrame(doc){
-  return new Promise(function(res,rej){
-    var frame=document.createElement('iframe');
-    frame.style.cssText='position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;border:0';
-    var done=false;
-    frame.onload=function(){if(done)return;done=true;res(frame);};
-    setTimeout(function(){if(done)return;done=true;rej(new Error('Timed out loading the print document'));},8000);
-    document.body.appendChild(frame);
-    frame.srcdoc=doc;
-  });
+  setPageSize(W,H);
+  return '<div style="position:relative;width:'+W+'mm;height:'+H+'mm;overflow:hidden;background:#fff">'+(nameOnly?'':'<img src="'+h(EV.cert_template_url)+'" alt="" style="position:absolute;inset:0;width:100%;height:100%">')+
+   '<div style="position:absolute;left:'+EV.cert_name_x+'%;top:'+EV.cert_name_y+'%;transform:translate(-50%,-50%);white-space:nowrap;font-family:'+EV.cert_font+';color:'+EV.cert_color+';font-size:'+EV.cert_font_mm+'mm">'+h((x.title?x.title+' ':'')+x.name)+'</div></div>';
 }
 async function handleJob(job){
   logSet(job.id,'printing');
   var x=job._reg;
   if(!x){logSet(job.id,'error',T('السجل مش موجود','Registrant not found'));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
-  var doc=job.job_type==='tag'?tagDoc(x):certDoc(x);
-  if(!doc){logSet(job.id,'error',T('ارفع تصميم الشهادة الأول من لوحة التحكم','Upload the certificate template first in the admin panel'));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
-  var frame;
+  var frag=printFragment(x,job.job_type);
+  if(!frag){logSet(job.id,'error',T('ارفع تصميم الشهادة الأول من لوحة التحكم','Upload the certificate template first in the admin panel'));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
+  $('printArea').innerHTML=frag;
+  await new Promise(function(res){setTimeout(res,job.job_type==='tag'?700:900);});
   try{
-    frame=await loadFrame(doc);
-    await new Promise(function(res){setTimeout(res,job.job_type==='tag'?700:900);});
-    frame.contentWindow.focus();frame.contentWindow.print();
-    setTimeout(function(){try{frame.remove();}catch(e){}},20000);
+    window.print();
   }catch(e){
-    if(frame)try{frame.remove();}catch(e2){}
     logSet(job.id,'error',e.message||String(e));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;
   }
   var now=new Date().toISOString();
