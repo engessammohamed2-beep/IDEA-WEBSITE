@@ -418,7 +418,26 @@ function renderForm(){
   initSpecs(document.getElementById('form-box'));
   document.getElementById('rf').onsubmit=submit;
 }
-var ERR={duplicate:['هذا البريد أو الرقم مسجل بالفعل','This email or phone is already registered'],closed:['التسجيل مغلق','Registration is closed'],invalid:['راجع البيانات','Please check your details'],not_found:['المؤتمر غير متاح','Event unavailable'],no_package:['الباقة غير متاحة','Package unavailable']};
+var ERR={duplicate:['هذا البريد أو الرقم مسجل بالفعل','This email or phone is already registered'],same_device:['أنت مسجل بالفعل من نفس الجهاز — استنى 8 ساعات أو سجّل من جهاز تاني','You are already registered from this device — wait 8 hours, or register from another device'],blocked:['الاسم أو الإجابة فيها كلمة غير مسموحة، عدّلها من فضلك','Your name or answer contains a blocked word, please edit it'],closed:['التسجيل مغلق','Registration is closed'],invalid:['راجع البيانات','Please check your details'],not_found:['المؤتمر غير متاح','Event unavailable'],no_package:['الباقة غير متاحة','Package unavailable']};
+/* One random id per browser, kept in localStorage with a cookie as backup so
+   clearing site data in one place does not mint a new identity. */
+function deviceId(){
+  var K='idea_dev', v=null;
+  try{v=localStorage.getItem(K);}catch(e){}
+  if(!v){var m=document.cookie.match(/(?:^|;\s*)idea_dev=([A-Za-z0-9_-]{16,64})/);if(m)v=m[1];}
+  if(!v){
+    v=(function(){
+      try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID().replace(/-/g,'');}catch(e){}
+      var a=new Uint8Array(16);
+      try{crypto.getRandomValues(a);}catch(e){for(var i=0;i<16;i++)a[i]=Math.floor(Math.random()*256);}
+      return Array.prototype.map.call(a,function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+    })();
+  }
+  v=String(v).replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
+  try{localStorage.setItem(K,v);}catch(e){}
+  try{document.cookie='idea_dev='+v+'; max-age=31536000; path=/; SameSite=Lax';}catch(e){}
+  return v;
+}
 async function submit(e){
   e.preventDefault();
   var fm=e.target,err=document.getElementById('rf-err'),btn=document.getElementById('rf-btn');
@@ -429,6 +448,7 @@ async function submit(e){
     var hasOpts=fl.type==='checkbox'&&String(fl.options_en||fl.options_ar||'').trim();
     var v=hasOpts?[].map.call(fm.querySelectorAll('input[name="'+fl.key+'"]:checked'),function(c){return c.value;}).join(', '):(fl.type==='checkbox'?el.checked:el.value.trim());if(isCountryField(fl)&&v){var nz=countryNormalize(v,CX);v=nz.value;if(!nz.known)data[fl.key+'_new']=true;}if(fl.required&&(v===''||v===false))ok=false;data[fl.key]=v;});
   data.first_name=fm.__first.value.trim();data.last_name=fm.__last.value.trim();
+  data._device=deviceId();
   var fullName=data.first_name+' '+data.last_name;
   if(!fm.__first.value.trim()||!fm.__last.value.trim()||!/^\S+@\S+\.\S+$/.test(fm.__email.value.trim()))ok=false;
   if(!ok){err.textContent=T('من فضلك املأ الحقول المطلوبة بشكل صحيح','Please fill the required fields correctly');return;}
