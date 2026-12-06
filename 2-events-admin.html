@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Events | IDEA-EG</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="images/favicon-32.png">
+</head>
+<body>
+<header class="site-header">
+  <div class="nav">
+    <a class="brand" href="index.html"><img src="images/logo.png" alt="IDEA-EG logo"> IDEA<span style="color:var(--orange)">-EG</span> <span style="color:var(--ink-soft);font-weight:400;font-size:.85rem">/ events</span></a>
+    <div id="auth-status" style="font-size:.85rem;color:var(--ink-soft)"></div>
+  </div>
+</header>
+
+<style>
+.no-manage_events .adm-only,.no-checkin .pm-checkin,.no-walkin .pm-walkin,.no-view .pm-view,.no-export .pm-export,.no-print .pm-print,.no-edit .pm-edit,.not-admin .sa-only{display:none !important}
+[data-tab]{display:none}[data-tab].on{display:block}#rg-tabs .mini-btn.on{background:#E8631E;color:#fff;border-color:#E8631E}
+#bp-els .bp-row{display:flex;align-items:center;gap:8px}#bp-els input[type=checkbox]{width:18px;height:18px}.bp-on{width:18px;text-align:center;color:#16A34A;font-weight:700}
+.bp-el{flex:1;text-align:start;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;cursor:pointer}.bp-el.on{border-color:#E8631E;background:#FFF1E8;font-weight:700}
+.bp-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}.bp-line>span:first-child{min-width:100px;font-size:.85rem}#bp-panel input[type=number]{width:74px;padding:7px;border:1px solid var(--line);border-radius:6px}#bp-panel .mini-btn{min-width:34px;padding:6px}
+.ct-table{table-layout:fixed;width:100%}.ct-table th,.ct-table td{padding:6px 4px;vertical-align:middle}.ct-table input[type=text],.ct-table input:not([type]){width:100%;min-width:0;box-sizing:border-box}.ct-table select{max-width:100%}.ct-table td{word-break:break-word}.ct-table td.act{display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:900px){.ct-table,.ct-table tbody,.ct-table tr,.ct-table td{display:block;width:100%}.ct-table thead,.ct-table colgroup{display:none}.ct-table tr{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}.ct-table td{border:0;padding:3px 0}}
+.itm{border:1px solid #DC2626;color:#DC2626;background:#fff;border-radius:99px;padding:3px 10px;font-size:.74rem;font-weight:600;cursor:pointer;margin:2px 3px 0 0;font-family:inherit}.itm.got{background:#16A34A;border-color:#16A34A;color:#fff}.itm[disabled]{cursor:default}.itm.warn{border:1px dashed #D97706;color:#B45309;background:#FFFBEB}.itm.got.warn{background:#D97706;color:#fff;border-style:solid}
+.no-edit #rg-tbody select,.no-edit #rg-tbody input{pointer-events:none;opacity:.65}
+</style>
+<div class="admin-shell">
+  <div id="login-card" class="admin-card">
+    <h3>Sign in — تسجيل الدخول</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:360px">
+      <input id="email" placeholder="Phone or email — رقم التليفون أو الإيميل" dir="ltr" autocomplete="username" style="padding:10px;border:1px solid var(--line);border-radius:6px">
+      <input id="password" type="password" placeholder="Password — الباسورد" autocomplete="current-password" style="padding:10px;border:1px solid var(--line);border-radius:6px" onkeydown="if(event.key==='Enter')signIn()">
+      <div><button class="btn btn-primary" onclick="signIn()">Sign in</button></div>
+      <div id="auth-msg" style="font-size:.85rem;color:var(--orange-dark)"></div>
+    </div>
+  </div>
+  <div id="dashboard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 style="margin:0">Events &amp; Registration</h2>
+      <div style="display:flex;gap:8px"><a class="mini-btn sa-only" href="admin.html">← Website admin</a><button class="mini-btn" onclick="signOut()">Sign out</button></div>
+    </div>
+
+    <div class="admin-card" id="mq-card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 18px;margin-bottom:16px">
+      <div style="font-size:.78rem;font-weight:700;color:var(--ink-soft);letter-spacing:.05em;text-transform:uppercase">Confirmation emails — إيميلات التأكيد</div>
+      <div style="flex:1;min-width:120px;height:8px;background:var(--paper-2);border:1px solid var(--line);border-radius:99px;overflow:hidden"><div id="mq-fill" style="height:100%;width:0%;background:var(--orange);border-radius:99px;transition:width .3s"></div></div>
+      <div id="mq-text" style="font-size:.9rem;white-space:nowrap">…</div>
+      <button class="mini-btn" type="button" onclick="mqLoad()" title="Refresh">↻</button>
+    </div>
+    <div class="admin-card" id="rg-card">
+      <h3 style="margin-top:0">Events &amp; Registration — المؤتمرات والتسجيل</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+        <select id="rg-select" style="padding:8px;border:1px solid var(--line);border-radius:5px;min-width:220px"></select>
+        <button class="mini-btn primary adm-only" onclick="rgNew()">+ New event</button>
+        <button class="mini-btn sa-only" style="color:#C0392B;border-color:#C0392B" onclick="rgDelete()">Delete event</button>
+        <span id="rg-msg" style="font-size:.85rem"></span>
+      </div>
+      <div id="rg-body"></div>
+      <div id="rg-main" style="display:none">
+      <div id="rg-tabs" style="display:flex;gap:6px;border-bottom:2px solid var(--line);margin:10px 0 14px;flex-wrap:wrap">
+        <button type="button" class="mini-btn adm-only" data-t="setup" onclick="rgTab('setup')">Setup - الإعدادات</button>
+        <button type="button" class="mini-btn adm-only" data-t="contacts" onclick="rgTab('contacts')">Contacts &amp; Invitations - الدكاتره والدعوات</button>
+        <button type="button" class="mini-btn adm-only" data-t="pay" onclick="rgTab('pay')">Payment accounts - حسابات الدفع</button>
+        <button type="button" class="mini-btn" data-t="regs" onclick="rgTab('regs')">Check-in &amp; Registrations - الحضور والمسجلين</button>
+      </div>
+      <div class="adm-only" data-tab="contacts">
+        <h4>Doctors database - قاعدة بيانات الدكاتره <span id="ct-msg" style="font-size:.85rem;font-weight:400;margin-inline-start:10px"></span></h4>
+        <div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px"><b>1. Import from Excel / CSV - رفع ملف</b>
+          <div style="font-size:.82rem;color:var(--ink-soft);margin:4px 0">الأعمدة ممكن تكون بأي ترتيب وبأي أسماء (عربي أو إنجليزي). النظام بيتعرف على كل عمود من اسمه، ولو الاسم غريب بيبص على القيم (إيميل، أرقام تليفون). بعد الرفع بيظهر لك جدول الربط، تراجعه وتعدّله قبل الاستيراد. الإيميلات والأرقام المكررة بتتخطى.</div>
+          <input type="file" id="ct-file" accept=".xlsx,.xls,.csv" onchange="ctFile(this)"> <button class="mini-btn" type="button" onclick="ctTemplate()">Download sample file</button>
+          <div id="ct-map"></div></div>
+        <div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px"><b>2. Add manually - إضافة يدوية</b>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><input id="ct-n-title" placeholder="Title" style="width:70px;padding:7px;border:1px solid var(--line);border-radius:5px"><input id="ct-n-name" placeholder="Name" style="padding:7px;border:1px solid var(--line);border-radius:5px;flex:1;min-width:150px"><input id="ct-n-email" dir="ltr" placeholder="Email" style="padding:7px;border:1px solid var(--line);border-radius:5px;flex:1;min-width:170px"><input id="ct-n-phone" dir="ltr" placeholder="Phone" style="padding:7px;border:1px solid var(--line);border-radius:5px;width:140px"><input id="ct-n-country" list="ct-cc" placeholder="Country" style="padding:7px;border:1px solid var(--line);border-radius:5px;width:140px"><datalist id="ct-cc"></datalist><input id="ct-n-organization" placeholder="Organization" style="padding:7px;border:1px solid var(--line);border-radius:5px;width:150px"><input id="ct-n-notes" placeholder="Notes" style="padding:7px;border:1px solid var(--line);border-radius:5px;width:130px"><button class="mini-btn primary" type="button" onclick="ctAdd()">Add</button></div></div>
+        <div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px"><b>3. Invitation - الدعوة</b>
+          <div style="font-size:.82rem;color:var(--ink-soft);margin:4px 0">اكتب الرسالة واستخدم <code>{name}</code> مكان اسم الدكتور و<code>{link}</code> مكان لينك التسجيل. اللينك بيتعبى تلقائي بلينك المؤتمر المختار، وتقدر تغيّره.</div>
+          <input id="ct-subject" placeholder="Subject" style="padding:7px;border:1px solid var(--line);border-radius:5px;width:100%;margin-bottom:6px">
+          <textarea id="ct-body" rows="7" style="padding:7px;border:1px solid var(--line);border-radius:5px;width:100%;margin-bottom:6px"></textarea>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span>Registration link {link}:</span><input id="ct-link" dir="ltr" style="padding:7px;border:1px solid var(--line);border-radius:5px;flex:1;min-width:260px" oninput="ctRender()"><button class="mini-btn" type="button" onclick="ctSaveInvite()">Save invitation for this event</button><button class="mini-btn" type="button" onclick="ctPreview()">Preview</button></div>
+          <pre id="ct-preview" style="white-space:pre-wrap;background:var(--paper-2);padding:8px;border-radius:6px;margin:8px 0 0;font-family:inherit"></pre></div>
+        <div style="border:1px solid var(--line);border-radius:8px;padding:10px"><b>4. Contacts - جهات الاتصال</b> <span id="ct-count" style="color:var(--ink-soft);margin-inline-start:8px"></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><input id="ct-f-q" placeholder="Search" oninput="ctRender()" style="padding:7px;border:1px solid var(--line);border-radius:5px"><select id="ct-f-country" onchange="ctRender()" style="padding:7px;border:1px solid var(--line);border-radius:5px"></select><select id="ct-f-mode" onchange="ctRender()" style="padding:7px;border:1px solid var(--line);border-radius:5px"><option value="">Everyone</option><option value="notreg">Not registered in this event</option><option value="reg">Registered in this event</option></select><button class="mini-btn" type="button" onclick="ctCopyEmails()">Copy emails (BCC)</button><button class="mini-btn" type="button" onclick="ctExport()">Export Excel with messages</button></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:8px;background:var(--paper-2);border-radius:6px"><b>Add to registration list - إضافة لقائمة التسجيل:</b><select id="ct-pkg" style="padding:6px;border:1px solid var(--line);border-radius:5px"></select><select id="ct-st" style="padding:6px;border:1px solid var(--line);border-radius:5px"><option value="confirmed">As confirmed</option><option value="attended">As attended</option></select><button class="mini-btn" type="button" onclick="ctSelAll(true)">Select all shown</button><button class="mini-btn" type="button" onclick="ctSelAll(false)">Clear</button><button class="mini-btn primary" type="button" onclick="ctAddToReg()">Add selected (<span id="ct-sel-n">0</span>)</button></div>
+          <div id="ct-dups"></div>
+          <div><table class="admin-table ct-table"><colgroup><col style="width:3%"><col style="width:23%"><col style="width:21%"><col style="width:13%"><col style="width:10%"><col style="width:14%"><col style="width:16%"></colgroup><thead><tr><th><input type="checkbox" id="ct-sel-head" onchange="ctSelAll(this.checked)"></th><th>Title / Name</th><th>Email</th><th>Phone</th><th>Country</th><th>Organization</th><th>Send</th></tr></thead><tbody id="ct-tbody"></tbody></table></div></div>
+      </div>
+      <div class="adm-only" data-tab="setup">
+        <h4>1. Event details</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px">
+          <label>URL slug<input id="rg-slug" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Title (EN)<input id="rg-title_en" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>العنوان (عربي)<input id="rg-title_ar" dir="rtl" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Start<input id="rg-start_at" type="datetime-local" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>End<input id="rg-end_at" type="datetime-local" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Registration deadline<input id="rg-registration_deadline" type="datetime-local" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Location (EN)<input id="rg-location_en" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>المكان (عربي)<input id="rg-location_ar" dir="rtl" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Google Maps link<input id="rg-map_url" dir="ltr" placeholder="https://maps.app.goo.gl/..." style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Contact email (shown + reply-to)<input id="rg-contact_email" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Sender name (From) — اسم المرسل<input id="rg-sender_name" placeholder="ONTiC 2026" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"><span style="font-size:.78rem;color:var(--ink-soft)">يظهر كاسم المرسل في إيميل التأكيد. العنوان ثابت: info@ideaeg.online</span></label>
+          <label>Admin notification email<input id="rg-admin_email" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Page language — لغة الصفحة<select id="rg-form_lang" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"><option value="auto">Visitor chooses (EN/AR toggle)</option><option value="en">English only</option><option value="ar">Arabic only — عربي فقط</option></select></label>
+          <label>Default currency - العملة الافتراضية<select id="rg-currency" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"><option value="EGP">جنيه — EGP</option><option value="USD">دولار — USD</option><option value="EUR">يورو — EUR</option></select></label>
+          <label style="grid-column:1/-1">Cover image URL <input type="file" accept="image/*" onchange="rgUpload(this)" style="margin-inline-start:8px"><input id="rg-cover_image_url" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;margin-top:4px"></label>
+          <label>Description (EN)<textarea id="rg-description_en" rows="4" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></textarea></label>
+          <label>الوصف (عربي)<textarea id="rg-description_ar" rows="4" dir="rtl" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></textarea></label>
+          <label>Payment note (EN)<input id="rg-payment_note_en" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>ملاحظة الدفع (عربي)<input id="rg-payment_note_ar" dir="rtl" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+        </div>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin:14px 0;font-size:.9rem">
+          <label title="The public registration link only opens for visitors once this is ticked"><input type="checkbox" id="rg-published"> Published (visible) — اللينك العام يفتح بعد التحديد</label>
+          <label><input type="checkbox" id="rg-registration_open"> Registration open</label>
+          <label><input type="checkbox" id="rg-show_countdown"> Show countdown</label>
+          <label><input type="checkbox" id="rg-butterflies"> Flying butterflies effect</label>
+          <label><input type="checkbox" id="rg-show_prices"> Show prices - إظهار الأسعار</label>
+          <label><input type="checkbox" id="rg-show_payment"> Show payment methods - إظهار طرق الدفع</label>
+          <label><input type="checkbox" id="rg-notify_admin"> Email me on each registration</label>
+        </div>
+        <div style="margin:6px 0 4px;padding:14px;background:var(--paper-2);border:1px solid var(--line);border-radius:10px">
+          <b>Live preview — معاينة صفحة التسجيل</b>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><input id="rg-link" readonly dir="ltr" style="flex:1;min-width:240px;padding:8px;border:1px solid var(--line);border-radius:5px"><button class="mini-btn" onclick="rgCopy()">Copy link</button><button class="mini-btn" onclick="rgPreview()">Refresh</button><button class="mini-btn" onclick="rgPreview('d')">Desktop</button><button class="mini-btn" onclick="rgPreview('m')">Mobile</button><button class="mini-btn" onclick="rgOpenPreview()">Open</button><button class="mini-btn" onclick="rgPoster()">Poster QR</button></div>
+          <iframe id="rg-frame" title="preview" style="width:100%;max-width:100%;height:620px;border:1px solid var(--line);border-radius:8px;background:#fff;display:block;margin:0 auto"></iframe>
+          <p style="font-size:.8rem;color:var(--ink-soft);margin:6px 0 0">المعاينة بتتحدّث بعد ما تخلّص كتابة بثانيتين (حتى لو المؤتمر غير منشور).</p>
+        </div>
+
+        <h4>2. Registration form fields (name + email always included)</h4>
+        <div id="rg-fields"></div>
+        <button class="mini-btn" onclick="rgAddField()">+ Add field</button> <button class="mini-btn" onclick="rgAddTemplate()">+ Add standard medical-conference fields</button>
+        <div style="margin:14px 0"><button class="mini-btn primary" onclick="rgSave()">Save event &amp; form</button></div>
+
+        <h4>3. Packages</h4>
+        <div id="rg-pkgs"></div>
+        <button class="mini-btn" onclick="rgAddPkg()">+ Add package</button>
+
+        <h4 style="margin-top:26px">3b. Name tag size &amp; certificate — مقاس النيم تاج والشهادة (لكل مؤتمر)</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end">
+          <label>Name tag size
+            <select id="rg-badge_size" onchange="rgBadgeSizeUI()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px">
+              <option value="90x120">90 × 120 mm</option><option value="90x130">90 × 130 mm</option><option value="100x140">100 × 140 mm</option>
+              <option value="a6">A6 — 105 × 148 mm</option><option value="a5">A5 — 148 × 210 mm</option><option value="a7">A7 — 74 × 105 mm</option>
+              <option value="card">Card — 85 × 55 mm</option><option value="80x50">80 × 50 mm</option><option value="100x100">100 × 100 mm</option><option value="custom">Custom…</option>
+            </select></label>
+          <div id="rg-badge-custom" style="display:none;gap:6px"><label>W mm<input id="rg-badge_w_mm" type="number" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label><label>H mm<input id="rg-badge_h_mm" type="number" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label></div>
+          <label>Certificate orientation<select id="rg-cert_orientation" oninput="rgCertPreview()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"><option value="landscape">A4 landscape</option><option value="portrait">A4 portrait</option></select></label>
+          
+          <div style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:10px"><b>Attendee categories - تصنيفات الحضور</b>
+            <p style="font-size:.82rem;color:var(--ink-soft);margin:4px 0 6px">Each person gets one category (default Delegate). It shows as a colored label next to the name at check-in and in the list, so the person printing the tag knows what to hand over. Rename, recolor, remove, or add your own.</p>
+            <div id="rg-cats"></div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="color" id="rg-cat-newc" value="#475569" style="width:34px;height:30px;padding:0;border:1px solid var(--line);border-radius:5px"><input id="rg-cat-new" placeholder="New category" style="padding:6px;border:1px solid var(--line);border-radius:5px;width:180px" onkeydown="if(event.key==='Enter'){event.preventDefault();catAddNew()}"><button class="mini-btn" type="button" onclick="catAddNew()">Add</button></div>
+            <div style="margin-top:8px;font-size:.82rem;color:var(--ink-soft)">Suggested - اقتراحات: <span id="rg-cat-sugg"></span></div>
+            <div style="margin-top:10px;font-size:.82rem;color:var(--ink-soft)">لطباعة التصنيف على النيم تاج: فعّله من <b>Name tag layout</b> تحت - Enable printing it from the Name tag layout section below.</div></div>
+          <div style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:10px"><b>Giveaways &amp; meals - الهدايا والوجبات</b>
+            <label style="display:flex;align-items:center;gap:8px;margin-top:8px"><input type="checkbox" id="rg-items_enabled" onchange="itemsToggle()"> Enable - فعّل: تظهر عند تسليم النيم تاج وفي برنامج الموبايل (استلم الشنطة / كارت الفطار / كارت الغدا ...)</label>
+            <p style="font-size:.82rem;color:var(--ink-soft);margin:6px 0">لكل بند حدد الباقات اللي فيها البند ده. لو الضيف في باقة مفيهاش البند، الموظف بياخد تحذير قبل التسليم.</p>
+            <div id="rg-items"></div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><input id="rg-item-ar" placeholder="الاسم بالعربي (مثلاً كارت الغدا)" style="padding:6px;border:1px solid var(--line);border-radius:5px;width:210px"><input id="rg-item-en" dir="ltr" placeholder="English name (e.g. Lunch card)" style="padding:6px;border:1px solid var(--line);border-radius:5px;width:210px" onkeydown="if(event.key==='Enter'){event.preventDefault();itemAddNew()}"><button class="mini-btn" type="button" onclick="itemAddNew()">Add</button></div>
+            <div style="margin-top:8px;font-size:.82rem;color:var(--ink-soft)">Suggested - اقتراحات: <span id="rg-item-sugg"></span></div></div>
+          <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rg-cert_scope_all"> Certificates for all registrants (unchecked = attended only)</label>
+          <div style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px"><b>Certificate search</b> (one public link for everyone) — search by:
+            <label style="display:inline-flex;gap:5px;margin:0 8px;opacity:.45"><input type="checkbox" id="rg-cert_search_phone" disabled> Phone</label><label style="display:inline-flex;gap:5px;margin-right:8px"><input type="checkbox" id="rg-cert_search_code"> Code</label><label style="display:inline-flex;gap:5px;opacity:.45"><input type="checkbox" id="rg-cert_search_email" disabled> Email</label><span style="color:var(--ink-soft)">— code only (email and phone are off by design)</span>
+            <div style="margin-top:6px"><input id="rg-cert-link" readonly dir="ltr" onclick="this.select()" style="width:70%;padding:6px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"> <button class="mini-btn" type="button" onclick="rgCopyCertLink()">Copy link</button></div></div>
+          <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rg-cert_online"> Open certificates online (registrants can view and download from their link)</label>
+          <div style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px"><b>رابط شاشة الطباعة — Print Station link</b>
+            <p style="font-size:.82rem;color:var(--ink-soft);margin:4px 0 8px">افتح الرابط ده على الكمبيوتر الموصل بالبرنتر وسيبه مفتوح. لما حد يبعت أمر طباعة من <a href="scan.html" target="_blank">scan.html</a> هيطبع أوتوماتيك هنا.</p>
+            <div><input id="rg-print-link" readonly dir="ltr" onclick="this.select()" style="width:70%;padding:6px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"> <button class="mini-btn" type="button" onclick="rgCopyPrintLink()">Copy link</button> <a class="mini-btn" href="print-station.html" target="_blank" style="text-decoration:none;display:inline-block">Open</a></div></div>
+        </div>
+        <div style="margin:12px 0 0"><b>Name tag background / design</b> — صورة أو PDF <input type="file" accept="image/*,application/pdf" onchange="rgBadgeBgUpload(this)"><input id="rg-badge_bg_url" type="hidden"> <button class="mini-btn" onclick="rgBadgeBgClear()">Remove</button>
+          <span style="font-size:.8rem;color:var(--ink-soft)">PDF بيتحوّل لصورة، ومقاس النيم تاج بياخد مقاس الـ PDF تلقائي.</span></div>
+        <div style="margin:12px 0"><b>Name tag layout — دوس على أي عنصر (الاسم / التصنيف / QR) وعدّل حجمه ومكانه</b>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:8px">
+            <div style="min-width:200px;max-width:320px;flex:0 0 auto"><div id="rg-badge-pv" style="position:relative;background:#fff;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.1);overflow:hidden;margin:0 auto"></div></div>
+            <div style="flex:1;min-width:260px;max-width:430px">
+              <div id="bp-els" style="display:flex;flex-direction:column;gap:6px">
+                <div class="bp-row"><span class="bp-on">✓</span><button type="button" class="bp-el" data-k="name" onclick="bpSel('name')">الاسم · Name</button></div>
+                <div class="bp-row"><input type="checkbox" id="rg-badge_cat_print" onchange="catPrintToggle()" title="Print"><button type="button" class="bp-el" data-k="cat" onclick="bpSel('cat')">التصنيف · Category (اطبع / print)</button></div>
+                <div class="bp-row"><input type="checkbox" id="rg-badge_show_qr" onchange="qrToggle()" title="Show"><button type="button" class="bp-el" data-k="qr" onclick="bpSel('qr')">QR (إظهار / show)</button></div>
+              </div>
+              <div id="bp-panel" style="margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff">
+                <div style="font-weight:700;margin-bottom:6px" id="bp-title"></div>
+                <div id="bp-hint" style="font-size:.8rem;color:#B77900;margin-bottom:6px;display:none"></div>
+                <div id="bp-ctl">
+                  <div class="bp-line"><span>Size — الحجم</span><button type="button" class="mini-btn" onclick="bpSize(-1)">−</button><input id="bp-m" type="number" step="0.5" oninput="bpType()"><span>mm</span><button type="button" class="mini-btn" onclick="bpSize(1)">+</button></div>
+                  <div class="bp-line"><span>Position — المكان</span>
+                    <div style="display:grid;grid-template-columns:repeat(3,34px);gap:3px"><span></span><button type="button" class="mini-btn" onclick="bpMove(0,-1)">▲</button><span></span><button type="button" class="mini-btn" onclick="bpMove(-1,0)">◀</button><button type="button" class="mini-btn" onclick="bpMove(0,1)">▼</button><button type="button" class="mini-btn" onclick="bpMove(1,0)">▶</button></div>
+                    <div style="display:flex;flex-direction:column;gap:4px;font-size:.8rem">X % <input id="bp-x" type="number" step="0.5" oninput="bpType()"> Y % <input id="bp-y" type="number" step="0.5" oninput="bpType()"></div></div>
+                </div>
+              </div>
+              <div style="display:none"><input id="rg-badge_name_x" type="number" step="0.5" oninput="rgBadgePreview()"><input id="rg-badge_name_y" type="number" step="0.5" oninput="rgBadgePreview()"><input id="rg-badge_name_mm" type="number" step="0.5" oninput="rgBadgePreview()"><input id="rg-badge_qr_x" type="number" step="0.5" oninput="rgBadgePreview()"><input id="rg-badge_qr_y" type="number" step="0.5" oninput="rgBadgePreview()"><input id="rg-badge_qr_mm" type="number" step="1" oninput="rgBadgePreview()"><input id="rg-badge_cat_x" type="number" step="0.5" oninput="rgBadgePreview()"><input id="rg-badge_cat_y" type="number" step="0.5" oninput="rgBadgePreview()"><input id="rg-badge_cat_mm" type="number" step="0.5" oninput="rgBadgePreview()"></div>
+            </div>
+          </div></div>
+        <p style="font-size:.85rem;color:var(--ink-soft)">النيم تاج: اللقب + الاسم (إنجليزي) + QR. الشهادة: ارفع تصميم الشهادة (صورة) وحدد مكان الاسم.</p>
+        <div style="margin:8px 0;border:1px solid var(--line);border-radius:8px;padding:10px"><b>Print mode — وضع الطباعة</b>
+          <p style="font-size:.82rem;color:var(--ink-soft);margin:4px 0 8px">الشهادة كاملة (التصميم + الاسم)، أو الاسم بس لو الشهادة مطبوعة مسبقاً وهتحط الورقة في البرنتر وتطبع الاسم عليها بس في نفس المكان.</p>
+          <label style="display:inline-flex;gap:6px;align-items:center;margin-left:16px"><input type="radio" name="rg-cert_print_mode" value="full" onchange="rgCertModeUI(true)"> Full certificate — الشهادة كاملة</label>
+          <label style="display:inline-flex;gap:6px;align-items:center"><input type="radio" name="rg-cert_print_mode" value="name_only" onchange="rgCertModeUI(true)"> Name only (pre-printed certificate) — الاسم فقط (الشهادة مطبوعة مسبقاً)</label>
+          <input id="rg-cert_print_mode" type="hidden" value="full">
+        </div>
+        <div id="rg-cert-tpl-row" style="margin-top:8px"><b>Certificate template</b> — صورة أو PDF <input type="file" accept="image/*,application/pdf" onchange="rgCertUpload(this)"> <button class="mini-btn" onclick="rgCertClear()">Remove</button><input id="rg-cert_template_url" type="hidden"></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0">
+          <label>Name X % <input id="rg-cert_name_x" type="number" min="0" max="100" step="0.5" oninput="rgCertPreview()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Name Y % <input id="rg-cert_name_y" type="number" min="0" max="100" step="0.5" oninput="rgCertPreview()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Font size (mm) <input id="rg-cert_font_mm" type="number" min="3" max="40" step="0.5" oninput="rgCertPreview()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></label>
+          <label>Color <input id="rg-cert_color" type="color" oninput="rgCertPreview()" style="width:100%;height:38px"></label>
+          <label>Font <select id="rg-cert_font" oninput="rgCertPreview()" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Arial, sans-serif">Arial</option><option value="'Brush Script MT', cursive">Brush Script</option><option value="'Palatino Linotype', serif">Palatino</option></select></label>
+        </div>
+        <div id="rg-cert-pv" style="position:relative;width:100%;max-width:640px;border:1px solid var(--line);background:#fff;overflow:hidden"></div>
+        <div style="margin:8px 0"><button class="mini-btn primary" onclick="rgCertAll()">Print certificates (PDF)</button></div>
+
+        </div>
+        <div class="adm-only" data-tab="pay"><div style="border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:14px;background:#fff"><b>Payment accounts - حسابات الدفع</b> <span style="font-size:.8rem;color:var(--ink-soft)">(مشتركة بين كل المؤتمرات — اربط كل حساب بالمؤتمرات اللي تظهر فيها)</span>
+            <p style="font-size:.82rem;color:var(--ink-soft);margin:6px 0">الشيك بوكس جنب كل حساب يفعّله أو يوقفه. الحساب بيظهر في المؤتمرات المعلَّمة تحته بس، للمسجل بعد اختيار الباقة (لو سعرها أكبر من صفر) وبعد التسجيل جنب الـ QR وفي الإيميل. فعّل <b>Show payment methods</b> فوق في المؤتمر.</p>
+            <label style="display:block;margin:6px 0">WhatsApp number for receipts - رقم الواتساب لإرسال الإيصال<input id="rg-payment_whatsapp" dir="ltr" placeholder="01061888636" style="width:100%;max-width:260px;padding:8px;border:1px solid var(--line);border-radius:5px;display:block"></label>
+            <label style="display:block;margin:6px 0">Language of the payment section - لغة عرض وسائل الدفع<select id="rg-payment_lang" style="display:block;padding:8px;border:1px solid var(--line);border-radius:5px;min-width:260px"><option value="auto">Same as the page - زي لغة الصفحة</option><option value="ar">عربي فقط - Arabic only</option><option value="en">English only - إنجليزي فقط</option><option value="both">عربي + English - الاثنين معاً</option></select></label>
+            <div id="rg-paym"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="mini-btn" type="button" onclick="payAdd('bank')">+ Bank account - حساب بنكي</button><button class="mini-btn" type="button" onclick="payAdd('wallet')">+ E-wallet - محفظة إلكترونية</button><button class="mini-btn" type="button" onclick="payAdd('instapay')">+ InstaPay - إنستا باي</button><button class="mini-btn" type="button" onclick="payAdd('cash')">+ Cash - نقداً</button></div></div>
+          </div>
+        <div class="adm-only" data-tab="regs" style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:14px"><b>Self-registration kiosk - تسجيل ذاتي على تابلت</b>
+          <div style="font-size:.82rem;color:var(--ink-soft);margin:4px 0">افتح اللينك على التابلت في المكان. الدكتور يسجل بنفسه ويتسجل حاضر فوراً، ويوصله إيميل برابط الشهادة (من غير QR). اللينك سري، ومن يملكه يقدر يسجل حضور.</div>
+          <input id="rg-kiosk-link" readonly dir="ltr" onclick="this.select()" style="width:60%;padding:6px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"> <button class="mini-btn" type="button" onclick="rgKiosk(false)">Show link</button> <button class="mini-btn" type="button" onclick="rgCopyKiosk()">Copy</button> <button class="mini-btn" type="button" onclick="rgOpenKiosk()">Open</button> <button class="mini-btn" type="button" onclick="rgKiosk(true)">Change key</button></div>
+        <div data-tab="regs" style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:14px"><b>Quick find - بحث سريع</b> (phone / code / name)
+          <div style="display:flex;gap:8px;margin:6px 0"><input id="rg-qf" dir="ltr" placeholder="Phone, code or name" oninput="rgQuickFind()" style="padding:8px;border:1px solid var(--line);border-radius:5px;flex:1;max-width:340px"></div><div id="rg-qf-out"></div></div>
+        <div class="pm-checkin" data-tab="regs"><h4 style="margin-top:26px">4. Check-in</h4>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rg-ci-code" dir="ltr" placeholder="Code" style="padding:8px;border:1px solid var(--line);border-radius:5px" onkeydown="if(event.key==='Enter')rgCheckin()"><button class="mini-btn primary" onclick="rgCheckin()">Check in</button><button class="mini-btn" onclick="rgScan()">Scan QR</button></div>
+        <div id="rg-reader" style="display:none;max-width:320px;margin-top:10px"></div>
+        <p id="rg-ci-out" style="font-weight:600;min-height:1.4em"></p>
+
+        </div>
+        <div data-tab="regs"><div class="pm-checkin" id="rg-arr-box" style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:16px"><h4>Arrivals — وصل دلوقتي <span id="rg-arr-n" style="background:#E8631E;color:#fff;border-radius:99px;padding:1px 10px;font-size:.8rem"></span></h4>
+<p style="font-size:.82rem;color:var(--ink-soft);margin:0 0 8px">الأشخاص اللي اتمسح لهم الـ QR من موبايل الباب (<a href="scan.html" target="_blank">scan.html</a>). اختار التصنيف واضغط اطبع. (رابط شاشة الطباعة موجود تحت في Setup).</p>
+<div id="rg-arr-list" style="display:flex;flex-direction:column;gap:6px"></div></div>
+<div class="pm-walkin"><h4>4b. Reception — walk-in registration · تسجيل في المكان</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:12px;background:var(--paper-2);border:1px solid var(--line);border-radius:10px">
+          <select id="rg-w-pkg" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"></select>
+          <select id="rg-w-title" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"><option value="Dr.">Dr.</option><option value="Prof.">Prof.</option><option value="Mr.">Mr.</option><option value="Ms.">Ms.</option><option value="Mrs.">Mrs.</option><option value="">—</option></select>
+          <select id="rg-w-cat" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px" title="Category"></select>
+          <input id="rg-w-first" placeholder="First name (English)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px">
+          <input id="rg-w-last" placeholder="Last name (English)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px">
+          <input id="rg-w-phone" placeholder="Phone" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px">
+          <input id="rg-w-email" placeholder="Email (optional)" dir="ltr" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px">
+          <select id="rg-w-pay" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:5px"><option value="cash">Paid: Cash</option><option value="card">Paid: Card</option><option value="instapay">Paid: InstaPay</option><option value="other">Paid: Other</option><option value="">Not paid yet</option></select>
+          <label style="display:flex;align-items:center;gap:6px;font-size:.88rem"><input type="checkbox" id="rg-w-print" checked> Print name tag</label>
+          <button class="mini-btn primary" onclick="rgWalkin()">Register &amp; check in</button>
+        </div>
+        <p style="font-size:.8rem;color:var(--ink-soft)">التسجيل هنا بيتعلّم "حضر" فوراً، ويتخطى حد الأماكن، والقايمة بتتحدّث كل 20 ثانية لو أكتر من موظف شغال.</p>
+
+        </div>
+        </div>
+        <div data-tab="regs" class="pm-view"><h4>5. Registrations</h4>
+        <p id="rg-stats" style="color:var(--ink-soft);font-size:.88rem"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <select id="rg-f-status" style="padding:7px;border:1px solid var(--line);border-radius:5px"><option value="">All status</option><option>confirmed</option><option>waitlist</option><option>attended</option><option>cancelled</option></select>
+          <select id="rg-f-pkg" style="padding:7px;border:1px solid var(--line);border-radius:5px"></select>
+          <input id="rg-f-q" placeholder="Search…" style="padding:7px;border:1px solid var(--line);border-radius:5px">
+          <button type="button" class="mini-btn" onclick="loadRegs()">🔄 Refresh — تحديث</button>
+          <button class="mini-btn pm-export" onclick="rgXlsx()">Excel</button>
+          <button class="mini-btn pm-export" onclick="rgPdf('list')">PDF list</button>
+          <button class="mini-btn pm-print" onclick="rgPdf('badges')">PDF badges</button>
+          <button class="mini-btn pm-print" onclick="rgPdf('both')">PDF both</button><button class="mini-btn pm-print" onclick="rgCertAll()">Certificates</button>
+        </div>
+        <div id="rg-newcc"></div>
+        <div id="rg-counter" style="margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff"></div>
+        <div><table class="admin-table ct-table"><colgroup><col style="width:11%"><col style="width:22%"><col style="width:16%"><col style="width:12%"><col style="width:13%"><col style="width:10%"><col style="width:16%"></colgroup><thead><tr><th>Code</th><th>Title / Name / Category</th><th>Contact</th><th>Package · Source</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead><tbody id="rg-tbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/supabase-init.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="js/qrcode-lib.js"></script>
+<script src="js/countries.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/admin-events.js"></script>
+<script src="js/admin-contacts.js"></script>
+<script>
+var sb=window.getSupabaseClient(), booted=null;
+function toEmail(v){v=(v||'').trim();if(v.indexOf('@')>-1)return v;var d=v.replace(/\D/g,'');return 'staff-'+d+'@staff.ideaeg.online';}
+async function signIn(){
+  var m=document.getElementById('auth-msg');m.textContent='';
+  var r=await sb.auth.signInWithPassword({email:toEmail(document.getElementById('email').value),password:document.getElementById('password').value});
+  if(r.error)m.textContent='بيانات الدخول غلط — Wrong phone/email or password';
+}
+async function signOut(){await sb.auth.signOut();location.reload();}
+async function boot(){
+  var s=(await sb.auth.getSession()).data.session;if(!s)return;
+  if(booted===s.user.id)return;booted=s.user.id;
+  var me=(await sb.from('staff_members').select('name,role,active,perms').eq('user_id',s.user.id).maybeSingle()).data;
+  if(!me||!me.active){await sb.auth.signOut();booted=null;document.getElementById('auth-msg').textContent='الحساب ده مش مصرّح له بالدخول — This account has no access';return;}
+  var perms=me.perms||{},isA=me.role==='admin';
+  ['view','edit','walkin','checkin','print','export','handout','manage_events'].forEach(function(k){document.body.classList.toggle('no-'+k,!(isA||perms[k]));});window.CAN_HANDOUT=!!(isA||perms.handout);
+  document.body.classList.toggle('not-admin',!isA);
+  document.getElementById('login-card').style.display='none';document.getElementById('dashboard').style.display='block';
+  window.STAFF_NAME=me.name;document.getElementById('auth-status').textContent=me.name+(me.role==='admin'?' (admin)':'');
+  loadRegAdmin();
+}
+boot();sb.auth.onAuthStateChange(function(e){if(e==='SIGNED_IN'||e==='INITIAL_SESSION')boot();});
+</script>
+<script>
+(function(){var cur=null;try{cur=localStorage.getItem('rgtab');}catch(e){}cur=(cur==='checkin'?'regs':cur)||'setup';
+window.rgTab=function(n){cur=n;try{localStorage.setItem('rgtab',n);}catch(e){}
+ document.querySelectorAll('[data-tab]').forEach(function(e){e.classList.toggle('on',e.getAttribute('data-tab')===n);});
+ document.querySelectorAll('#rg-tabs [data-t]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===n);});};
+rgTab(cur);
+var k=0,t=setInterval(function(){var b=document.querySelector('#rg-tabs [data-t="'+cur+'"]');
+ if(b&&b.offsetParent===null){var v=[].slice.call(document.querySelectorAll('#rg-tabs [data-t]')).filter(function(x){return x.offsetParent!==null;})[0];if(v)rgTab(v.getAttribute('data-t'));}
+ if(++k>40)clearInterval(t);},500);})();
+</script>
+<script>
+async function mqLoad(){
+  var t=document.getElementById('mq-text'),f=document.getElementById('mq-fill');
+  if(!t||!f||typeof sb==='undefined')return;
+  try{
+    var r=await sb.rpc('email_usage_today');
+    if(r.error)throw r.error;
+    var d=r.data||{},sent=Number(d.sent||0),lim=Number(d.limit||300);
+    var left=(d.left!=null)?Number(d.left):Math.max(0,lim-sent);
+    var pct=lim?Math.min(100,Math.round(sent/lim*100)):0;
+    f.style.width=pct+'%';
+    f.style.background=pct>=90?'#DC2626':(pct>=70?'#D97706':'var(--orange)');
+    t.innerHTML='<b>'+sent+'</b> / '+lim+' <span style="color:var(--ink-soft)">sent today</span> — <b>'+left+'</b> <span style="color:var(--ink-soft)">left</span>';
+    t.style.color=left<=0?'#DC2626':'';
+  }catch(e){t.textContent='—';}
+}
+mqLoad();
+if(typeof sb!=='undefined'&&sb.auth)sb.auth.onAuthStateChange(function(){setTimeout(mqLoad,700);});
+</script>
+<script src="js/topscroll.js"></script>
+</body>
+</html>
