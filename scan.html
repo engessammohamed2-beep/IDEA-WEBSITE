@@ -52,7 +52,7 @@ input,select,button{font:inherit}
   <div id="app" style="display:none">
     <div class="top"><h1>Scanner Station</h1><div><span id="who" class="muted"></span> <button class="lang" onclick="toggleLang()" data-ar="EN" data-en="عربي"></button> <button onclick="signOut()" data-ar="خروج" data-en="Sign out"></button></div></div>
     <select class="in" id="ev"></select>
-    <div class="tabs"><button id="tabScan" class="on" onclick="setMode('scan')" data-ar="مسح" data-en="Scan"></button><button id="tabEdit" onclick="setMode('edit')" data-ar="تعديل" data-en="Edit"></button><button id="tabStat" onclick="setMode('status')" data-ar="حالة الضيف" data-en="Guest status"></button></div>
+    <div class="tabs"><button id="tabScan" class="on" onclick="setMode('scan')" data-ar="مسح" data-en="Scan"></button><button id="tabEdit" onclick="setMode('edit')" data-ar="تعديل" data-en="Edit"></button><button id="tabStat" onclick="setMode('status')" data-ar="حالة الضيف" data-en="Guest status"></button><button id="tabAll" style="display:none" onclick="setMode('all')" data-ar="كل المسجلين" data-en="All registrants"></button></div>
 
     <div id="secCam">
       <div id="reader"></div>
@@ -76,6 +76,22 @@ input,select,button{font:inherit}
       <div class="muted" style="margin-top:8px" data-ar="اللقب" data-en="Title"></div><div id="optTitles" class="chips"></div>
     </div>
     <div id="stat" style="display:none;background:#1d3f7a;border-radius:14px;padding:14px;margin-bottom:10px"></div>
+
+    <div id="allBox" style="display:none">
+      <input class="in" id="aq" data-ph-ar="ابحث بالاسم / الكود / التليفون / الإيميل" data-ph-en="Search by name / code / phone / email" oninput="renderAll()" autocomplete="off">
+      <div id="allList"></div>
+    </div>
+    <div id="allEdit" style="display:none;background:#1d3f7a;border-radius:14px;padding:14px;margin-top:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="allEditName" style="font-size:1.1rem"></b><button class="lang" onclick="allClose()" data-ar="قفل" data-en="Close"></button></div>
+      <div class="muted" style="margin-top:8px" data-ar="الاسم" data-en="Name"></div><input class="in" id="ae-name" dir="auto" onchange="allSetField('name',this)">
+      <div class="muted" data-ar="التليفون" data-en="Phone"></div><input class="in" id="ae-phone" dir="ltr" onchange="allSetField('phone',this)">
+      <div class="muted" data-ar="الإيميل" data-en="Email"></div><input class="in" id="ae-email" dir="ltr" onchange="allSetField('email',this)">
+      <div class="muted" style="margin-top:4px" data-ar="التصنيف" data-en="Category"></div><div id="aeCats" class="chips"></div>
+      <div class="muted" style="margin-top:8px" data-ar="اللقب" data-en="Title"></div><div id="aeTitles" class="chips"></div>
+      <div style="margin-top:10px"><button class="btn" id="aeArrBtn" onclick="allToggleArrived()"></button></div>
+      <div id="aePrint" style="margin-top:4px"></div>
+    </div>
+
     <button id="count" class="cnt" onclick="setMode('edit')"></button>
   </div>
 </div>
@@ -86,7 +102,7 @@ input,select,button{font:inherit}
 <script>
 var LANG='ar';try{LANG=localStorage.getItem('scan_lang')==='en'?'en':'ar';}catch(e){}
 function T(ar,en){return LANG==='en'?en:ar;}
-var MODE='scan',PKN={},CURG=null,CUR=null,EDITS=[],TT=['Dr.','Prof.','Mr.','Ms.','Mrs.'];
+var MODE='scan',PKN={},CURG=null,CUR=null,EDITS=[],TT=['Dr.','Prof.','Mr.','Ms.','Mrs.'],ALLREGS=[],ALLCUR=null;
 var sb=window.getSupabaseClient(),ME=null,EV=null,EVS=[],cam=null,last='',lastT=0,booted=null,busy=false,CNT=0;
 var $=function(i){return document.getElementById(i);};
 function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -148,6 +164,7 @@ async function boot(){
   var p=me.perms||{};
   if(!(me.role==='admin'||p.checkin)){$('login').style.display='none';$('app').style.display='block';$('app').innerHTML='<h1>'+T('مفيش صلاحية check-in للحساب ده','This account has no check-in permission')+'</h1>';return;}
   ME=me;$('who').textContent=me.name;$('login').style.display='none';$('app').style.display='block';
+  if(canManage())$('tabAll').style.display='';
   var r=await sb.from('reg_events').select('id,slug,title_en,title_ar,categories,items,items_enabled').order('created_at',{ascending:false});
   EVS=r.data||[];
   var keep=null;try{keep=localStorage.getItem('scan_event');}catch(e){}
@@ -159,15 +176,18 @@ async function boot(){
 function pickEv(){EV=EVS.filter(function(e){return e.id===$('ev').value;})[0]||null;try{localStorage.setItem('scan_event',$('ev').value);}catch(e){}CUR=null;CURG=null;$('opt').style.display='none';count();
   PKN={};if(EV)sb.from('reg_packages').select('id,name_en,name_ar').eq('event_id',EV.id).then(function(r){(r.data||[]).forEach(function(p){PKN[p.id]=p.name_en||p.name_ar;});});
   if(MODE==='edit')loadEdit();}
+function canManage(){return !!(ME&&(ME.role==='admin'||(ME.perms&&ME.perms.edit)));}
 function setMode(m){MODE=m;
-  $('tabScan').className=m==='scan'?'on':'';$('tabEdit').className=m==='edit'?'on':'';$('tabStat').className=m==='status'?'on':'';
-  $('secCam').style.display=m==='edit'?'none':'block';$('editBox').style.display=m==='edit'?'block':'none';
-  $('res').style.display=m==='edit'?'none':'flex';$('stat').style.display=m==='status'?'block':'none';
-  $('count').style.display=m==='edit'?'none':'block';
-  $('opt').style.display=(m!=='status'&&CUR)?'block':'none';
-  $('optNote').style.display=m==='edit'?'none':'inline';
+  $('tabScan').className=m==='scan'?'on':'';$('tabEdit').className=m==='edit'?'on':'';$('tabStat').className=m==='status'?'on':'';$('tabAll').className=m==='all'?'on':'';
+  $('secCam').style.display=(m==='edit'||m==='all')?'none':'block';$('editBox').style.display=m==='edit'?'block':'none';
+  $('res').style.display=(m==='edit'||m==='all')?'none':'flex';$('stat').style.display=m==='status'?'block':'none';
+  $('count').style.display=(m==='edit'||m==='all')?'none':'block';
+  $('opt').style.display=(m!=='status'&&m!=='all'&&CUR)?'block':'none';
+  $('optNote').style.display=(m==='edit'||m==='all')?'none':'inline';
+  $('allBox').style.display=m==='all'?'block':'none';
+  if(m!=='all'){$('allEdit').style.display='none';}
   idleRes();
-  if(m==='edit'){loadEdit();}else{$('code').focus();}}
+  if(m==='edit'){loadEdit();}else if(m==='all'){loadAll();}else{$('code').focus();}}
 function itemsOn(){return !!(EV&&EV.items_enabled&&Array.isArray(EV.items)&&EV.items.length);}
 function inc(g,it){return !it.pkgs||it.pkgs.indexOf(g.package_id)>-1;}
 function ts(t,by){return new Date(t).toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+(by?' — '+h(by):'');}
@@ -255,6 +275,74 @@ async function pickOpt(k,v){
   if(MODE!=='edit')show('ok','<b>'+h(CUR.name)+'</b><span>'+(bits?'✓ '+h(bits):T('وصل ✓','Arrived ✓'))+'</span><span>'+T('الاستقبال هيطبع','Reception will print')+'</span>');
   tick();
 }
+/* ---- "All registrants" tab — admin/edit permission only ---- */
+async function loadAll(){
+  if(!EV||!canManage())return;
+  var r=await sb.from('reg_registrations').select('id,name,title,code,status,category,phone,email,arrived_at,arrived_by,tag_printed_at,cert_printed_at').eq('event_id',EV.id).order('created_at',{ascending:false}).limit(2000);
+  if(r.error){$('allList').innerHTML='<div class="muted">'+h(r.error.message)+'</div>';return;}
+  ALLREGS=r.data||[];renderAll();
+}
+function renderAll(){
+  var box=$('allList');if(!box)return;var q=($('aq').value||'').trim().toLowerCase();
+  var L=ALLREGS.filter(function(x){if(!q)return true;var hay=((x.name||'')+' '+(x.code||'')+' '+(x.phone||'')+' '+(x.email||'')).toLowerCase();return hay.indexOf(q)>-1;});
+  box.innerHTML=(L.length?'<div class="muted" style="margin:4px 0">'+T('دوس على أي اسم للتعديل الكامل','Tap a name for full edit')+' ('+L.length+(ALLREGS.length>=2000?'+':'')+')</div>':'<div class="muted" style="padding:12px 0">'+T('مفيش نتايج','No results')+'</div>')+
+    L.slice(0,300).map(function(x){return '<div class="er" onclick="allOpen(\''+x.id+'\')"><div class="nm"><b>'+h((x.title?x.title+' ':'')+x.name)+'</b> '+chip(x.category||'Delegate')+'<small>'+(x.status==='cancelled'||x.status==='waitlist'?('⚠ '+h(x.status)+' · '):'')+(x.arrived_at?T('وصل ✓ ','Arrived ✓ '):T('لسه ماوصلش — ','Not arrived — '))+'<span dir="ltr">'+h(x.code)+'</span></small></div><span>✎</span></div>';}).join('');
+}
+function drawAllChips(){
+  var x=ALLCUR;if(!x)return;
+  var cl=cats();if(!cl.length)cl=[{label:'Delegate',color:'#2563EB'},{label:'Faculty',color:'#7C3AED'},{label:'Speaker',color:'#E8631E'},{label:'Organizer',color:'#16A34A'},{label:'Sponsor',color:'#CA8A04'},{label:'Press',color:'#DB2777'}];
+  $('aeCats').innerHTML=cl.map(function(c){var on=(x.category||'Delegate')===c.label;return '<button class="cb'+(on?' on':'')+'" style="'+(on?'background:'+c.color:'')+'" onclick="allPick(\'cat\',this.dataset.v)" data-v="'+h(c.label)+'">'+h(c.label)+'</button>';}).join('');
+  $('aeTitles').innerHTML=TT.map(function(t){var on=x.title===t;return '<button class="cb'+(on?' on':'')+'" style="'+(on?'background:#16803c':'')+'" onclick="allPick(\'title\',this.dataset.v)" data-v="'+h(t)+'">'+h(t)+'</button>';}).join('');
+}
+function drawArrBtn(){
+  var x=ALLCUR;if(!x)return;var btn=$('aeArrBtn');
+  btn.textContent=x.arrived_at?T('إلغاء الحضور ✗','Un-arrive ✗'):T('تسجيل وصول يدوي ✓','Mark arrived ✓');
+  btn.style.background=x.arrived_at?'#b3261e':'#16803c';
+}
+window.allOpen=function(id){
+  var x=ALLREGS.filter(function(r){return r.id===id;})[0];if(!x)return;
+  ALLCUR=x;
+  $('allEditName').textContent=(x.title?x.title+' ':'')+x.name;
+  $('ae-name').value=x.name||'';$('ae-phone').value=x.phone||'';$('ae-email').value=x.email||'';
+  drawAllChips();drawArrBtn();
+  $('aePrint').innerHTML=printBtnsHtml(x.id);
+  $('allEdit').style.display='block';
+  $('allEdit').scrollIntoView({behavior:'smooth',block:'start'});
+};
+window.allClose=function(){$('allEdit').style.display='none';ALLCUR=null;};
+window.allPick=async function(k,v){
+  if(!ALLCUR)return;var old={category:ALLCUR.category,title:ALLCUR.title};
+  if(k==='cat')ALLCUR.category=v;else ALLCUR.title=(ALLCUR.title===v)?'':v;
+  drawAllChips();
+  var r=await sb.from('reg_registrations').update({category:ALLCUR.category,title:ALLCUR.title}).eq('id',ALLCUR.id);
+  if(r.error){Object.assign(ALLCUR,old);drawAllChips();alert(r.error.message);return;}
+  var e=ALLREGS.filter(function(r2){return r2.id===ALLCUR.id;})[0];if(e)Object.assign(e,{category:ALLCUR.category,title:ALLCUR.title});
+  $('allEditName').textContent=(ALLCUR.title?ALLCUR.title+' ':'')+ALLCUR.name;
+  renderAll();tick();
+};
+window.allSetField=async function(k,el){
+  if(!ALLCUR)return;var v=(el.value||'').trim();
+  if(k==='email'&&v!==''&&!/^\S+@\S+\.\S+$/.test(v)){alert(T('اكتب إيميل صحيح','Enter a valid email'));el.value=ALLCUR[k]||'';return;}
+  if(k==='phone'&&v!==''){var digits=(v.match(/\d/g)||[]).length;if(!/^[+0-9 ()\-]+$/.test(v)||digits<7||digits>15){alert(T('التليفون أرقام بس (ممكن + في الأول)','Phone: digits only (optional leading +)'));el.value=ALLCUR[k]||'';return;}}
+  if(k==='name'&&!v){alert(T('الاسم مينفعش يبقى فاضي','Name cannot be empty'));el.value=ALLCUR.name||'';return;}
+  el.value=v;
+  var upd={};upd[k]=v;
+  var r=await sb.from('reg_registrations').update(upd).eq('id',ALLCUR.id);
+  if(r.error){alert(r.error.message);el.value=ALLCUR[k]||'';return;}
+  ALLCUR[k]=v;
+  var e=ALLREGS.filter(function(r2){return r2.id===ALLCUR.id;})[0];if(e)e[k]=v;
+  if(k==='name'){$('allEditName').textContent=(ALLCUR.title?ALLCUR.title+' ':'')+ALLCUR.name;renderAll();}
+};
+window.allToggleArrived=async function(){
+  if(!ALLCUR)return;
+  var now=ALLCUR.arrived_at?null:new Date().toISOString();
+  var upd={arrived_at:now,arrived_by:now?ME.name:null};
+  var r=await sb.from('reg_registrations').update(upd).eq('id',ALLCUR.id);
+  if(r.error){alert(r.error.message);return;}
+  ALLCUR.arrived_at=now;ALLCUR.arrived_by=upd.arrived_by;
+  var e=ALLREGS.filter(function(r2){return r2.id===ALLCUR.id;})[0];if(e){e.arrived_at=now;e.arrived_by=upd.arrived_by;}
+  drawArrBtn();renderAll();tick();
+};
 function toggleCam(){
   if(!window.Html5Qrcode)return alert('Scanner library not loaded');
   if(cam){cam.stop().catch(function(){});cam=null;$('reader').style.display='none';return;}
