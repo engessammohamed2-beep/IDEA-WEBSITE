@@ -83,6 +83,12 @@ var I18N={
   wcPlaceholder:{ar:'اكتب كلمة أو كلمتين بس',en:'Type one word or two'},
   wcYourWord:{ar:'كلمتك: ',en:'Your word: '},
   wcOnScreen:{ar:'✓ كلمتك ظهرت على الشاشة',en:'✓ Your word is on the screen'},
+  blocked:{ar:'الكلام ده مش مسموح، جرّب صيغة تانية',en:'That wording is not allowed, please rephrase'},
+  locked:{ar:'التصويت مقفول على السؤال ده',en:'Voting is closed for this question'},
+  multiHint:{ar:'تقدر تختار أكتر من إجابة',en:'You can pick more than one'},
+  rankHint:{ar:'رتّب من الأهم للأقل',en:'Rank from most to least important'},
+  ratingHint:{ar:'قيّم من ١ لـ٥',en:'Rate from 1 to 5'},
+  rankSend:{ar:'إرسال الترتيب',en:'Send ranking'},
   sendBtn:{ar:'إرسال',en:'Send'},
   waitingResult:{ar:'تم إرسال إجابتك، استنى النتيجة...',en:'Your answer was submitted, waiting for the result...'},
   correctBadge:{ar:'✓ إجابة صح',en:'✓ Correct answer'},
@@ -103,7 +109,7 @@ function applyLangDir(){
 }
 
 var sb=window.getSupabaseClient();
-var SLUG=qp('s')||'';
+var SLUG=qp('s')||'';var CODE=qp('c')||'';
 var TEAM_SLUG=qp('team')||'';
 var SESSION=null, DEVICE=null, LAST_QID=null, LAST_REVEAL=null, POLL=null, ANSWERED_LOCAL=false, PICK=null, COUNTDOWN=null, FORM_SHOWN=false, TEAM_NAME=null;
 
@@ -147,6 +153,10 @@ function getDevice(sid){
 }
 
 async function boot(){
+  if(!SLUG&&CODE){
+    var rc=await sb.rpc('quiz_by_code',{p_code:CODE});
+    if(rc.data&&rc.data.slug){SLUG=rc.data.slug;}
+  }
   if(!SLUG){$('app').innerHTML='<div class="card center">'+T('noLink')+'</div>';return;}
   var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang,registration_minutes,live_started_at,bg_image_url,bg_opacity').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
@@ -281,12 +291,31 @@ function renderQuestion(st,q){
     }else{
       html+='<textarea class="in" id="openAns" '+(isWC?'maxlength="60" rows="2" dir="auto"':'')+' placeholder="'+T(isWC?'wcPlaceholder':'openPlaceholder')+'"></textarea><button class="btn" onclick="'+(isWC?'sendWordCloud()':'sendOpen()')+'">'+T('sendBtn')+'</button>';
     }
+  }else if(q.qtype==='multi'){
+    var mopts=q.options||[];
+    if(st.my_answer){
+      var mine=String(st.my_answer.option_id||'').split(',');
+      html+='<div class="muted">'+T('yourAnswer')+'<b>'+mine.map(function(id){var o=mopts.filter(function(x){return x.id===id;})[0];return o?o.text:id;}).join(' · ')+'</b></div>';
+    }else if(st.reveal){html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';}
+    else{
+      html+='<div class="muted" style="margin-bottom:6px">'+T('multiHint')+'</div>';
+      html+=mopts.map(function(o,i){return '<label class="opt" style="display:block"><input type="checkbox" class="mchk" value="'+h(o.id)+'" style="margin-inline-end:10px">'+h(o.text)+'</label>';}).join('');
+      html+='<button class="btn" onclick="sendMulti()">'+T('sendBtn')+'</button>';
+    }
+  }else if(q.qtype==='ranking'){
+    if(st.my_answer){
+      html+='<div class="muted">'+T('yourAnswer')+'<b>'+String(st.my_answer.text||'').split(',').map(function(id){var o=(q.options||[]).filter(function(x){return x.id===id;})[0];return o?o.text:id;}).join(' › ')+'</b></div>';
+    }else if(st.reveal){html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';}
+    else{
+      window.__rank=(q.options||[]).slice();
+      html+='<div class="muted" style="margin-bottom:6px">'+T('rankHint')+'</div><div id="rankList"></div><button class="btn" style="margin-top:8px" onclick="sendRank()">'+T('rankSend')+'</button>';
+    }
   }else{
     var opts=shuffledOptions(q.options||[],q.id);
     html+=opts.map(function(o){
       var cls='opt';
       if(st.reveal){
-        if(q.qtype==='poll'){
+        if(q.qtype==='poll'||q.qtype==='rating'){
           if(PICK===o.id)cls+=' picked';
         }else if(o.id===q.correct_option_id)cls+=' correct';
         else if(PICK===o.id)cls+=' wrong';
@@ -310,6 +339,7 @@ function renderQuestion(st,q){
   }
   html+='</div>';
   $('app').innerHTML=html;
+  if(q.qtype==='ranking'&&!st.my_answer&&!st.reveal)renderRank();
 
   if(deadline&&!st.reveal&&showTimer){
     if(COUNTDOWN)clearInterval(COUNTDOWN);
@@ -325,6 +355,34 @@ function renderQuestion(st,q){
   }
 }
 
+function renderRank(){
+  var box=$('rankList');if(!box||!window.__rank)return;
+  box.innerHTML=window.__rank.map(function(o,i){
+    return '<div class="opt" style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+      '<span>'+(i+1)+'. '+h(o.text)+'</span>'+
+      '<span><button class="btn" style="width:auto;padding:6px 12px" onclick="moveRank('+i+',-1)">▲</button> '+
+      '<button class="btn" style="width:auto;padding:6px 12px" onclick="moveRank('+i+',1)">▼</button></span></div>';
+  }).join('');
+}
+window.moveRank=function(i,d){
+  var j=i+d;if(!window.__rank||j<0||j>=window.__rank.length)return;
+  var t=window.__rank[i];window.__rank[i]=window.__rank[j];window.__rank[j]=t;renderRank();
+};
+window.sendMulti=async function(){
+  var ids=[].slice.call(document.querySelectorAll('.mchk')).filter(function(c){return c.checked;}).map(function(c){return c.value;});
+  if(!ids.length)return;
+  ANSWERED_LOCAL=true;
+  var r=await sb.rpc('submit_quiz_answer_ext',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:ids.join(','),p_text:null,p_ms:0});
+  if(r.data&&r.data.error==='locked'){$('app').innerHTML='<div class="card center">'+T('locked')+'</div>';return;}
+  tick();
+};
+window.sendRank=async function(){
+  if(!window.__rank)return;
+  ANSWERED_LOCAL=true;
+  var r=await sb.rpc('submit_quiz_answer_ext',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:null,p_text:window.__rank.map(function(o){return o.id;}).join(','),p_ms:0});
+  if(r.data&&r.data.error==='locked'){$('app').innerHTML='<div class="card center">'+T('locked')+'</div>';return;}
+  tick();
+};
 window.pickOpt=async function(id){
   if(ANSWERED_LOCAL)return;ANSWERED_LOCAL=true;PICK=id;
   var t0=window.__qStart||Date.now();
@@ -334,7 +392,9 @@ window.pickOpt=async function(id){
 window.sendWordCloud=async function(){
   var v=($('openAns')||{}).value||'';if(!v.trim())return;
   ANSWERED_LOCAL=true;
-  await sb.rpc('submit_quiz_word_cloud',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_text:v.trim(),p_ms:0});
+  var r=await sb.rpc('submit_quiz_word_cloud',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_text:v.trim(),p_ms:0});
+  if(r.data&&r.data.error==='blocked'){alert(T('blocked'));ANSWERED_LOCAL=false;return;}
+  if(r.data&&r.data.error==='locked'){alert(T('locked'));return;}
   tick();
 };
 window.sendOpen=async function(){
