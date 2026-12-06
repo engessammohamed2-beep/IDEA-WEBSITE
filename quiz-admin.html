@@ -237,6 +237,9 @@
               <option value="open">إجابة مكتوبة</option>
               <option value="poll">استطلاع رأي (بدون صح/غلط)</option>
               <option value="wordcloud">سحابة كلمات (كلمة من كل مشارك)</option>
+              <option value="rating">تقييم (١ لـ٥)</option>
+              <option value="multi">اختيار متعدد الإجابات</option>
+              <option value="ranking">ترتيب أولويات</option>
             </select>
           </div>
           <div><label style="font-size:.82rem">مدة العداد (ثانية)</label><br><input type="number" id="q-timer" value="20" min="5" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:5px"></div>
@@ -250,7 +253,12 @@
         <div id="opt-editor" style="margin-top:10px"></div>
         <button class="mini-btn primary" style="margin-top:12px" onclick="saveQuestion()">حفظ السؤال</button>
         <button class="mini-btn" style="margin-top:12px" onclick="resetQForm()">سؤال جديد (تفريغ الفورم)</button>
+        <button class="mini-btn" style="margin-top:12px" onclick="buildReport()">تقرير الجلسة</button>
+        <button class="mini-btn" style="margin-top:12px" onclick="makeRunoff()">تصويت فاصل (أعلى اتنين)</button>
+        <button class="mini-btn" style="margin-top:12px" onclick="makeCode()">كود دخول ٦ أرقام</button>
+        <div id="code-box" style="margin-top:8px;font-size:.9rem"></div>
         <span id="q-msg" style="font-size:.85rem;margin-right:8px"></span>
+        <div id="report-box" style="margin-top:14px"></div>
       </div>
 
       <!-- TEAMS -->
@@ -581,7 +589,7 @@ async function loadQuestions(){
   $('q-list').innerHTML=QUESTIONS.map(function(q,i){
     return '<div class="qcard'+(q.id===SESS.current_question_id?' current':'')+'">'+
       '<div class="row" style="justify-content:space-between"><b>'+(i+1)+'. '+h(q.text||'(بدون نص)')+'</b>'+
-      '<span style="font-size:.78rem;color:var(--ink-soft)">'+({mcq:'اختيار من متعدد',truefalse:'صح/غلط',open:'إجابة مكتوبة',poll:'استطلاع رأي',wordcloud:'سحابة كلمات'}[q.qtype])+' · '+q.timer_seconds+' ث</span></div>'+
+      '<span style="font-size:.78rem;color:var(--ink-soft)">'+({mcq:'اختيار من متعدد',truefalse:'صح/غلط',open:'إجابة مكتوبة',poll:'استطلاع رأي',wordcloud:'سحابة كلمات',rating:'تقييم',multi:'متعدد الإجابات',ranking:'ترتيب'}[q.qtype])+' · '+q.timer_seconds+' ث</span></div>'+
       '<div class="row" style="margin-top:6px">'+
         '<button class="mini-btn" onclick="moveQ('+i+',-1)">▲</button>'+
         '<button class="mini-btn" onclick="moveQ('+i+',1)">▼</button>'+
@@ -658,6 +666,7 @@ function renderOptEditor(opts,correct){
   var type=$('q-type').value;
   if(!opts)opts=type==='truefalse'?[{id:'true',text:'صح'},{id:'false',text:'غلط'}]:[{id:'a',text:''},{id:'b',text:''}];
   if(type==='open'){$('opt-editor').innerHTML='<div style="color:var(--ink-soft);font-size:.85rem">إجابة مفتوحة — مفيش إجابة صح/غلط تلقائي</div>';return;}
+  if(type==='rating'){window._opts=[{id:'r1',text:'1'},{id:'r2',text:'2'},{id:'r3',text:'3'},{id:'r4',text:'4'},{id:'r5',text:'5'}];$('opt-editor').innerHTML='<div style="color:var(--ink-soft);font-size:.85rem">تقييم من ١ لـ٥ — مفيش إجابة صح/غلط</div>';window._correct=null;return;}
   if(type==='wordcloud'){$('opt-editor').innerHTML='<div style="color:var(--ink-soft);font-size:.85rem">سحابة كلمات — المشاركين بيكتبوا كلمة أو كلمتين، والشاشة بتعرض الأكثر تكراراً أكبر. مفيش اختيارات ولا إجابة صح.</div>';return;}
   if(type==='truefalse')opts=[{id:'true',text:'صح'},{id:'false',text:'غلط'}];
   window._opts=opts;
@@ -665,7 +674,7 @@ function renderOptEditor(opts,correct){
 }
 function renderOptRows(correct){
   var type=$('q-type').value;
-  var isPoll=type==='poll';
+  var isPoll=(type==='poll'||type==='multi'||type==='ranking');
   var html=window._opts.map(function(o,i){
     return '<div class="opt-row">'+
       (type==='truefalse'?'<span style="flex:1">'+h(o.text)+'</span>':'<input type="text" value="'+h(o.text)+'" placeholder="نص الإجابة" oninput="window._opts['+i+'].text=this.value">')+
@@ -688,6 +697,12 @@ async function saveQuestion(){
     qtype:type, timer_seconds:parseInt($('q-timer').value,10)||20, reveal_mode:$('q-reveal').value
   };
   if(type==='open'||type==='wordcloud'){payload.options=[];payload.correct_option_id=null;}
+  else if(type==='rating'){payload.options=[{id:'r1',text:'1'},{id:'r2',text:'2'},{id:'r3',text:'3'},{id:'r4',text:'4'},{id:'r5',text:'5'}];payload.correct_option_id=null;}
+  else if(type==='multi'||type==='ranking'){
+    var xopts=(window._opts||[]).filter(function(o){return o.text&&o.text.trim();});
+    if(xopts.length<2){$('q-msg').textContent='لازم إجابتين على الأقل';return;}
+    payload.options=xopts;payload.correct_option_id=null;
+  }
   else if(type==='poll'){
     var popts=(window._opts||[]).filter(function(o){return o.text&&o.text.trim();});
     if(popts.length<2){$('q-msg').textContent='لازم إجابتين على الأقل';return;}
@@ -704,6 +719,74 @@ async function saveQuestion(){
           : await sb.from('quiz_questions').insert(Object.assign({sort_order:(QUESTIONS.reduce(function(m,x){return Math.max(m,x.sort_order);},-1)+1)},payload));
   if(r.error){$('q-msg').textContent='خطأ: '+r.error.message;return;}
   $('q-msg').textContent='✓ اتحفظ';resetQForm();loadQuestions();
+}
+
+/* ---------- Runoff + join code ---------- */
+async function makeRunoff(){
+  var cur=QUESTIONS.filter(function(q){return q.id===SESS.current_question_id;})[0];
+  if(!cur||!cur.options||cur.options.length<2){$('q-msg').textContent='محتاج سؤال حالي فيه اختيارات';return;}
+  var ans=(await sb.from('quiz_answers').select('answer_option_id').eq('question_id',cur.id)).data||[];
+  var c={};ans.forEach(function(a){if(a.answer_option_id)c[a.answer_option_id]=(c[a.answer_option_id]||0)+1;});
+  var top=cur.options.slice().sort(function(a,b){return (c[b.id]||0)-(c[a.id]||0);}).slice(0,2);
+  if(top.length<2){$('q-msg').textContent='مفيش نتايج كفاية';return;}
+  var payload={session_id:SESS.id,text:'تصويت فاصل: '+(cur.text||''),image_url:'',video_url:'',qtype:'poll',
+    options:top.map(function(o){return {id:o.id,text:o.text};}),correct_option_id:null,timer_seconds:30,reveal_mode:'show_result',
+    sort_order:(QUESTIONS.reduce(function(m,x){return Math.max(m,x.sort_order);},-1)+1)};
+  var r=await sb.from('quiz_questions').insert(payload).select('id').single();
+  if(r.error){$('q-msg').textContent='خطأ: '+r.error.message;return;}
+  await sb.from('quiz_sessions').update({current_question_id:r.data.id,reveal:false,status:'live',current_deadline:new Date(Date.now()+30000).toISOString(),locked:false}).eq('id',SESS.id);
+  $('q-msg').textContent='✓ اتعمل التصويت الفاصل';loadQuestions();
+}
+async function makeCode(){
+  var code=String(Math.floor(100000+Math.random()*900000));
+  var r=await sb.from('quiz_sessions').update({code:code}).eq('id',SESS.id);
+  if(r.error){$('code-box').textContent='خطأ: '+r.error.message;return;}
+  $('code-box').innerHTML='كود الدخول: <b style="font-size:1.3rem;letter-spacing:3px">'+code+'</b> — المشارك يفتح <span dir="ltr">ideaeg.online/quiz</span> ويكتبه.';
+}
+
+/* ---------- Session report ---------- */
+async function buildReport(){
+  var box=$('report-box'); box.innerHTML='جاري التجهيز...';
+  var parts=(await sb.from('quiz_participants').select('id,name,created_at').eq('session_id',SESS.id)).data||[];
+  var ans=(await sb.from('quiz_answers').select('question_id,participant_id,answer_option_id,answer_text,is_correct').eq('session_id',SESS.id)).data||[];
+  var qs=QUESTIONS.slice().sort(function(a,b){return a.sort_order-b.sort_order;});
+  var byQ={}; ans.forEach(function(a){(byQ[a.question_id]=byQ[a.question_id]||[]).push(a);});
+  var html='<h4 style="margin:6px 0">تقرير الجلسة</h4><div style="font-size:.85rem">مسجّلين: <b>'+parts.length+'</b> · إجابات: <b>'+ans.length+'</b></div>';
+  html+='<div style="margin-top:8px">'+qs.map(function(q,i){
+    var a=byQ[q.id]||[], n=a.length, rate=parts.length?Math.round(n/parts.length*100):0;
+    var line='<div style="font-size:.85rem;margin:4px 0"><b>'+(i+1)+'. '+(q.text||'')+'</b> — '+n+' إجابة ('+rate+'%)';
+    if(q.qtype==='mcq'||q.qtype==='truefalse'||q.qtype==='poll'||q.qtype==='rating'){
+      var c={}; a.forEach(function(x){c[x.answer_option_id]=(c[x.answer_option_id]||0)+1;});
+      line+='<br>'+((q.options||[]).map(function(o){var k=c[o.id]||0;return (o.text||o.id)+': '+k+' ('+(n?Math.round(k/n*100):0)+'%)';}).join(' · '));
+      if(q.qtype==='rating'&&n){var sm=0;a.forEach(function(x){sm+=parseInt(String(x.answer_option_id).replace('r',''),10)||0;});line+=' · متوسط: '+(sm/n).toFixed(2);}
+    }else if(q.qtype==='multi'){
+      var m={}; a.forEach(function(x){String(x.answer_option_id||'').split(',').forEach(function(id){if(id)m[id]=(m[id]||0)+1;});});
+      line+='<br>'+((q.options||[]).map(function(o){return (o.text||o.id)+': '+(m[o.id]||0);}).join(' · '));
+    }else if(q.qtype==='ranking'){
+      var pos={},cnt=0; a.forEach(function(x){var ids=String(x.answer_text||'').split(',');if(ids.length){cnt++;ids.forEach(function(id,j){pos[id]=(pos[id]||0)+(j+1);});}});
+      line+='<br>'+((q.options||[]).map(function(o){return (o.text||o.id)+': '+(cnt?((pos[o.id]||0)/cnt).toFixed(2):'-');}).join(' · '))+' (متوسط الترتيب)';
+    }else{
+      var bySp={}; var pm={}; parts.forEach(function(p){pm[p.id]=p;});
+      line+='<br><span style="color:#6b7a90">إجابات مفتوحة/سحابة — تصدير CSV يشملها</span>';
+    }
+    return line+'</div>';
+  }).join('')+'</div>';
+  html+='<button class="mini-btn primary" style="margin-top:8px" onclick="exportReportCSV()">تصدير CSV</button>';
+  box.innerHTML=html;
+  window._REPORT={parts:parts,ans:ans,qs:qs};
+}
+function exportReportCSV(){
+  var R=window._REPORT;if(!R){return;}
+  var pm={};R.parts.forEach(function(p){pm[p.id]=p;});
+  var qm={};R.qs.forEach(function(q){qm[q.id]=q;});
+  var rows=[['participant','question','qtype','answer','is_correct','time']];
+  R.ans.forEach(function(a){
+    var p=pm[a.participant_id]||{},q=qm[a.question_id]||{};
+    rows.push([p.name||'',q.text||'',q.qtype||'',(a.answer_text||a.answer_option_id||''),a.is_correct===null?'':a.is_correct,a.created_at||'']);
+  });
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='quiz-report-'+SESS.slug+'.csv';a.click();
 }
 
 /* ---------- Run & results ---------- */
