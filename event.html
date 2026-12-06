@@ -455,7 +455,7 @@ async function submit(e){
   btn.disabled=true;err.textContent='';
   var res=kioskKey?await sb.rpc('register_kiosk',{p_event:EV.id,p_package:sel,p_name:fullName,p_email:fm.__email.value,p_phone:String(data.phone||''),p_data:data,p_key:kioskKey}):await sb.rpc('register_for_event',{p_event:EV.id,p_package:sel,p_name:fullName,p_email:fm.__email.value,p_phone:String(data.phone||''),p_data:data});
   var o=res.data;
-  if(res.error||!o||o.error){btn.disabled=false;var m=ERR[o&&o.error];err.textContent=m?T(m[0],m[1]):T('حدث خطأ، حاول مرة أخرى','Something went wrong, please try again');return;}
+  if(res.error||!o||o.error){btn.disabled=false;var m=ERR[o&&o.error];var ex=(o&&o.existing_code)?(' — '+T('كودك المسجل: ','your registered code: ')+o.existing_code):'';err.textContent=(m?T(m[0],m[1]):T('حدث خطأ، حاول مرة أخرى','Something went wrong, please try again'))+ex;return;}
   var p=PKS.filter(function(x){return x.id===sel;})[0];
   if(kioskKey){kioskDone(o,fullName,fm.__email.value,p);return;}
   success(o,fullName,fm.__email.value,p,data);
