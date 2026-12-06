@@ -317,7 +317,7 @@ async function mqLoad(){
     var pct=lim?Math.min(100,Math.round(sent/lim*100)):0;
     f.style.width=pct+'%';
     f.style.background=pct>=90?'#DC2626':(pct>=70?'#D97706':'var(--orange)');
-    t.innerHTML='<b>'+sent+'</b> / '+lim+' <span style="color:var(--ink-soft)">sent today · مُرسل اليوم</span> — <b>'+left+'</b> <span style="color:var(--ink-soft)">left · متبقي</span>';
+    t.innerHTML='<b>'+sent+'</b> / '+lim+' <span style="color:var(--ink-soft)">sent today</span> — <b>'+left+'</b> <span style="color:var(--ink-soft)">left</span>';
     t.style.color=left<=0?'#DC2626':'';
   }catch(e){t.textContent='—';}
 }
