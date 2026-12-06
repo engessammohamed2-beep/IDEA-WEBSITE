@@ -31,7 +31,6 @@ input,select,button{font:inherit}
 .badge.done{background:#16803c}
 .badge.error{background:#b3261e}
 .mini{background:#1d3f7a;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;font-size:.85rem;white-space:nowrap}
-#printFrame{position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;border:0}
 </style>
 </head>
 <body>
@@ -52,8 +51,6 @@ input,select,button{font:inherit}
     <div id="log"></div>
   </div>
 </div>
-
-<iframe id="printFrame"></iframe>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-init.js"></script>
@@ -161,9 +158,13 @@ function certDoc(x){
    '<div class="c">'+(nameOnly?'':'<img src="'+h(EV.cert_template_url)+'" alt="">')+'<div>'+h((x.title?x.title+' ':'')+x.name)+'</div></div>';
 }
 function loadFrame(doc){
-  return new Promise(function(res){
-    var frame=$('printFrame');
-    frame.onload=function(){res(frame);};
+  return new Promise(function(res,rej){
+    var frame=document.createElement('iframe');
+    frame.style.cssText='position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;border:0';
+    var done=false;
+    frame.onload=function(){if(done)return;done=true;res(frame);};
+    setTimeout(function(){if(done)return;done=true;rej(new Error('Timed out loading the print document'));},8000);
+    document.body.appendChild(frame);
     frame.srcdoc=doc;
   });
 }
@@ -173,11 +174,16 @@ async function handleJob(job){
   if(!x){logSet(job.id,'error',T('السجل مش موجود','Registrant not found'));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
   var doc=job.job_type==='tag'?tagDoc(x):certDoc(x);
   if(!doc){logSet(job.id,'error',T('ارفع تصميم الشهادة الأول من لوحة التحكم','Upload the certificate template first in the admin panel'));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
+  var frame;
   try{
-    var frame=await loadFrame(doc);
+    frame=await loadFrame(doc);
     await new Promise(function(res){setTimeout(res,job.job_type==='tag'?700:900);});
     frame.contentWindow.focus();frame.contentWindow.print();
-  }catch(e){logSet(job.id,'error',e.message||String(e));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;}
+    setTimeout(function(){try{frame.remove();}catch(e){}},20000);
+  }catch(e){
+    if(frame)try{frame.remove();}catch(e2){}
+    logSet(job.id,'error',e.message||String(e));await sb.from('print_jobs').update({status:'error'}).eq('id',job.id);return;
+  }
   var now=new Date().toISOString();
   var upd=job.job_type==='tag'?{tag_printed_at:now,tag_printed_by:ME.name}:{cert_printed_at:now,cert_printed_by:ME.name};
   await sb.from('reg_registrations').update(upd).eq('id',x.id);
