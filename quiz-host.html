@@ -87,7 +87,12 @@ var I18N={
   genericError:{ar:'حصل خطأ، جرب تاني',en:'Something went wrong, try again'},
   wcEmpty:{ar:'استنى أول الكلمات...',en:'Waiting for the first words...'},
   wcNote:{ar:'سحابة كلمات — المشاركين بيكتبوا كلمة والشاشة بتجمعها',en:'Word cloud — participants type a word and the screen gathers them'},
-  wcTotal:{ar:'كلمات: ',en:'Words: '}
+  wcTotal:{ar:'كلمات: ',en:'Words: '},
+  joinTitle:{ar:'الدخول بكود',en:'Join with a code'},
+  lockBtn:{ar:'قفل التصويت',en:'Lock voting'},
+  avgLabel:{ar:'المتوسط: ',en:'Average: '},
+  rankAvg:{ar:'متوسط الترتيب',en:'Average rank'},
+  multiTotal:{ar:'مجموع الاختيارات: ',en:'Total picks: '}
 };
 function T(key){
   var lang=(ST&&ST.lang==='en')?'en':'ar';
@@ -104,7 +109,7 @@ function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{
 function qp(k){return new URLSearchParams(location.search).get(k);}
 var sb=window.getSupabaseClient();
 var SLUG=qp('s')||'', TOKEN=qp('t')||'';
-var SID=null, ST=null, POLL=null, EDIT_NEXT=null, BUSY=false, TIMER_IV=null, NEXT_RENDERED_ID='__none__';
+var SID=null, ST=null, POLL=null, EDIT_NEXT=null, BUSY=false, TIMER_IV=null, NEXT_RENDERED_ID='__none__', JOIN=null;
 
 async function boot(){
   if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">'+T('missingLink')+'</div>';return;}
@@ -112,6 +117,8 @@ async function boot(){
   if(r.error||!r.data){$('app').innerHTML='<div class="card center">'+T('noSession')+'</div>';return;}
   SID=r.data.id;
   ST={lang:r.data.lang};applyLangDir();
+  var rj=await sb.rpc('host_join_info',{p_session:SID,p_token:TOKEN});
+  if(rj.data&&rj.data.code){JOIN=rj.data;}
   $('app').innerHTML='<div id="topBox"></div><div id="nextBox"></div>';
   tick();
   POLL=setInterval(tick,3000);
@@ -154,6 +161,7 @@ function renderTop(){
   var html='<div class="card">'+
     '<h2 style="margin:0">'+h(ST.title||'')+'</h2>'+
     (ST.doctor_name?'<div class="muted">'+T('doctorLabel')+h(ST.doctor_name)+'</div>':'')+
+    (JOIN?'<div class="stat" style="margin-top:8px">'+T('joinTitle')+': <b style="font-size:1.3rem;letter-spacing:2px">'+h(JOIN.code)+'</b> &nbsp;·&nbsp; <span dir="ltr">ideaeg.online/quiz</span></div>':'')+
     '<div class="stat" style="margin-top:8px">'+T('registered')+'<b>'+ST.total_participants+'</b> &nbsp;·&nbsp; '+T('answeredCurrent')+'<b>'+ST.answered_current+'</b> &nbsp;·&nbsp; '+T('statusLabel')+'<b>'+({draft:T('statusDraft'),live:T('statusLive'),ended:T('statusEnded')}[ST.status]||ST.status)+'</b></div>'+
   '</div>';
 
@@ -185,6 +193,8 @@ function renderTop(){
           return '<div class="opt-view">'+h(o.text)+'</div>';
         }).join('');
       }
+    }else if(q.qtype==='multi'||q.qtype==='ranking'||q.qtype==='rating'){
+      html+='<div id="extBox" class="muted" style="margin-top:8px">...</div>';
     }else if(q.qtype!=='open'){
       html+=(q.options||[]).map(function(o){
         return '<div class="opt-view'+(o.id===q.correct_option_id?' correct':'')+'">'+h(o.text)+(o.id===q.correct_option_id?' ✓':'')+'</div>';
@@ -194,11 +204,13 @@ function renderTop(){
   html+='<div class="row" style="margin-top:12px">'+
     '<button class="btn secondary" onclick="act(\'prev\')" '+(!ST.current_question?'disabled':'')+'>'+T('prevBtn')+'</button>'+
     '<button class="btn secondary" onclick="act(\'reveal\')" '+(!ST.current_question||ST.reveal?'disabled':'')+'>'+T('revealBtn')+'</button>'+
+    '<button class="btn secondary" onclick="toggleLock()" '+(!ST.current_question?'disabled':'')+'>'+T('lockBtn')+'</button>'+
     '<button class="btn danger" onclick="act(\'end\')" '+(ST.status==='ended'?'disabled':'')+'>'+T('endBtn')+'</button>'+
   '</div></div>';
 
   $('topBox').innerHTML=html;
   if(ST.current_question&&ST.current_question.qtype==='wordcloud'){startWC();}else{stopWC();}
+  if(ST.current_question&&['multi','ranking','rating'].indexOf(ST.current_question.qtype)>=0){loadStats();}
 
   if(TIMER_IV){clearInterval(TIMER_IV);TIMER_IV=null;}
   if(ST.current_question&&ST.deadline&&!ST.reveal&&ST.show_timer!==false){
@@ -207,6 +219,41 @@ function renderTop(){
     function upd(){if(!box)return;var left=Math.max(0,Math.ceil((deadline-Date.now())/1000));box.textContent=left;}
     upd();TIMER_IV=setInterval(upd,500);
   }
+}
+
+/* ---------- extra stats (multi / ranking / rating) ---------- */
+async function loadStats(){
+  var box=$('extBox');if(!box||!ST.current_question)return;
+  var r=await sb.rpc('host_q_stats',{p_session:SID,p_token:TOKEN});
+  if(r.error||!r.data)return;
+  var d=r.data,html='';
+  if(d.qtype==='rating'){
+    html+='<div style="font-size:1.1rem;margin-bottom:6px">'+T('avgLabel')+'<b>'+Number(d.avg||0).toFixed(2)+'</b> / 5</div>';
+    html+=(d.options||[]).map(function(o){
+      var pct=d.total?Math.round(o.count/d.total*100):0;
+      return '<div class="bar-wrap"><div class="bar-label"><span>'+h(o.text)+'</span><span>'+pct+'% ('+o.count+')</span></div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+    }).join('');
+  }else if(d.qtype==='multi'){
+    var mx=1;(d.options||[]).forEach(function(o){if(o.count>mx)mx=o.count;});
+    html+='<div class="muted" style="margin-bottom:6px">'+T('multiTotal')+(d.total||0)+'</div>';
+    html+=(d.options||[]).slice().sort(function(a,b){return b.count-a.count;}).map(function(o){
+      var pct=Math.round(o.count/mx*100);
+      return '<div class="bar-wrap"><div class="bar-label"><span>'+h(o.text)+'</span><span>'+o.count+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div></div>';
+    }).join('');
+  }else{
+    html+='<div class="muted" style="margin-bottom:6px">'+T('rankAvg')+' · '+T('multiTotal')+(d.total||0)+'</div>';
+    html+=(d.options||[]).slice().sort(function(a,b){return (a.avg||99)-(b.avg||99);}).map(function(o,i){
+      return '<div class="opt-view">'+(i+1)+'. '+h(o.text)+' — <b>'+Number(o.avg||0).toFixed(2)+'</b></div>';
+    }).join('');
+  }
+  box.innerHTML=html;
+  box.className='';
+}
+async function toggleLock(){
+  if(BUSY||!ST.current_question)return;BUSY=true;
+  var cur=!!(ST.locked);
+  await sb.rpc('host_set_lock',{p_session:SID,p_token:TOKEN,p_locked:!cur});
+  BUSY=false;tick();
 }
 
 /* ---------- word cloud ---------- */
