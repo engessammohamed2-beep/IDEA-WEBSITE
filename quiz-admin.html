@@ -236,6 +236,7 @@
               <option value="truefalse">صح / غلط</option>
               <option value="open">إجابة مكتوبة</option>
               <option value="poll">استطلاع رأي (بدون صح/غلط)</option>
+              <option value="wordcloud">سحابة كلمات (كلمة من كل مشارك)</option>
             </select>
           </div>
           <div><label style="font-size:.82rem">مدة العداد (ثانية)</label><br><input type="number" id="q-timer" value="20" min="5" style="width:80px;padding:7px;border:1px solid var(--line);border-radius:5px"></div>
@@ -580,7 +581,7 @@ async function loadQuestions(){
   $('q-list').innerHTML=QUESTIONS.map(function(q,i){
     return '<div class="qcard'+(q.id===SESS.current_question_id?' current':'')+'">'+
       '<div class="row" style="justify-content:space-between"><b>'+(i+1)+'. '+h(q.text||'(بدون نص)')+'</b>'+
-      '<span style="font-size:.78rem;color:var(--ink-soft)">'+({mcq:'اختيار من متعدد',truefalse:'صح/غلط',open:'إجابة مكتوبة',poll:'استطلاع رأي'}[q.qtype])+' · '+q.timer_seconds+' ث</span></div>'+
+      '<span style="font-size:.78rem;color:var(--ink-soft)">'+({mcq:'اختيار من متعدد',truefalse:'صح/غلط',open:'إجابة مكتوبة',poll:'استطلاع رأي',wordcloud:'سحابة كلمات'}[q.qtype])+' · '+q.timer_seconds+' ث</span></div>'+
       '<div class="row" style="margin-top:6px">'+
         '<button class="mini-btn" onclick="moveQ('+i+',-1)">▲</button>'+
         '<button class="mini-btn" onclick="moveQ('+i+',1)">▼</button>'+
@@ -657,6 +658,7 @@ function renderOptEditor(opts,correct){
   var type=$('q-type').value;
   if(!opts)opts=type==='truefalse'?[{id:'true',text:'صح'},{id:'false',text:'غلط'}]:[{id:'a',text:''},{id:'b',text:''}];
   if(type==='open'){$('opt-editor').innerHTML='<div style="color:var(--ink-soft);font-size:.85rem">إجابة مفتوحة — مفيش إجابة صح/غلط تلقائي</div>';return;}
+  if(type==='wordcloud'){$('opt-editor').innerHTML='<div style="color:var(--ink-soft);font-size:.85rem">سحابة كلمات — المشاركين بيكتبوا كلمة أو كلمتين، والشاشة بتعرض الأكثر تكراراً أكبر. مفيش اختيارات ولا إجابة صح.</div>';return;}
   if(type==='truefalse')opts=[{id:'true',text:'صح'},{id:'false',text:'غلط'}];
   window._opts=opts;
   renderOptRows(correct);
@@ -685,7 +687,7 @@ async function saveQuestion(){
     video_url:$('q-video-url').value.trim()||'',
     qtype:type, timer_seconds:parseInt($('q-timer').value,10)||20, reveal_mode:$('q-reveal').value
   };
-  if(type==='open'){payload.options=[];payload.correct_option_id=null;}
+  if(type==='open'||type==='wordcloud'){payload.options=[];payload.correct_option_id=null;}
   else if(type==='poll'){
     var popts=(window._opts||[]).filter(function(o){return o.text&&o.text.trim();});
     if(popts.length<2){$('q-msg').textContent='لازم إجابتين على الأقل';return;}
