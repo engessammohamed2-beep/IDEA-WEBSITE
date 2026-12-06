@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Events &amp; Registration — نسخة جديدة (قراءة فقط) | IDEA-EG</title>
+<title>Events &amp; Registration — نسخة جديدة | IDEA-EG</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="images/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -207,230 +207,296 @@ body.rtl td.act{text-align:left}
 .kpis > *{min-width:0}
 body{overflow-x:hidden}
 
+/* ---------- v3 additions ---------- */
+.ev-select{width:100%;background:#1B2430;color:#fff;border:1px solid #2B3746;border-radius:8px;padding:7px 9px;font:inherit;font-size:12.5px}
+.nav .sub{padding:2px 0 4px 0}
+.nav .sub .item{padding-left:34px;font-size:12.2px;opacity:.92}
+html[dir="ltr"] .nav .sub .item{padding-left:34px}
+html[dir="rtl"] .nav .sub .item{padding-left:20px;padding-right:34px}
+.bd.tight{padding:10px 14px}
+.empty.sm{padding:26px 10px;font-size:12.5px}
+.empty{padding:44px 20px;text-align:center;color:var(--muted);font-size:13px}
+.empty b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:6px}
+.empty p{margin-bottom:14px}
+.tb{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tb .sp{flex:1}
+.sel{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:12.5px;background:#fff;color:var(--ink);max-width:230px}
+.inp{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit;font-size:12.5px;min-width:200px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:#fff;border:0;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--navy);color:#fff}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{text-align:start;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;border-bottom:1px solid var(--line);background:#FBFAF6;white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid #F1EFE8;vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#FBFAF6}
+tbody tr.bad{background:#FEF2F2}
+td.act{text-align:end;white-space:nowrap}
+.mono{font-family:'Space Grotesk',monospace;font-variant-numeric:tabular-nums}
+.tag{font-size:10px;background:#F1F0EA;color:#6B6B66;border-radius:5px;padding:1px 6px;font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;padding:10px 14px}
+.pager .muted{font-size:11.5px;color:var(--muted)}
+.muted{color:var(--muted);font-size:12px}
+.muted2{color:var(--muted);font-size:12px;line-height:1.6}
+/* agenda */
+.agenda{display:grid;gap:14px;padding:14px}
+.ag-day{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ag-hd{background:#FBFAF6;padding:9px 14px;font-weight:700;font-size:12.5px;border-bottom:1px solid var(--line)}
+.ag-row{display:flex;gap:14px;padding:10px 14px;border-bottom:1px solid #F5F3EC;cursor:pointer}
+.ag-row:last-child{border-bottom:0}
+.ag-row:hover{background:#FBFAF6}
+.ag-t{width:104px;flex:0 0 104px;font-family:'Space Grotesk',monospace;font-size:12px;color:var(--muted);padding-top:2px}
+.ag-c b{display:block;font-size:13px;margin-bottom:3px}
+.ag-c span{font-size:11.5px;color:var(--muted)}
+/* timeline */
+.tl{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #F5F3EC}
+.tl:last-child{border-bottom:0}
+.tl .tm{width:96px;flex:0 0 96px;font-family:'Space Grotesk',monospace;font-size:11.5px;color:var(--muted);padding-top:2px}
+.tl .tc b{display:block;font-size:12.8px}
+.tl .tc span{font-size:11.5px;color:var(--muted)}
+/* drawer */
+.ovl{position:fixed;inset:0;background:rgba(16,24,34,.42);z-index:900;display:flex;justify-content:flex-start}
+html[dir="rtl"] .ovl{justify-content:flex-end}
+.drw{background:#fff;width:430px;max-width:100%;height:100%;display:flex;flex-direction:column;box-shadow:-12px 0 40px rgba(0,0,0,.18)}
+.drw.wide{width:560px}
+.drw-hd{display:flex;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.drw-hd h3{font-size:15px;flex:1}
+.drw-hd .x{background:none;border:0;font-size:15px;color:var(--muted);cursor:pointer}
+.drw-bd{padding:18px 20px;overflow-y:auto;flex:1}
+.drw-ft{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.drw-ft .btn:first-child{margin-right:auto}
+html[dir="rtl"] .drw-ft .btn:first-child{margin-right:0;margin-left:auto}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:13px;background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.kv{width:100%;font-size:12.5px}
+.kv th{text-align:start;color:var(--muted);font-weight:600;padding:7px 0;width:42%}
+.kv td{padding:7px 0;border-bottom:1px solid #F5F3EC}
+/* import */
+.imp-grid{display:grid;grid-template-columns:1fr 280px;gap:22px}
+.imp-side{border-left:1px solid var(--line);padding-left:20px}
+html[dir="rtl"] .imp-side{border-left:0;border-right:1px solid var(--line);padding-left:0;padding-right:20px}
+.lab{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.ta{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.6;resize:vertical}
+.row{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.filebtn{cursor:pointer}
+.hint{font-size:11.5px;color:var(--muted);margin-top:8px}
+.prev{margin-top:20px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.prev-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#FBFAF6;border-bottom:1px solid var(--line);font-size:12.5px}
+.prev-hd .sp{flex:1}
+.warn{color:#B45309;font-weight:600}
+table.sm tbody td{padding:8px 12px;font-size:12px}
+/* setup */
+.setrow{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid #F5F3EC;color:var(--ink)}
+.setrow:last-child{border-bottom:0}
+.setrow div{flex:1}
+.setrow b{display:block;font-size:13.5px;margin-bottom:3px}
+.setrow span{font-size:11.8px;color:var(--muted)}
+html[dir="rtl"] .item.on{border-left:0;border-right:2px solid var(--orange);background:linear-gradient(270deg,rgba(232,99,30,.18),rgba(232,99,30,.04))}
+html[dir="rtl"] .item{border-left:0;border-right:2px solid transparent}
+.nav > .item{margin:1px 0}
+.nav > .item + .item{border-top:1px solid rgba(255,255,255,.04)}
+
 </style>
 </head>
 <body>
 <div id="root"><div class="loading">…</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-/* Events & Registration — v2 (read-only preview)
-   Reads the same Supabase backend as events-admin.html.
-   Every write path is blocked at the client (see guardReadOnly). */
+/* IDEA-EG Events & Registration — v3
+   Per-event program module + focused screens. Registrations stay read-only. */
 (function () {
-  'use strict';
+  "use strict";
 
-  var SB_URL = "https://qqdqkpdclkvppdilbjdg.supabase.co";
-  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxZHFrcGRjbGt2cHBkaWxiamRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyODI0ODAsImV4cCI6MjEwMTg1ODQ4MH0.UV7ejhUMy7S4ayUonwpRDK3QfbgaAMy-6x42MYyE3cE";
-  var SESSIONS = [{"d": "1", "t": "09:00–09:45", "h": "Hall Aida", "n": "Registration & Networking Breakfast", "k": "Break", "c": 0, "x": 0}, {"d": "1", "t": "09:45–10:00", "h": "Hall Aida", "n": "Welcome Note", "k": "Ceremony", "c": 0, "x": 0}, {"d": "1", "t": "10:00–11:30", "h": "Hall Aida", "n": "Session 1 — Precision Oncology Summit 2027", "k": "Session 1", "c": 7, "x": 5}, {"d": "1", "t": "11:30–11:45", "h": "Hall Aida", "n": "Pfizer Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "1", "t": "11:45–12:00", "h": "Hall Aida", "n": "AstraZeneca Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "1", "t": "12:00–13:00", "h": "Hall Aida", "n": "Opening Ceremony & Welcome Remarks", "k": "Ceremony", "c": 0, "x": 0}, {"d": "1", "t": "13:00–14:00", "h": "Hall Aida", "n": "Presidential Session 1 — Joint Presidential Symposium: Oncology Meets Pulmonology", "k": "Presidential", "c": 0, "x": 0}, {"d": "1", "t": "14:00–15:00", "h": "Hall Aida", "n": "Session 2 — Keynote Lectures", "k": "Session 2", "c": 5, "x": 4}, {"d": "1", "t": "15:00–15:30", "h": "Hall Aida", "n": "EVA Symposium", "k": "Premium Symposium", "c": 0, "x": 0}, {"d": "1", "t": "15:30–17:00", "h": "Hall Aida", "n": "Session 3 — Presidential Session 2", "k": "Session 3", "c": 0, "x": 6}, {"d": "1", "t": "17:00–18:00", "h": "Hall Aida", "n": "Session 4 — Immunotherapy in 2027", "k": "Session 4", "c": 0, "x": 4}, {"d": "1", "t": "18:00–18:30", "h": "Hall Aida", "n": "Coffee Break & Poster Viewing", "k": "Break", "c": 0, "x": 0}, {"d": "1", "t": "18:30–19:30", "h": "Hall Aida", "n": "Session 6 — The Cairo ONTiC Consensus on Lung Cancer Management in Low-Resource Countries (v2)", "k": "Session 6", "c": 0, "x": 0}, {"d": "1", "t": "20:30", "h": "Hall Aida", "n": "Gala Dinner & Awards", "k": "Gala", "c": 0, "x": 0}, {"d": "2", "t": "09:00–09:20", "h": "Hall Aida", "n": "Welcome Back & Highlights", "k": "Session", "c": 6, "x": 2}, {"d": "2", "t": "09:20–10:30", "h": "Hall Aida", "n": "Session 7 — Joint Presidential Symposium, Oncology Meets Pulmonology", "k": "Session 7", "c": 0, "x": 5}, {"d": "2", "t": "10:30–11:00", "h": "Hall Aida", "n": "Session 8 — Debate & Panel Discussion", "k": "Session 8", "c": 0, "x": 0}, {"d": "2", "t": "11:00–11:30", "h": "Hall Aida", "n": "Beyond the Care Continuum", "k": "Special Session", "c": 0, "x": 0}, {"d": "2", "t": "11:30–11:45", "h": "Hall Aida", "n": "Coffee Break & Poster Viewing", "k": "Break", "c": 0, "x": 0}, {"d": "2", "t": "11:45–13:00", "h": "Hall Aida", "n": "Prayer Break, Women for Oncology Panel & Lunch", "k": "Break", "c": 0, "x": 0}, {"d": "2", "t": "13:00–13:15", "h": "Hall Aida", "n": "Merck Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "2", "t": "13:15–13:30", "h": "Hall Aida", "n": "Roche Symposium", "k": "Sponsored", "c": 0, "x": 0}, {"d": "2", "t": "13:30–13:45", "h": "Hall Aida", "n": "Egyptian Health Care Council — Egyptian Practical Lung Cancer Algorithms (2026 Edition)", "k": "Special Session", "c": 0, "x": 0}, {"d": "2", "t": "13:45–14:30", "h": "Hall Aida", "n": "Session 9 — ONTiC Multidisciplinary Tumor Board", "k": "Session 9", "c": 0, "x": 2}, {"d": "2", "t": "14:30–15:00", "h": "Hall Aida", "n": "Session 10 — Local Therapy Updates", "k": "Session 10", "c": 0, "x": 2}, {"d": "2", "t": "15:00–15:45", "h": "Hall Aida", "n": "Session 11 — Small Cell Lung Cancer: Breaking the Therapeutic Ceiling", "k": "Session 11", "c": 5, "x": 3}, {"d": "2", "t": "15:45–16:45", "h": "Hall Aida", "n": "Mesothelioma at a Crossroads: Rethinking Treatment, Surgery, and Survival", "k": "Mesothelioma", "c": 0, "x": 3}, {"d": "2", "t": "16:45–17:55", "h": "Hall Aida", "n": "Session 12 — From Innovation to Access: Executive Policy Summit", "k": "Session 12", "c": 9, "x": 3}, {"d": "2", "t": "17:55–18:25", "h": "Hall Aida", "n": "Session 13 — Industry, Private Insurance & Healthcare Providers", "k": "Session 13", "c": 0, "x": 0}, {"d": "2", "t": "18:25–19:25", "h": "Hall Aida", "n": "Session 14 — Clinical Trials: Building Clinical Trial Networks in LMICs", "k": "Session 14", "c": 10, "x": 2}, {"d": "2", "t": "19:55–20:10", "h": "Hall Aida", "n": "Vision 2030 Lecture: The Future of Lung Cancer", "k": "Lecture", "c": 0, "x": 0}, {"d": "2", "t": "from 20:10", "h": "Hall Aida", "n": "ONTiC 2027 Practical Recommendations, Summary & Announcement of Cairo ONTiC 2027", "k": "Closing", "c": 0, "x": 0}, {"d": "2", "t": "To be confirmed", "h": "Hall Aida", "n": "Consortium Single NGS Testing in Egypt (Meetings A & B) · MENA NGS & Screening · ISLB/ONTiC Developing Country Committee", "k": "Closed meetings", "c": 0, "x": 0}, {"d": "w", "t": "15:00–18:00", "h": "Fayoumi Hall", "n": "Master Class in Precision Diagnostics and Precision Cancer Care — Module 1", "k": "ONTiC × ISLB Master Class", "c": 0, "x": 2}, {"d": "w", "t": "09:00–12:00", "h": "Fayoumi Hall", "n": "AI-Enhanced Lung Cancer Screening & Multimodality Oncology Imaging — Hands-On PACS Workshop", "k": "ONTiC AI Workshop", "c": 0, "x": 4}, {"d": "w", "t": "10:00–12:00", "h": "Fayoumi Hall", "n": "Precision Diagnostics Master Class — Module 2", "k": "ONTiC × ISLB Master Class", "c": 0, "x": 2}, {"d": "w", "t": "13:00–15:00", "h": "Fayoumi Hall", "n": "Pain Management in Thoracic Malignancies: Practical, Multidisciplinary Approaches", "k": "ONTiC Pain Workshop", "c": 0, "x": 8}, {"d": "w", "t": "15:00–18:00", "h": "Fayoumi Hall", "n": "Precision, Innovation & Integration: New Frontiers in Radiotherapy for Lung Cancer", "k": "ONTiC Radiotherapy Workshop", "c": 1, "x": 5}];
+  var SB_URL = "https://qqdqkpdclkvppdilbjdg.supabase.co", SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFxZHFrcGRjbGt2cHBkaWxiamRnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODYyODI0ODAsImV4cCI6MjEwMTg1ODQ4MH0.UV7ejhUMy7S4ayUonwpRDK3QfbgaAMy-6x42MYyE3cE";
   var EXISTING_ADMIN = "events-admin.html";
-  var WEBSITE_ADMIN = "admin.html";
+  var sb = null, ME = null;
+  var EVENTS = [], EV = null;
+  var SESS = [], HALLS = [], TRACKS = [], SPKS = [];
+  var REGS = [], PKGS = [], PAYMENTS = [], CONTACTS = 0;
+  var VIEW = "overview", SUB = "";
 
-  /* ---------------- i18n ---------------- */
-  var T = {
-    app_title:      ["Events & Registration", "المؤتمرات والتسجيل"],
-    preview:        ["Preview", "نسخة تجريبية"],
-    readonly:       ["Read-only", "قراءة فقط"],
-    ro_note:        ["Read-only preview: nothing you click here can change a registration. Every action opens the current admin.", "نسخة للقراءة فقط: مفيش أي حاجة هنا تقدر تغيّر تسجيل حقيقي. أي إجراء بيفتح الأدمن الحالي."],
-    sign_in:        ["Sign in", "تسجيل الدخول"],
-    sign_sub:       ["Use the same phone or email and password you use for the events admin.", "استخدم نفس رقم التليفون أو الإيميل والباسورد اللي بتدخل بيهم على أدمن المؤتمرات."],
-    phone_email:    ["Phone or email", "رقم التليفون أو الإيميل"],
-    password:       ["Password", "الباسورد"],
-    bad_login:      ["Wrong phone/email or password.", "بيانات الدخول غلط."],
-    no_access:      ["This account has no access to the events admin.", "الحساب ده مش مصرّح له بالدخول على أدمن المؤتمرات."],
-    sign_out:       ["Sign out", "خروج"],
-    event:          ["Event", "المؤتمر"],
-    dashboard:      ["Overview", "نظرة عامة"],
-    g_event:        ["Event", "المؤتمر"],
-    g_program:      ["Program", "البرنامج"],
-    g_people:       ["People", "الأشخاص"],
-    g_regs:         ["Registrations", "التسجيلات"],
-    g_onsite:       ["On site", "في المكان"],
-    g_partners:     ["Partners", "الرعاة"],
-    g_app:          ["App", "التطبيق"],
-    g_settings:     ["Settings", "الإعدادات"],
-    n_details:      ["Event details", "بيانات المؤتمر"],
-    n_form:         ["Registration form", "فورم التسجيل"],
-    n_packages:     ["Packages & pricing", "الباقات والأسعار"],
-    n_badges:       ["Badges & certificates", "النيم تاج والشهادات"],
-    n_payments:     ["Payment accounts", "حسابات الدفع"],
-    n_sessions:     ["Sessions", "الجلسات"],
-    n_speakers:     ["Speakers", "المتحدثون"],
-    n_halls:        ["Halls & tracks", "القاعات والمسارات"],
-    n_pubprogram:   ["Public program page", "صفحة البرنامج العامة"],
-    n_contacts:     ["Contacts", "جهات الاتصال"],
-    n_invitations:  ["Invitations", "الدعوات"],
-    n_imports:      ["Imports", "الاستيراد"],
-    n_allregs:      ["All registrations", "كل التسجيلات"],
-    n_exports:      ["Exports & reports", "التصدير والتقارير"],
-    n_certs:        ["Certificates", "الشهادات"],
-    n_checkin:      ["Check-in", "تسجيل الحضور"],
-    n_reception:    ["Reception · walk-in", "الاستقبال · تسجيل في المكان"],
-    n_arrivals:     ["Arrivals", "الوصول"],
-    n_kiosk:        ["Kiosk link", "لينك الكشك"],
-    n_badgesprint:  ["Badge printing", "طباعة النيم تاج"],
-    n_sponsors:     ["Sponsors & exhibitors", "الرعاة والعارضين"],
-    n_app:          ["Attendee app", "تطبيق الحضور"],
-    n_staff:        ["Staff & permissions", "الموظفون والصلاحيات"],
-    n_website:      ["Website admin", "أدمن الموقع"],
-    new:            ["NEW", "جديد"],
-    published:      ["Published", "منشور"],
-    draft:          ["Draft", "مسودة"],
-    k_regs:         ["Registrations", "التسجيلات"],
-    k_revenue:      ["Collected", "المحصّل"],
-    k_contacts:     ["Contacts", "جهات الاتصال"],
-    k_program:      ["Program sessions", "جلسات البرنامج"],
-    attended:       ["attended", "حضر"],
-    waiting:        ["waiting", "مستني"],
-    show_rate:      ["show rate", "نسبة الحضور"],
-    paid:           ["paid", "مدفوع"],
-    unpaid:         ["unpaid", "غير مدفوع"],
-    countries:      ["countries", "دولة"],
-    sessions_word:  ["sessions", "جلسة"],
-    workshops_word: ["workshops", "ورشة"],
-    halls_word:     ["halls", "قاعات"],
-    card_regs:      ["Registrations", "التسجيلات"],
-    card_program:   ["Scientific program", "البرنامج العلمي"],
-    program_feed:   ["the published program", "البرنامج المنشور"],
-    open_builder:   ["Open sessions", "افتح الجلسات"],
-    quick:          ["Quick actions", "إجراءات سريعة"],
-    q_checkin:      ["Check in", "تسجيل حضور"],
-    q_walkin:       ["Walk-in register", "تسجيل في المكان"],
-    q_badges:       ["Print badges", "طباعة النيم تاج"],
-    q_invite:       ["Send invitation", "إرسال دعوة"],
-    q_kiosk:        ["Kiosk link", "لينك الكشك"],
-    q_export:       ["Export list", "تصدير القائمة"],
-    opens_admin:    ["Opens the current admin", "بيفتح الأدمن الحالي"],
-    checklist:      ["Setup checklist", "تشيك ليست الإعداد"],
-    of_word:        ["of", "من"],
-    c_details:      ["Event details & dates", "بيانات المؤتمر والمواعيد"],
-    c_form:         ["Registration form fields", "حقول فورم التسجيل"],
-    c_packages:     ["Packages & prices", "الباقات والأسعار"],
-    c_payments:     ["Payment accounts linked", "حسابات الدفع مربوطة"],
-    c_badges:       ["Badge & certificate layout", "تصميم النيم تاج والشهادة"],
-    c_program:      ["Program published", "البرنامج منشور"],
-    c_sponsors:     ["Sponsors & exhibitors", "الرعاة والعارضون"],
-    c_app:          ["Attendee app", "تطبيق الحضور"],
-    activity:       ["Recent registrations", "أحدث التسجيلات"],
-    no_activity:    ["No registrations yet.", "مفيش تسجيلات لسه."],
-    onsite:         ["On site · today", "النهاردة في المكان"],
-    checked_in:     ["Checked in", "حضر"],
-    waiting_tag:    ["Waiting for tag", "مستني تاج"],
-    walkin:         ["Walk-in", "في المكان"],
-    not_paid:       ["Not paid", "غير مدفوع"],
-    quick_find:     ["Quick find · phone / code / name", "بحث سريع · تليفون / كود / اسم"],
-    scan_qr:        ["Scan QR", "سكان QR"],
-    reception:      ["Reception", "الاستقبال"],
-    kiosk:          ["Kiosk", "الكشك"],
-    code:           ["Code", "الكود"],
-    name:           ["Name", "الاسم"],
-    package:        ["Package", "الباقة"],
-    status:         ["Status", "الحالة"],
-    payment:        ["Payment", "الدفع"],
-    source:         ["Source", "المصدر"],
-    when:           ["Registered", "وقت التسجيل"],
-    time_h:         ["Time", "الوقت"],
-    all_status:     ["All status", "كل الحالات"],
-    all_packages:   ["All packages", "كل الباقات"],
-    search:         ["Search name, code, phone", "بحث بالاسم أو الكود أو التليفون"],
-    st_attended:    ["Attended", "حضر"],
-    st_confirmed:   ["Confirmed", "مؤكد"],
-    st_waitlist:    ["Waitlist", "قائمة انتظار"],
-    st_cancelled:   ["Cancelled", "ملغي"],
-    ps_paid:        ["Paid", "مدفوع"],
-    ps_free:        ["Free", "مجاني"],
-    ps_unpaid:      ["Unpaid", "غير مدفوع"],
-    src_walkin:     ["walk-in", "في المكان"],
-    src_online:     ["online", "أونلاين"],
-    sessions_title: ["Sessions", "الجلسات"],
-    sessions_sub:   ["From the published program on ontic-eg.org · read-only here", "من البرنامج المنشور على ontic-eg.org · للقراءة فقط هنا"],
-    day1:           ["Day 1 · Thu 3 Dec", "اليوم الأول · الخميس ٣ ديسمبر"],
-    day2:           ["Day 2 · Fri 4 Dec", "اليوم الثاني · الجمعة ٤ ديسمبر"],
-    workshops:      ["Workshops", "الورش"],
-    all_halls:      ["All halls", "كل القاعات"],
-    hall:           ["Hall", "القاعة"],
-    chairs:         ["chairs", "رئيس جلسة"],
-    talks:          ["talks", "محاضرة"],
-    speakers_note:  ["Speaker pages live on the congress site.", "صفحات المتحدثين على موقع المؤتمر."],
-    open_site:      ["Open ontic-eg.org", "افتح ontic-eg.org"],
-    loading:        ["Loading…", "بيتحمّل…"],
-    no_rows:        ["No registrations match this filter.", "مفيش تسجيلات مطابقة."],
-    lang_btn:       ["عربي", "English"],
-    total:          ["Total", "الإجمالي"],
-    view_public:    ["Public page", "الصفحة العامة"],
-    search_top:     ["Search registrations, contacts, codes", "بحث في التسجيلات وجهات الاتصال والأكواد"],
-    owner:          ["Owner", "مالك"],
-    staff:          ["Staff", "موظف"],
-    read_only_badge:["READ-ONLY", "قراءة فقط"]
-  };
+  /* ---------- utils ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function num(n) { try { return Number(n || 0).toLocaleString("en-US"); } catch (e) { return String(n); } }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function parseDay(s) { var p = String(s || "").split("-"); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+  function hhmm(t) { return String(t || "").slice(0, 5); }
+  function dayLabel(d) {
+    try { return parseDay(d).toLocaleDateString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { weekday: "long", day: "2-digit", month: "short" }); }
+    catch (e) { return d; }
+  }
+  function dt(ts) {
+    if (!ts) return "—";
+    try { return new Date(ts).toLocaleString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return "—"; }
+  }
+  function debounce(fn, ms) { var t; return function () { var a = arguments, s = this; clearTimeout(t); t = setTimeout(function () { fn.apply(s, a); }, ms || 250); }; }
+
+  /* ---------- i18n ---------- */
   var lang = (function () {
     try { var q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "ar") return q; } catch (e) {}
-    return localStorage.getItem("v2_lang") || "ar";
+    return localStorage.getItem("v3_lang") || "ar";
   })();
-  function t(k) { var r = T[k]; if (!r) return k; return lang === "ar" ? r[1] : r[0]; }
-
-  /* ---------------- helpers ---------------- */
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
-  function num(n) { try { return Number(n || 0).toLocaleString("en-US"); } catch (e) { return String(n); } }
-  function dt(iso) { if (!iso) return "—"; try { return new Date(iso).toLocaleString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return "—"; } }
-  function toEmail(v) { v = (v || "").trim(); if (v.indexOf("@") > -1) return v; var d = v.replace(/\D/g, ""); return "staff-" + d + "@staff.ideaeg.online"; }
-  function $(id) { return document.getElementById(id); }
-
-  /* ---------------- read-only guard ---------------- */
-  function guardReadOnly(sb) {
-    var origFrom = sb.from.bind(sb);
-    sb.from = function (table) {
-      var q = origFrom(table);
-      ["insert", "update", "delete", "upsert"].forEach(function (m) {
-        try { q[m] = function () { throw new Error("read-only preview: " + m + " blocked on " + table); }; } catch (e) {}
-      });
-      return q;
-    };
-    sb.rpc = function () { throw new Error("read-only preview: rpc blocked"); };
-    return sb;
-  }
-
-  /* ---------------- state ---------------- */
-  var sb = null, ME = null, EV = null, REGS = [], PKGS = [], PAYMENTS = [], CONTACTS = 0, VIEW = "overview";
-  var FILTER = { status: "", pkg: "", q: "" };
-  var SDAY = "1", SHALL = "";
-
-  /* ---------------- boot ---------------- */
-  function init() {
-    applyLang();
-    sb = guardReadOnly(window.supabase.createClient(SB_URL, SB_KEY));
-    sb.auth.getSession().then(function (r) {
-      if (r.data && r.data.session) start(r.data.session);
-      else showAuth();
-    });
-    sb.auth.onAuthStateChange(function (_e, session) {
-      if (!session) showAuth();
-    });
-  }
-
+  var D = {
+    app_title: ["Events & Registration", "المؤتمرات والتسجيل"],
+    overview: ["Overview", "نظرة عامة"],
+    program: ["Program", "البرنامج"],
+    sessions: ["Sessions", "الجلسات"],
+    tracks: ["Tracks", "المسارات"],
+    halls: ["Halls", "القاعات"],
+    speakers: ["Speakers", "المتحدثون"],
+    import_: ["Import", "استيراد"],
+    registrations: ["Registrations", "التسجيلات"],
+    onsite: ["On site", "في المكان"],
+    setup: ["Event setup", "إعداد المؤتمر"],
+    event: ["Event", "المؤتمر"],
+    sign_out: ["Sign out", "خروج"],
+    loading: ["Loading…", "بيتحمّل…"],
+    save: ["Save", "حفظ"],
+    cancel: ["Cancel", "إلغاء"],
+    close: ["Close", "إغلاق"],
+    edit: ["Edit", "تعديل"],
+    del: ["Delete", "حذف"],
+    add: ["Add", "إضافة"],
+    search: ["Search…", "بحث…"],
+    all: ["All", "الكل"],
+    day: ["Day", "اليوم"],
+    start: ["Start", "البداية"],
+    end: ["End", "النهاية"],
+    hall: ["Hall", "القاعة"],
+    track: ["Track", "المسار"],
+    title: ["Title", "العنوان"],
+    kind: ["Type", "النوع"],
+    chairs: ["Chairs", "رؤساء الجلسة"],
+    session_speakers: ["Speakers", "المتحدثون"],
+    description: ["Notes", "ملاحظات"],
+    empty_program: ["No sessions for this event yet.", "مفيش جلسات للمؤتمر ده لسه."],
+    empty_program_hint: ["Import a whole program from Excel or CSV, or add sessions one by one.", "ارفع البرنامج كله من Excel أو CSV، أو ضيف جلسات واحدة واحدة."],
+    import_title: ["Import a program", "استيراد برنامج"],
+    import_help: ["Paste rows copied from Excel, or upload a CSV/Excel file. The first row must be the column headers.", "الصق صفوف منقول من Excel، أو ارفع ملف CSV/Excel. أول صف لازم يكون عناوين الأعمدة."],
+    import_cols: ["Recognised columns", "الأعمدة المفهومة"],
+    import_cols_list: ["day or date · start · end · hall · track · session title · type · chairs · speakers · notes", "اليوم أو التاريخ · البداية · النهاية · القاعة · المسار · عنوان الجلسة · النوع · رؤساء الجلسة · المتحدثون · ملاحظات"],
+    paste_here: ["Paste here (tab or comma separated)", "الصق هنا (مفصول بـ Tab أو فاصلة)"],
+    choose_file: ["Choose CSV / Excel", "اختار ملف CSV / Excel"],
+    template: ["Download template", "نزّل نموذج"],
+    preview: ["Preview", "معاينة"],
+    rows_ready: ["rows ready", "صف جاهز"],
+    rows_bad: ["rows need fixing", "صف فيه مشكلة"],
+    do_import: ["Import rows", "استورد"],
+    mode_append: ["Add to existing program", "ضيف على البرنامج الحالي"],
+    mode_replace: ["Replace this event's program", "استبدل برنامج المؤتمر"],
+    imported: ["Imported", "تم استيراد"],
+    sessions_word: ["sessions", "جلسة"],
+    no_rows: ["Nothing to preview yet.", "مفيش حاجة للمعاينة لسه."],
+    new_session: ["New session", "جلسة جديدة"],
+    new_hall: ["New hall", "قاعة جديدة"],
+    new_track: ["New track", "مسار جديد"],
+    new_speaker: ["New speaker", "متحدث جديد"],
+    capacity: ["Capacity", "السعة"],
+    color: ["Colour", "اللون"],
+    name: ["Name", "الاسم"],
+    org: ["Organisation", "الجهة"],
+    country: ["Country", "الدولة"],
+    role: ["Title", "الصفة"],
+    save_done: ["Saved", "تم الحفظ"],
+    delete_q: ["Delete this?", "أحذف ده؟"],
+    regs_note: ["Registrations are read-only in this version.", "التسجيلات قراءة فقط في النسخة دي."],
+    code: ["Code", "الكود"],
+    package: ["Package", "الباقة"],
+    status: ["Status", "الحالة"],
+    payment: ["Payment", "الدفع"],
+    registered: ["Registered", "وقت التسجيل"],
+    attended: ["Attended", "حضر"],
+    checked_in: ["Checked in", "حضر"],
+    waiting: ["Waiting for tag", "مستني تاج"],
+    walkin: ["Walk-in", "في المكان"],
+    unpaid: ["Not paid", "غير مدفوع"],
+    collected: ["Collected", "المحصل"],
+    contacts: ["Contacts", "جهات الاتصال"],
+    program_sessions: ["Program sessions", "جلسات البرنامج"],
+    today: ["Today", "النهاردة"],
+    today_none: ["No sessions scheduled today.", "مفيش جلسات النهاردة."],
+    quick: ["Quick actions", "إجراءات سريعة"],
+    checkin: ["Check-in", "تسجيل حضور"],
+    walkin_reg: ["Walk-in register", "تسجيل في المكان"],
+    badges: ["Print badges", "طباعة النيم تاج"],
+    invite: ["Send invitation", "إرسال دعوة"],
+    kiosk: ["Kiosk link", "لينك الكشك"],
+    export_: ["Export list", "تصدير القائمة"],
+    opens_admin: ["Opens the current admin", "بيفتح الأدمن الحالي"],
+    setup_details: ["Event details & form", "بيانات المؤتمر والفورم"],
+    setup_packages: ["Packages & pricing", "الباقات والأسعار"],
+    setup_payments: ["Payment accounts", "حسابات الدفع"],
+    setup_badges: ["Badges & certificates", "النيم تاج والشهادات"],
+    published: ["Published", "منشور"],
+    draft: ["Draft", "مسودة"],
+    no_access: ["This account has no access to the events admin.", "الحساب ده مش من حقه يدخل على إدارة المؤتمرات."],
+    phone_email: ["Phone or email", "رقم التليفون أو الإيميل"],
+    password: ["Password", "الباسورد"],
+    sign_in: ["Sign in", "تسجيل الدخول"],
+    sign_sub: ["Use the same phone or email and password you use for the events admin.", "استخدم نفس رقم التليفون أو الإيميل والباسورد اللي بتدخل بيهم على إدارة المؤتمرات."],
+    bad_login: ["Wrong phone/email or password.", "الرقم أو الإيميل أو الباسورد غلط."],
+    lang_btn: ["English", "English"],
+    page: ["Page", "صفحة"],
+    prev: ["Previous", "السابق"],
+    next: ["Next", "التالي"],
+    of: ["of", "من"],
+    session_details: ["Session", "الجلسة"],
+    no_event: ["No events yet. Create one in the current admin.", "مفيش مؤتمرات. اعمل واحد من الأدمن الحالي."],
+    agenda: ["Agenda", "الأجندة"],
+    list: ["List", "قائمة"],
+    by_hall: ["By hall", "بالقاعات"],
+    del_confirm: ["This deletes the session from this event's program.", "ده هيمسح الجلسة من برنامج المؤتمر."],
+    file_err: ["Could not read that file.", "مش قادر أقرأ الملف ده."],
+    per_event_note: ["Everything here belongs to the selected event.", "كل حاجة هنا تابعة للمؤتمر المختار."],
+    speakers_note: ["Speakers are listed per event. Adding them here does not touch registrations.", "المتحدثين مربوطين بالمؤتمر. إضافتهم هنا مش بتلمس التسجيلات."],
+    no_sessions_yet: ["No sessions yet", "مفيش جلسات لسه"]
+  };
+  function t(k) { var v = D[k]; return v ? (lang === "ar" ? v[1] : v[0]) : k; }
   function applyLang() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.body.classList.toggle("rtl", lang === "ar");
   }
+
+  /* ---------- read-only guard: only the program tables may be written ---------- */
+  var WRITABLE = { reg_program_sessions: 1, reg_program_halls: 1, reg_program_tracks: 1, reg_program_speakers: 1 };
+  function guardReadOnly(client) {
+    var origFrom = client.from.bind(client);
+    client.from = function (table) {
+      var q = origFrom(table);
+      if (WRITABLE[table]) return q;
+      ["insert", "update", "delete", "upsert"].forEach(function (m) {
+        try { q[m] = function () { throw new Error("read-only: " + m + " blocked on " + table); }; } catch (e) {}
+      });
+      return q;
+    };
+  }
+
+  /* ---------- auth ---------- */
+  function toEmail(v) { v = (v || "").trim(); if (v.indexOf("@") > -1) return v; return "staff-" + v.replace(/\D/g, "") + "@staff.ideaeg.online"; }
 
   function showAuth(msg) {
     applyLang();
     document.getElementById("root").innerHTML =
       '<div class="auth"><div class="box">' +
-      '<h1>' + esc(t("app_title")) + ' <span class="ro-badge">' + esc(t("read_only_badge")) + "</span></h1>" +
+      '<h1>' + esc(t("app_title")) + "</h1>" +
       '<p class="sub">' + esc(t("sign_sub")) + "</p>" +
       '<label>' + esc(t("phone_email")) + '</label><input id="a-user" autocomplete="username">' +
       '<label>' + esc(t("password")) + '</label><input id="a-pass" type="password" autocomplete="current-password">' +
       '<button id="a-go">' + esc(t("sign_in")) + "</button>" +
       '<div class="msg" id="a-msg">' + esc(msg || "") + "</div>" +
-      '<div class="foot">' + esc(t("ro_note")) + "</div>" +
       '<div class="foot"><button class="linkbtn" id="a-lang">' + esc(t("lang_btn")) + "</button></div>" +
       "</div></div>";
     $("a-go").onclick = doSignIn;
     $("a-lang").onclick = toggleLang;
     $("a-pass").addEventListener("keydown", function (e) { if (e.key === "Enter") doSignIn(); });
   }
-
   function doSignIn() {
     var u = $("a-user").value, p = $("a-pass").value;
     $("a-msg").textContent = "";
@@ -440,41 +506,69 @@ body{overflow-x:hidden}
     });
   }
 
+  function init() {
+    applyLang();
+    sb = window.supabase.createClient(SB_URL, SB_KEY);
+    guardReadOnly(sb);
+    sb.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session;
+      if (!s) { showAuth(); return; }
+      start(s);
+    });
+    window.addEventListener("hashchange", function () { if (ME) { readHash(); render(); window.scrollTo(0, 0); } });
+  }
+
   function start(session) {
     document.getElementById("root").innerHTML = '<div class="loading">' + esc(t("loading")) + "</div>";
     sb.from("staff_members").select("name,role,active,perms").eq("user_id", session.user.id).maybeSingle().then(function (r) {
       ME = r.data || { name: (session.user.email || "").split("@")[0], role: "staff", active: true };
       if (ME.active === false) { sb.auth.signOut(); showAuth(t("no_access")); return; }
-      loadData();
+      loadEvents();
     });
   }
 
-  /* ---------------- data ---------------- */
-  function loadData() {
-    var params = new URLSearchParams(location.search);
-    var slug = params.get("e") || "event-ontic";
-    sb.from("reg_events").select("*").eq("slug", slug).maybeSingle().then(function (r) {
-      EV = r.data;
-      if (!EV) { document.getElementById("root").innerHTML = '<div class="loading">Event not found: ' + esc(slug) + "</div>"; return; }
-      Promise.all([
-        sb.from("reg_registrations").select("*").eq("event_id", EV.id).order("created_at", { ascending: false }),
-        sb.from("reg_packages").select("*").eq("event_id", EV.id).order("sort_order"),
-        sb.from("reg_payment_accounts").select("id,type,active").eq("active", true),
-        sb.from("reg_contacts").select("id", { count: "exact", head: true })
-      ]).then(function (res) {
-        REGS = (res[0].data || []);
-        PKGS = (res[1].data || []);
-        PAYMENTS = (res[2].data || []);
-        CONTACTS = res[3].count || 0;
-        render();
-      });
+  /* ---------- data ---------- */
+  function loadEvents() {
+    sb.from("reg_events").select("id,slug,title_en,title_ar,start_at,end_at,location_en,published,currency").order("start_at", { ascending: false }).then(function (r) {
+      EVENTS = r.data || [];
+      if (!EVENTS.length) { document.getElementById("root").innerHTML = '<div class="loading">' + esc(t("no_event")) + "</div>"; return; }
+      var saved = null, qs = null;
+      try { saved = localStorage.getItem("v3_event"); } catch (e) {}
+      try { qs = new URLSearchParams(location.search).get("e"); } catch (e) {}
+      var pick = null;
+      [qs, saved].forEach(function (k) { if (!pick && k) { for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].slug === k || EVENTS[i].id === k) pick = EVENTS[i]; } });
+      EV = pick || EVENTS[0];
+      readHash();
+      loadEventData();
     });
   }
 
-  function pkgName(id) {
-    for (var i = 0; i < PKGS.length; i++) if (PKGS[i].id === id) return PKGS[i].name_en || PKGS[i].name_ar || "—";
-    return "—";
+  function loadEventData() {
+    var id = EV.id;
+    document.getElementById("root").innerHTML = '<div class="loading">' + esc(t("loading")) + "</div>";
+    Promise.all([
+      sb.from("reg_program_sessions").select("*, hall:reg_program_halls(id,name), track:reg_program_tracks(id,name)").eq("event_id", id).order("day").order("start_time"),
+      sb.from("reg_program_halls").select("*").eq("event_id", id).order("sort_order").order("name"),
+      sb.from("reg_program_tracks").select("*").eq("event_id", id).order("sort_order").order("name"),
+      sb.from("reg_program_speakers").select("*").eq("event_id", id).order("name"),
+      sb.from("reg_registrations").select("*").eq("event_id", id).order("created_at", { ascending: false }),
+      sb.from("reg_packages").select("*").eq("event_id", id).order("sort_order"),
+      sb.from("reg_payment_accounts").select("id,type,active").eq("active", true),
+      sb.from("reg_contacts").select("id", { count: "exact", head: true })
+    ]).then(function (res) {
+      SESS = res[0].data || []; HALLS = res[1].data || []; TRACKS = res[2].data || []; SPKS = res[3].data || [];
+      REGS = res[4].data || []; PKGS = res[5].data || []; PAYMENTS = res[6].data || []; CONTACTS = res[7].count || 0;
+      render();
+    });
   }
+
+  function switchEvent(id) {
+    for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].id === id) EV = EVENTS[i];
+    try { localStorage.setItem("v3_event", EV.slug); } catch (e) {}
+    loadEventData();
+  }
+
+  function pkgName(id) { for (var i = 0; i < PKGS.length; i++) if (PKGS[i].id === id) return PKGS[i].name_en || PKGS[i].name_ar || "—"; return "—"; }
   function pkgOf(id) { for (var i = 0; i < PKGS.length; i++) if (PKGS[i].id === id) return PKGS[i]; return null; }
   function revenue() {
     var sums = {};
@@ -485,304 +579,760 @@ body{overflow-x:hidden}
       sums[c] = (sums[c] || 0) + Number(p.price || 0);
     });
     var keys = Object.keys(sums);
-    if (!keys.length) return { main: 0, cur: EV.currency || "EGP", extra: "" };
+    if (!keys.length) return { main: 0, cur: EV.currency || "EGP" };
     var main = EV.currency || keys[0];
     if (!sums[main]) main = keys[0];
-    var extra = keys.filter(function (k) { return k !== main; }).map(function (k) { return num(sums[k]) + " " + k; }).join(" · ");
-    return { main: sums[main], cur: main, extra: extra };
-  }
-  function sessionCount() { return SESSIONS.length; }
-  function workshopCount() { return SESSIONS.filter(function (s) { return s.d === "w"; }).length; }
-
-  /* ---------------- render shell ---------------- */
-  function navItem(id, label, view, count, isNew, href) {
-    var on = (VIEW === view && view) ? " on" : "";
-    var badge = count != null ? '<span class="cnt">' + num(count) + "</span>" : (isNew ? '<span class="new">' + esc(t("new")) + "</span>" : "");
-    var attrs = href ? ' href="' + href + '"' : ' href="#/' + view + '"';
-    return '<a class="item' + on + '"' + attrs + '><span class="ic">' + (id || "•") + '</span><span class="lbl">' + esc(label) + "</span>" + badge + "</a>";
+    return { main: sums[main], cur: main };
   }
 
+  /* ---------- routing ---------- */
+  function readHash() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    var p = h.split("/");
+    var top = p[0] || "overview";
+    if (["overview", "program", "registrations", "onsite", "setup"].indexOf(top) < 0) top = "overview";
+    VIEW = top;
+    SUB = p[1] || (top === "program" ? "sessions" : "");
+  }
+
+  /* ---------- shell ---------- */
+  function navItem(label, path, on, count) {
+    return '<a class="item' + (on ? " on" : "") + '" href="#/' + path + '"><span class="lbl">' + esc(label) + "</span>" + (count != null ? '<span class="cnt">' + num(count) + "</span>" : "") + "</a>";
+  }
   function shell(body) {
-    var evName = (EV && (EV.title_en || EV.slug)) || "—";
-    var rev = revenue();
+    var evName = (lang === "ar" && EV.title_ar) ? EV.title_ar : (EV.title_en || EV.slug);
+    var opts = EVENTS.map(function (e) {
+      var n = (lang === "ar" && e.title_ar) ? e.title_ar : (e.title_en || e.slug);
+      return '<option value="' + esc(e.id) + '"' + (e.id === EV.id ? " selected" : "") + ">" + esc(n) + "</option>";
+    }).join("");
+    var prog = VIEW === "program";
     var html =
       '<div class="app">' +
       '<aside class="side">' +
       '<div class="brand"><img src="images/logo.png" alt=""><div class="btxt"><span>IDEA<span class="eg">-EG</span></span><small>' + esc(t("app_title")) + "</small></div></div>" +
-      '<div class="ev-switch"><div class="lbl">' + esc(t("event")) + '</div><div class="nm"><span class="dot"></span> ' + esc(evName) + ' <span class="caret">▾</span></div></div>' +
+      '<div class="ev-switch"><div class="lbl">' + esc(t("event")) + '</div><select id="ev-sel" class="ev-select">' + opts + "</select></div>" +
       '<nav class="nav">' +
-      '<div class="grp"></div>' + navItem("◧", t("dashboard"), "overview") +
-      '<div class="grp">' + esc(t("g_event")) + "</div>" +
-      navItem("◫", t("n_details"), null, null, false, EXISTING_ADMIN) +
-      navItem("≡", t("n_form"), null, null, false, EXISTING_ADMIN) +
-      navItem("◇", t("n_packages"), null, null, false, EXISTING_ADMIN) +
-      navItem("▤", t("n_badges"), null, null, false, EXISTING_ADMIN) +
-      navItem("◈", t("n_payments"), null, null, false, EXISTING_ADMIN) +
-      '<div class="grp">' + esc(t("g_program")) + "</div>" +
-      navItem("☰", t("n_sessions"), "sessions", null, true) +
-      navItem("◉", t("n_speakers"), null, null, false, "https://ontic-eg.org/speakers.html") +
-      navItem("▥", t("n_halls"), null, null, false, "https://ontic-eg.org/program.html") +
-      navItem("↗", t("n_pubprogram"), null, null, false, "https://ontic-eg.org/program.html") +
-      '<div class="grp">' + esc(t("g_people")) + "</div>" +
-      navItem("◍", t("n_contacts"), null, CONTACTS, false, EXISTING_ADMIN) +
-      navItem("✉", t("n_invitations"), null, null, false, EXISTING_ADMIN) +
-      navItem("⇪", t("n_imports"), null, null, false, EXISTING_ADMIN) +
-      '<div class="grp">' + esc(t("g_regs")) + "</div>" +
-      navItem("▦", t("n_allregs"), "registrations", REGS.length) +
-      navItem("⇩", t("n_exports"), null, null, false, EXISTING_ADMIN) +
-      navItem("✧", t("n_certs"), null, null, false, EXISTING_ADMIN) +
-      '<div class="grp">' + esc(t("g_onsite")) + "</div>" +
-      navItem("✓", t("n_checkin"), null, null, false, EXISTING_ADMIN) +
-      navItem("⊕", t("n_reception"), null, null, false, EXISTING_ADMIN) +
-      navItem("◔", t("n_arrivals"), null, null, false, EXISTING_ADMIN) +
-      navItem("▣", t("n_kiosk"), null, null, false, EXISTING_ADMIN) +
-      navItem("⎙", t("n_badgesprint"), null, null, false, EXISTING_ADMIN) +
-      '<div class="grp">' + esc(t("g_partners")) + "</div>" +
-      navItem("◈", t("n_sponsors"), null, null, true, EXISTING_ADMIN) +
-      '<div class="grp">' + esc(t("g_app")) + "</div>" +
-      navItem("▢", t("n_app"), null, null, true, EXISTING_ADMIN) +
-      '<div class="grp">' + esc(t("g_settings")) + "</div>" +
-      navItem("⚙", t("n_staff"), null, null, false, WEBSITE_ADMIN) +
-      navItem("↩", t("n_website"), null, null, false, WEBSITE_ADMIN) +
+      navItem(t("overview"), "overview", VIEW === "overview") +
+      navItem(t("program"), "program/sessions", prog, SESS.length) +
+      (prog ? '<div class="sub">' +
+        navItem(t("sessions"), "program/sessions", SUB === "sessions") +
+        navItem(t("tracks"), "program/tracks", SUB === "tracks") +
+        navItem(t("halls"), "program/halls", SUB === "halls") +
+        navItem(t("speakers"), "program/speakers", SUB === "speakers") +
+        navItem(t("import_"), "program/import", SUB === "import") + "</div>" : "") +
+      navItem(t("registrations"), "registrations", VIEW === "registrations", REGS.length) +
+      navItem(t("onsite"), "onsite", VIEW === "onsite") +
+      navItem(t("setup"), "setup", VIEW === "setup") +
       "</nav>" +
-      '<div class="foot"><div class="av">' + esc((ME && ME.name ? ME.name : "?").slice(0, 2).toUpperCase()) + '</div><div class="who">' + esc((ME && ME.name) || "") + "<small>" + esc(ME && ME.role === "admin" ? t("owner") : t("staff")) + "</small></div></div>" +
+      '<div class="foot"><div class="av">' + esc(((ME && ME.name) || "?").slice(0, 2).toUpperCase()) + '</div><div class="who">' + esc((ME && ME.name) || "") + "<small>" + esc(ME && ME.role === "admin" ? "Owner" : "Staff") + "</small></div></div>" +
       "</aside>" +
       '<div class="main">' +
       '<div class="top">' +
       '<div class="crumb">' + esc(t("app_title")) + " &nbsp;/&nbsp; <b>" + esc(evName) + "</b></div>" +
       '<div class="sp"></div>' +
-      '<span class="ro-badge">' + esc(t("read_only_badge")) + "</span>" +
+      '<span class="pill ' + (EV.published ? "green" : "grey") + '">● ' + esc(EV.published ? t("published") : t("draft")) + "</span>" +
       '<button class="lang-btn" id="lang-btn">' + esc(t("lang_btn")) + "</button>" +
       '<a class="btn btn-sm" id="signout-btn">' + esc(t("sign_out")) + "</a>" +
       "</div>" +
-      '<div class="wrap">' + body + "</div>" +
+      '<div class="wrap" id="screen">' + body + "</div>" +
       "</div></div>";
     document.getElementById("root").innerHTML = html;
     $("lang-btn").onclick = toggleLang;
     $("signout-btn").onclick = function () { sb.auth.signOut(); };
-    wireView();
+    $("ev-sel").onchange = function (e) { switchEvent(e.target.value); };
+    wire();
+    wireScreen();
   }
 
   function toggleLang() {
     lang = lang === "ar" ? "en" : "ar";
-    localStorage.setItem("v2_lang", lang);
+    try { localStorage.setItem("v3_lang", lang); } catch (e) {}
     applyLang();
-    if (ME) render(); else showAuth();
+    render();
   }
 
-  /* ---------------- overview ---------------- */
+  function pageHead(title, sub, actions) {
+    return '<div class="pagehead"><div><h1>' + esc(title) + "</h1>" + (sub ? '<div class="sub">' + sub + "</div>" : "") + "</div>" + (actions ? '<div class="acts">' + actions + "</div>" : "") + "</div>";
+  }
+
+  /* ---------- overview ---------- */
+  function todayISO() { return iso(new Date()); }
   function kpis() {
     var attended = REGS.filter(function (r) { return r.status === "attended"; }).length;
     var rev = revenue();
     var total = REGS.length;
     var rate = total ? Math.round(attended * 100 / total) : 0;
-    var halls = {};
-    SESSIONS.forEach(function (s) { halls[s.h] = 1; });
-    return '' +
-      '<div class="kpis">' +
-      '<div class="kpi"><div class="lab">' + esc(t("k_regs")) + '</div><div class="val">' + num(total) + '</div><div class="note"><b>' + num(attended) + " " + esc(t("attended")) + "</b> · " + num(rate) + "% " + esc(t("show_rate")) + "</div></div>" +
-      '<div class="kpi"><div class="lab">' + esc(t("k_revenue")) + '</div><div class="val">' + num(rev.main) + " <small>" + esc(rev.cur) + '</small></div><div class="note">' + (rev.extra ? esc(rev.extra) : esc(t("paid"))) + "</div></div>" +
-      '<div class="kpi"><div class="lab">' + esc(t("k_contacts")) + '</div><div class="val">' + num(CONTACTS) + '</div><div class="note">' + esc(t("n_invitations")) + "</div></div>" +
-      '<div class="kpi"><div class="lab">' + esc(t("k_program")) + '</div><div class="val">' + num(sessionCount()) + ' <small>' + esc(t("sessions_word")) + '</small></div><div class="note">' + num(Object.keys(halls).length) + " " + esc(t("halls_word")) + " · " + num(workshopCount()) + " " + esc(t("workshops_word")) + "</div></div>" +
+    var halls = {}; SESS.forEach(function (s) { if (s.hall && s.hall.name) halls[s.hall.name] = 1; });
+    return '<div class="kpis">' +
+      '<div class="kpi"><div class="lab">' + esc(t("registrations")) + '</div><div class="val">' + num(total) + '</div><div class="note"><b>' + num(attended) + " " + esc(t("attended")) + "</b> · " + num(rate) + "%</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("collected")) + '</div><div class="val">' + num(rev.main) + ' <small>' + esc(rev.cur) + '</small></div><div class="note">' + esc(t("payment")) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("contacts")) + '</div><div class="val">' + num(CONTACTS) + "</div><div class=\"note\">" + esc(t("contacts")) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("program_sessions")) + '</div><div class="val">' + num(SESS.length) + ' <small>' + esc(t("sessions_word")) + '</small></div><div class="note">' + num(Object.keys(halls).length) + " " + esc(t("halls")) + " · " + num(TRACKS.length) + " " + esc(t("tracks")) + "</div></div>" +
       "</div>";
   }
 
-  function regsTable(full) {
-    var rows = REGS.filter(function (r) {
-      if (FILTER.status && r.status !== FILTER.status) return false;
-      if (FILTER.pkg && r.package_id !== FILTER.pkg) return false;
-      if (FILTER.q) {
-        var hay = ((r.name || "") + " " + (r.email || "") + " " + (r.phone || "") + " " + (r.code || "")).toLowerCase();
-        if (hay.indexOf(FILTER.q.toLowerCase()) < 0) return false;
+  function todayCard() {
+    var today = todayISO();
+    var rows = SESS.filter(function (s) { return s.day === today; });
+    var label = t("today"), title = t("today");
+    if (!rows.length) {
+      var upcoming = SESS.filter(function (s) { return s.day >= today; }).map(function (s) { return s.day; }).sort();
+      if (upcoming.length) {
+        var d = upcoming[0];
+        rows = SESS.filter(function (s) { return s.day === d; });
+        label = dayLabel(d);
+        title = (lang === "ar" ? "الجاي" : "Up next");
       }
-      return true;
-    });
-    var body = rows.length ? rows.map(function (r) {
-      var p = pkgOf(r.package_id);
-      var stMap = { attended: ["g", t("st_attended")], confirmed: ["o", t("st_confirmed")], waitlist: ["n", t("st_waitlist")], cancelled: ["n", t("st_cancelled")] };
-      var st = stMap[r.status] || ["n", r.status || "—"];
-      var pay = r.payment_status === "paid" ? ["g", t("ps_paid")] : (r.payment_status === "free" ? ["n", t("ps_free")] : ["o", t("ps_unpaid")]);
-      return "<tr>" +
-        '<td class="mono">' + esc(r.code || "—") + "</td>" +
-        "<td><div class=\"nm\">" + esc(((r.title || "") + " " + (r.name || "")).trim()) + '</div><div class="sm">' + esc(r.category || "") + (r.source ? " · " + esc(r.source === "walkin" ? t("src_walkin") : r.source) : "") + "</div></td>" +
-        "<td>" + esc(p ? (p.name_en || p.name_ar) : "—") + (p ? '<div class="sm">' + num(p.price) + " " + esc(p.currency || EV.currency) + "</div>" : "") + "</td>" +
-        '<td><span class="tag ' + st[0] + '">' + esc(st[1]) + "</span></td>" +
-        '<td><span class="tag ' + pay[0] + '">' + esc(pay[1]) + "</span>" + (r.payment_method ? '<div class="sm">' + esc(r.payment_method) + "</div>" : "") + "</td>" +
-        "<td>" + esc(dt(r.created_at)) + "</td>" +
-        "</tr>";
-    }).join("") : '<tr><td colspan="6"><div class="empty">' + esc(t("no_rows")) + "</div></td></tr>";
-
-    var filters = '<div class="filters">' +
-      '<select class="sel" id="f-status"><option value="">' + esc(t("all_status")) + "</option>" +
-      ["attended", "confirmed", "waitlist", "cancelled"].map(function (s) { return '<option value="' + s + '"' + (FILTER.status === s ? " selected" : "") + ">" + esc(t("st_" + s)) + "</option>"; }).join("") +
-      "</select>" +
-      '<select class="sel" id="f-pkg"><option value="">' + esc(t("all_packages")) + "</option>" +
-      PKGS.map(function (p) { return '<option value="' + p.id + '"' + (FILTER.pkg === p.id ? " selected" : "") + ">" + esc(p.name_en || p.name_ar) + "</option>"; }).join("") +
-      "</select>" +
-      '<input class="sel" id="f-q" placeholder="' + esc(t("search")) + '" value="' + esc(FILTER.q) + '" style="flex:1;min-width:180px">' +
-      "</div>";
-
-    return '<div class="card">' +
-      '<div class="hd"><h3>' + esc(t("card_regs")) + '</h3><span class="muted">' + num(rows.length) + " " + esc(t("of_word")) + " " + num(REGS.length) + "</span></div>" +
-      filters +
-      '<table><thead><tr><th>' + esc(t("code")) + "</th><th>" + esc(t("name")) + "</th><th>" + esc(t("package")) + "</th><th>" + esc(t("status")) + "</th><th>" + esc(t("payment")) + "</th><th>" + esc(t("when")) + "</th></tr></thead><tbody>" + body + "</tbody></table>" +
-      "</div>";
-  }
-
-  function onsiteCard() {
-    var attended = REGS.filter(function (r) { return r.status === "attended"; }).length;
-    var waiting = REGS.filter(function (r) { return r.arrived_at && r.status !== "attended"; }).length;
-    var walk = REGS.filter(function (r) { return r.source === "walkin"; }).length;
-    var unpaid = REGS.filter(function (r) { return r.payment_status !== "paid" && r.payment_status !== "free"; }).length;
-    return '<div class="card" style="margin-top:16px">' +
-      '<div class="hd"><h3>' + esc(t("onsite")) + '</h3><span class="muted">' + esc(t("opens_admin")) + "</span></div>" +
-      '<div class="bd" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">' +
-      cell(t("checked_in"), num(attended) + " / " + num(REGS.length)) +
-      cell(t("waiting_tag"), num(waiting)) +
-      cell(t("walkin"), num(walk)) +
-      cell(t("not_paid"), num(unpaid)) +
-      "</div>" +
-      '<div class="filters" style="border-bottom:0;border-top:1px solid var(--line)">' +
-      '<a class="sel" href="' + EXISTING_ADMIN + '">⌕ ' + esc(t("quick_find")) + "</a>" +
-      '<a class="sel" href="' + EXISTING_ADMIN + '">' + esc(t("scan_qr")) + "</a>" +
-      '<a class="sel" href="' + EXISTING_ADMIN + '">' + esc(t("reception")) + "</a>" +
-      '<a class="sel" href="' + EXISTING_ADMIN + '">' + esc(t("kiosk")) + "</a>" +
-      "</div></div>";
-  }
-  function cell(label, val) {
-    return '<div><div style="font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600">' + esc(label) + '</div><div style="font-family:\'Space Grotesk\',sans-serif;font-size:22px;margin-top:4px">' + val + "</div></div>";
-  }
-
-  function programCard() {
-    var live = SESSIONS.slice(0, 3);
-    return '<div class="card" style="margin-top:16px">' +
-      '<div class="hd"><h3>' + esc(t("card_program")) + '</h3><span class="muted">' + esc(t("program_feed")) + '</span><div class="right"><a class="btn btn-sm btn-orange" href="#/sessions">' + esc(t("open_builder")) + "</a></div></div>" +
-      '<div class="mini"><div class="thumb">ONTiC<br>PROGRAM</div><div class="txt"><b>' + num(SESSIONS.length) + " " + esc(t("sessions_word")) + " · " + num(workshopCount()) + " " + esc(t("workshops_word")) + "</b>" + esc(t("sessions_sub")) + "</div></div>" +
-      "<table><thead><tr><th>" + esc(t("time_h")) + "</th><th>" + esc(t("n_sessions")) + "</th><th>" + esc(t("hall")) + "</th></tr></thead><tbody>" +
-      live.map(function (s) {
-        return '<tr><td class="mono" dir="ltr" style="text-align:center">' + esc(s.t) + '</td><td><div class="nm">' + esc(s.n) + "</div><div class=\"sm\">" + esc(s.k) + "</div></td><td>" + esc(s.h) + "</td></tr>";
-      }).join("") +
-      "</tbody></table></div>";
+    }
+    var list = rows.length
+      ? rows.map(function (s) {
+          return '<div class="tl"><div class="tm" dir="ltr">' + esc(hhmm(s.start_time)) + (s.end_time ? "–" + esc(hhmm(s.end_time)) : "") + '</div><div class="tc"><b>' + esc(s.title_en) + "</b><span>" + esc((s.hall && s.hall.name) || "—") + (s.track ? " · " + esc(s.track.name) : "") + "</span></div></div>";
+        }).join("")
+      : '<div class="empty sm">' + esc(t("today_none")) + "</div>";
+    return '<div class="card"><div class="hd"><h3>' + esc(title) + '</h3><span class="muted">' + esc(label) + '</span><div class="right"><a class="btn btn-sm" href="#/program/sessions">' + esc(t("sessions")) + " →</a></div></div><div class=\"bd tight\">" + list + "</div></div>";
   }
 
   function quickCard() {
-    var items = [["✓", t("q_checkin")], ["⊕", t("q_walkin")], ["⎙", t("q_badges")], ["✉", t("q_invite")], ["▣", t("q_kiosk")], ["⇩", t("q_export")]];
-    return '<div class="card"><div class="hd"><h3>' + esc(t("quick")) + '</h3><span class="muted">' + esc(t("opens_admin")) + "</span></div>" +
-      '<div class="qa">' + items.map(function (i) { return '<a href="' + EXISTING_ADMIN + '"><span class="ic">' + i[0] + "</span>" + esc(i[1]) + "</a>"; }).join("") + "</div></div>";
-  }
-
-  function checklistCard() {
-    var done = {
-      c_details: !!(EV.title_en && EV.start_at && EV.location_en),
-      c_form: !!(EV.form_fields && EV.form_fields.length),
-      c_packages: PKGS.length > 0,
-      c_payments: PAYMENTS.length > 0,
-      c_badges: !!EV.cert_template_url,
-      c_program: SESSIONS.length > 0,
-      c_sponsors: false,
-      c_app: false
-    };
-    var keys = ["c_details", "c_form", "c_packages", "c_payments", "c_badges", "c_program", "c_sponsors", "c_app"];
-    var n = keys.filter(function (k) { return done[k]; }).length;
-    return '<div class="card" style="margin-top:16px"><div class="hd"><h3>' + esc(t("checklist")) + '</h3><span class="muted" style="margin-left:auto">' + num(n) + " " + esc(t("of_word")) + " " + num(keys.length) + "</span></div>" +
-      '<div class="bd" style="padding:14px 18px 6px"><div class="bar"><i style="width:' + Math.round(n * 100 / keys.length) + '%"></i></div></div>' +
-      keys.map(function (k, i) {
-        var d = done[k];
-        return '<div class="check"' + (i === keys.length - 1 ? ' style="border:0"' : "") + '><span class="box' + (d ? " done" : "") + '">' + (d ? "✓" : "") + '</span><span class="t' + (d ? " done" : "") + '">' + esc(t(k)) + "</span></div>";
-      }).join("") + "</div>";
-  }
-
-  function activityCard() {
-    var rows = REGS.slice(0, 4);
-    return '<div class="card" style="margin-top:16px"><div class="hd"><h3>' + esc(t("activity")) + "</h3></div>" +
-      '<div class="bd" style="padding:6px 18px 14px">' +
-      (rows.length ? rows.map(function (r, i) {
-        return '<div style="font-size:11.5px;color:var(--soft);padding:8px 0' + (i === rows.length - 1 ? "" : ";border-bottom:1px solid #F0EEE6") + '"><b style="color:var(--ink)">' + esc(((r.title || "") + " " + (r.name || "")).trim()) + "</b> · " + esc(pkgName(r.package_id)) + " · " + esc(dt(r.created_at)) + "</div>";
-      }).join("") : '<div class="empty">' + esc(t("no_activity")) + "</div>") +
-      "</div></div>";
+    var items = [t("checkin"), t("walkin_reg"), t("badges"), t("invite"), t("kiosk"), t("export_")];
+    return '<div class="card"><div class="hd"><h3>' + esc(t("quick")) + '</h3><span class="muted">' + esc(t("opens_admin")) + '</span></div><div class="bd tight"><div class="qa">' +
+      items.map(function (l) { return '<a href="' + EXISTING_ADMIN + '">' + esc(l) + "</a>"; }).join("") + "</div></div></div>";
   }
 
   function overviewView() {
-    var evName = (EV.title_en || EV.slug);
-    var head = '<div class="pagehead"><div><h1>' + esc(t("dashboard")) + "</h1>" +
-      '<div class="sub"><span class="pill ' + (EV.published ? "green" : "grey") + '">● ' + esc(EV.published ? t("published") : t("draft")) + "</span> " + esc(evName) + " · " + esc(dt(EV.start_at)) + " · " + esc(EV.location_en || "") + "</div></div>" +
-      '<div class="acts"><a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("n_details")) + "</a></div></div>";
-    var banner = '<div class="banner">ⓘ <span><b>' + esc(t("preview")) + " · " + esc(t("readonly")) + ".</b> " + esc(t("ro_note")) + "</span></div>";
-    return head + banner + kpis() +
-      '<div class="cols"><div>' + regsTable(false) + onsiteCard() + programCard() + "</div>" +
-      "<div>" + quickCard() + checklistCard() + activityCard() + "</div></div>";
+    var evName = (lang === "ar" && EV.title_ar) ? EV.title_ar : (EV.title_en || EV.slug);
+    var head = pageHead(t("overview"), '<span class="pill ' + (EV.published ? "green" : "grey") + '">● ' + esc(EV.published ? t("published") : t("draft")) + "</span> " + esc(evName) + " · " + esc(dt(EV.start_at)) + " · " + esc(EV.location_en || ""),
+      '<a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("setup_details")) + "</a>");
+    return head + kpis() + '<div class="cols"><div>' + todayCard() + "</div><div>" + quickCard() + "</div></div>";
   }
 
-  function registrationsView() {
-    var head = '<div class="pagehead"><div><h1>' + esc(t("n_allregs")) + "</h1>" +
-      '<div class="sub">' + esc(EV.title_en || EV.slug) + " · " + num(REGS.length) + " " + esc(t("k_regs")) + "</div></div>" +
-      '<div class="acts"><a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("opens_admin")) + "</a></div></div>";
-    return head + regsTable(true);
+  /* ---------- shared UI bits ---------- */
+  var AFTER = [];
+  function wire() { AFTER.forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); AFTER = []; }
+  function after(fn) { AFTER.push(fn); }
+
+  function drawer(title, body, opts) {
+    opts = opts || {};
+    var ov = document.createElement("div");
+    ov.className = "ovl";
+    ov.innerHTML = '<div class="drw' + (opts.wide ? " wide" : "") + '"><div class="drw-hd"><h3>' + esc(title) + '</h3><button class="x" id="drw-x">✕</button></div><div class="drw-bd">' + body + "</div></div>";
+    document.body.appendChild(ov);
+    function close() { ov.remove(); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey);
+    ov.addEventListener("click", function (e) { if (e.target === ov) close(); });
+    ov.querySelector("#drw-x").onclick = close;
+    return { el: ov, close: close };
+  }
+
+  function field(label, inner) { return '<label class="fld"><span>' + esc(label) + "</span>" + inner + "</label>"; }
+  function options(list, sel) { return list.map(function (o) { return '<option value="' + esc(o.v) + '"' + (String(o.v) === String(sel) ? " selected" : "") + ">" + esc(o.l) + "</option>"; }).join(""); }
+
+  function pager(total, page, per, onGo) {
+    var pages = Math.max(1, Math.ceil(total / per));
+    if (pages <= 1) return "";
+    return '<div class="pager"><button class="btn btn-sm" data-pg="' + (page - 1) + '"' + (page <= 0 ? " disabled" : "") + ">" + esc(t("prev")) + '</button><span class="muted">' + esc(t("page")) + " " + num(page + 1) + " " + esc(t("of")) + " " + num(pages) + '</span><button class="btn btn-sm" data-pg="' + (page + 1) + '"' + (page >= pages - 1 ? " disabled" : "") + ">" + esc(t("next")) + "</button></div>";
+  }
+
+  /* ---------- program: sessions ---------- */
+  var F = { day: "", hall: "", track: "", q: "", page: 0, mode: "list" };
+
+  function distinctDays() {
+    var seen = {}, out = [];
+    SESS.forEach(function (s) { if (!seen[s.day]) { seen[s.day] = 1; out.push(s.day); } });
+    out.sort();
+    return out;
+  }
+
+  function filteredSessions() {
+    var q = F.q.trim().toLowerCase();
+    return SESS.filter(function (s) {
+      if (F.day && s.day !== F.day) return false;
+      if (F.hall && (!s.hall || s.hall.id !== F.hall)) return false;
+      if (F.track && (!s.track || s.track.id !== F.track)) return false;
+      if (q) {
+        var hay = (s.title_en + " " + (s.title_ar || "") + " " + (s.chairs || "") + " " + (s.speakers || "") + " " + (s.kind || "")).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function programView() {
+    if (SUB === "tracks") return tracksView();
+    if (SUB === "halls") return hallsView();
+    if (SUB === "speakers") return speakersView();
+    if (SUB === "import") return importView();
+    return sessionsView();
   }
 
   function sessionsView() {
-    var halls = {};
-    SESSIONS.forEach(function (s) { halls[s.h] = 1; });
-    var rows = SESSIONS.filter(function (s) {
-      if (SDAY === "w") { if (s.d !== "w") return false; }
-      else if (s.d !== SDAY) return false;
-      if (SHALL && s.h !== SHALL) return false;
+    var days = distinctDays();
+    var rows = filteredSessions();
+    var per = 25;
+    if (F.page * per >= rows.length) F.page = 0;
+    var slice = rows.slice(F.page * per, F.page * per + per);
+
+    var toolbar = '<div class="tb">' +
+      '<select id="f-day" class="sel">' + options([{ v: "", l: t("all") + " · " + t("day") }].concat(days.map(function (d) { return { v: d, l: dayLabel(d) }; })), F.day) + "</select>" +
+      '<select id="f-hall" class="sel">' + options([{ v: "", l: t("all") + " · " + t("halls") }].concat(HALLS.map(function (h) { return { v: h.id, l: h.name }; })), F.hall) + "</select>" +
+      '<select id="f-track" class="sel">' + options([{ v: "", l: t("all") + " · " + t("tracks") }].concat(TRACKS.map(function (x) { return { v: x.id, l: x.name }; })), F.track) + "</select>" +
+      '<input id="f-q" class="inp" placeholder="' + esc(t("search")) + '" value="' + esc(F.q) + '">' +
+      '<div class="sp"></div>' +
+      '<div class="seg"><button data-mode="list" class="' + (F.mode === "list" ? "on" : "") + '">' + esc(t("list")) + '</button><button data-mode="agenda" class="' + (F.mode === "agenda" ? "on" : "") + '">' + esc(t("agenda")) + "</button></div>" +
+      "</div>";
+
+    var body;
+    if (!SESS.length) {
+      body = '<div class="empty"><b>' + esc(t("empty_program")) + "</b><p>" + esc(t("empty_program_hint")) + '</p><a class="btn btn-orange" href="#/program/import">' + esc(t("import_title")) + "</a></div>";
+    } else if (F.mode === "agenda") {
+      body = agendaHtml(rows);
+    } else {
+      body = '<div class="tblwrap"><table><thead><tr><th style="width:150px">' + esc(t("day")) + "</th><th style=\"width:110px\">" + esc(t("start")) + "</th><th>" + esc(t("title")) + "</th><th style=\"width:150px\">" + esc(t("hall")) + "</th><th style=\"width:150px\">" + esc(t("track")) + "</th><th style=\"width:96px\"></th></tr></thead><tbody>" +
+        slice.map(function (s) {
+          return '<tr data-sess="' + esc(s.id) + '"><td class="muted">' + esc(dayLabel(s.day)) + '</td><td class="mono" dir="ltr">' + esc(hhmm(s.start_time)) + (s.end_time ? "–" + esc(hhmm(s.end_time)) : "") + "</td><td><b>" + esc(s.title_en) + "</b>" + (s.kind ? ' <span class="tag">' + esc(s.kind) + "</span>" : "") + "</td><td>" + esc((s.hall && s.hall.name) || "—") + "</td><td>" + esc((s.track && s.track.name) || "—") + "</td>" +
+            '<td class="act"><button class="btn btn-sm" data-edit="' + esc(s.id) + '">' + esc(t("edit")) + "</button></td></tr>";
+        }).join("") + "</tbody></table></div>" + pager(rows.length, F.page, per);
+    }
+
+    var head = pageHead(t("sessions"), num(SESS.length) + " " + esc(t("sessions_word")) + " · " + esc(t("per_event_note")),
+      '<button class="btn btn-orange" id="new-sess">+ ' + esc(t("new_session")) + "</button>");
+    return head + '<div class="card">' + toolbar + body + "</div>";
+  }
+
+  function agendaHtml(rows) {
+    var byDay = {};
+    rows.forEach(function (s) { (byDay[s.day] = byDay[s.day] || []).push(s); });
+    var days = Object.keys(byDay).sort();
+    if (!days.length) return '<div class="empty sm">' + esc(t("no_sessions_yet")) + "</div>";
+    return '<div class="agenda">' + days.map(function (d) {
+      var list = byDay[d].slice().sort(function (a, b) { return String(a.start_time).localeCompare(String(b.start_time)); });
+      return '<div class="ag-day"><div class="ag-hd">' + esc(dayLabel(d)) + "</div>" +
+        list.map(function (s) {
+          return '<div class="ag-row" data-sess="' + esc(s.id) + '"><div class="ag-t" dir="ltr">' + esc(hhmm(s.start_time)) + (s.end_time ? "–" + esc(hhmm(s.end_time)) : "") + '</div><div class="ag-c"><b>' + esc(s.title_en) + "</b><span>" + esc((s.hall && s.hall.name) || "—") + (s.track ? " · " + esc(s.track.name) : "") + (s.chairs ? " · " + esc(t("chairs")) + ": " + esc(s.chairs) : "") + "</span></div></div>";
+        }).join("") + "</div>";
+    }).join("") + "</div>";
+  }
+
+  function sessionDrawer(id) {
+    var s = null;
+    if (id) { for (var i = 0; i < SESS.length; i++) if (SESS[i].id === id) s = SESS[i]; }
+    var days = distinctDays();
+    var base = EV.start_at ? iso(new Date(EV.start_at)) : todayISO();
+    var dayOpts = (days.length ? days : [base]).map(function (d) { return { v: d, l: dayLabel(d) }; });
+    var body =
+      '<div class="grid2">' +
+      field(t("day"), '<input type="date" id="s-day" value="' + esc(s ? s.day : base) + '">') +
+      field(t("kind"), '<input id="s-kind" value="' + esc(s ? s.kind || "" : "") + '" placeholder="Session / Break / Workshop">') +
+      field(t("start"), '<input type="time" id="s-start" value="' + esc(s ? hhmm(s.start_time) : "09:00") + '">') +
+      field(t("end"), '<input type="time" id="s-end" value="' + esc(s && s.end_time ? hhmm(s.end_time) : "10:00") + '">') +
+      field(t("hall"), '<select id="s-hall">' + options([{ v: "", l: "—" }].concat(HALLS.map(function (h) { return { v: h.id, l: h.name }; })), s && s.hall ? s.hall.id : "") + "</select>") +
+      field(t("track"), '<select id="s-track">' + options([{ v: "", l: "—" }].concat(TRACKS.map(function (x) { return { v: x.id, l: x.name }; })), s && s.track ? s.track.id : "") + "</select>") +
+      "</div>" +
+      field(t("title") + " (EN)", '<input id="s-en" value="' + esc(s ? s.title_en : "") + '">') +
+      field(t("title") + " (AR)", '<input id="s-ar" dir="rtl" value="' + esc(s ? s.title_ar || "" : "") + '">') +
+      field(t("chairs"), '<input id="s-chairs" value="' + esc(s ? s.chairs || "" : "") + '" placeholder="Dr. A, Dr. B">') +
+      field(t("session_speakers"), '<input id="s-spk" value="' + esc(s ? s.speakers || "" : "") + '" placeholder="Dr. X, Dr. Y">') +
+      field(t("description"), '<textarea id="s-desc" rows="3">' + esc(s ? s.description || "" : "") + "</textarea>") +
+      '<div class="drw-ft"><button class="btn" id="s-cancel">' + esc(t("cancel")) + "</button>" + (s ? '<button class="btn" id="s-del">' + esc(t("del")) + "</button>" : "") + '<button class="btn btn-orange" id="s-save">' + esc(t("save")) + "</button></div>";
+    var d = drawer(s ? t("session_details") : t("new_session"), body, { wide: true });
+    d.el.querySelector("#s-cancel").onclick = d.close;
+    d.el.querySelector("#s-save").onclick = function () {
+      var row = {
+        event_id: EV.id,
+        day: d.el.querySelector("#s-day").value,
+        start_time: d.el.querySelector("#s-start").value || "09:00",
+        end_time: d.el.querySelector("#s-end").value || null,
+        hall_id: d.el.querySelector("#s-hall").value || null,
+        track_id: d.el.querySelector("#s-track").value || null,
+        title_en: d.el.querySelector("#s-en").value.trim(),
+        title_ar: d.el.querySelector("#s-ar").value.trim(),
+        kind: d.el.querySelector("#s-kind").value.trim() || "session",
+        chairs: d.el.querySelector("#s-chairs").value.trim(),
+        speakers: d.el.querySelector("#s-spk").value.trim(),
+        description: d.el.querySelector("#s-desc").value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      if (!row.title_en) { alert(t("title")); return; }
+      var q = s ? sb.from("reg_program_sessions").update(row).eq("id", s.id) : sb.from("reg_program_sessions").insert(row);
+      q.then(function (r) {
+        if (r.error) { alert(r.error.message); return; }
+        d.close(); loadEventData();
+      });
+    };
+    if (s) d.el.querySelector("#s-del").onclick = function () {
+      if (!confirm(t("del_confirm"))) return;
+      sb.from("reg_program_sessions").delete().eq("id", s.id).then(function (r) { if (r.error) { alert(r.error.message); return; } d.close(); loadEventData(); });
+    };
+  }
+
+  /* ---------- program: tracks / halls / speakers ---------- */
+  function tracksView() {
+    var counts = {};
+    SESS.forEach(function (s) { if (s.track) counts[s.track.id] = (counts[s.track.id] || 0) + 1; });
+    var rows = TRACKS.map(function (x) {
+      return '<tr data-track="' + esc(x.id) + '"><td><span class="dot" style="background:' + esc(x.color || "#E8631E") + '"></span> <b>' + esc(x.name) + "</b></td><td>" + esc(x.name_ar || "—") + "</td><td>" + num(counts[x.id] || 0) + "</td><td class=\"act\"><button class=\"btn btn-sm\" data-etrack=\"" + esc(x.id) + "\">" + esc(t("edit")) + "</button></td></tr>";
+    }).join("");
+    var head = pageHead(t("tracks"), num(TRACKS.length) + " · " + esc(t("per_event_note")), '<button class="btn btn-orange" id="new-track">+ ' + esc(t("new_track")) + "</button>");
+    var body = TRACKS.length
+      ? '<div class="tblwrap"><table><thead><tr><th>' + esc(t("name")) + "</th><th>" + esc(t("name")) + " (AR)</th><th>" + esc(t("sessions")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div>"
+      : '<div class="empty sm">' + esc(t("no_sessions_yet")) + "</div>";
+    return head + '<div class="card">' + body + "</div>";
+  }
+
+  function hallsView() {
+    var counts = {};
+    SESS.forEach(function (s) { if (s.hall) counts[s.hall.id] = (counts[s.hall.id] || 0) + 1; });
+    var rows = HALLS.map(function (x) {
+      return '<tr data-hall="' + esc(x.id) + '"><td><b>' + esc(x.name) + "</b></td><td>" + esc(x.name_ar || "—") + "</td><td>" + (x.capacity ? num(x.capacity) : "—") + "</td><td>" + num(counts[x.id] || 0) + "</td><td class=\"act\"><button class=\"btn btn-sm\" data-ehall=\"" + esc(x.id) + "\">" + esc(t("edit")) + "</button></td></tr>";
+    }).join("");
+    var head = pageHead(t("halls"), num(HALLS.length) + " · " + esc(t("per_event_note")), '<button class="btn btn-orange" id="new-hall">+ ' + esc(t("new_hall")) + "</button>");
+    var body = HALLS.length
+      ? '<div class="tblwrap"><table><thead><tr><th>' + esc(t("name")) + "</th><th>" + esc(t("name")) + " (AR)</th><th>" + esc(t("capacity")) + "</th><th>" + esc(t("sessions")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div>"
+      : '<div class="empty sm">' + esc(t("no_sessions_yet")) + "</div>";
+    return head + '<div class="card">' + body + "</div>";
+  }
+
+  function speakersView() {
+    var rows = SPKS.map(function (x) {
+      return '<tr data-spk="' + esc(x.id) + '"><td><b>' + esc(x.name) + "</b></td><td>" + esc(x.title || "—") + "</td><td>" + esc(x.org || "—") + "</td><td>" + esc(x.country || "—") + '</td><td class="act"><button class="btn btn-sm" data-espk="' + esc(x.id) + '">' + esc(t("edit")) + "</button></td></tr>";
+    }).join("");
+    var head = pageHead(t("speakers"), num(SPKS.length) + " · " + esc(t("speakers_note")), '<button class="btn btn-orange" id="new-spk">+ ' + esc(t("new_speaker")) + "</button>");
+    var body = SPKS.length
+      ? '<div class="tblwrap"><table><thead><tr><th>' + esc(t("name")) + "</th><th>" + esc(t("role")) + "</th><th>" + esc(t("org")) + "</th><th>" + esc(t("country")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div>"
+      : '<div class="empty sm">' + esc(t("no_sessions_yet")) + "</div>";
+    return head + '<div class="card">' + body + "</div>";
+  }
+
+  function dimDrawer(kind, id) {
+    var list = kind === "track" ? TRACKS : kind === "hall" ? HALLS : SPKS;
+    var row = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) row = list[i];
+    var title = id ? t("edit") : (kind === "track" ? t("new_track") : kind === "hall" ? t("new_hall") : t("new_speaker"));
+    var body;
+    if (kind === "speaker") {
+      body = field(t("name"), '<input id="d-name" value="' + esc(row ? row.name : "") + '">') +
+        field(t("role"), '<input id="d-title" value="' + esc(row ? row.title || "" : "") + '">') +
+        field(t("org"), '<input id="d-org" value="' + esc(row ? row.org || "" : "") + '">') +
+        field(t("country"), '<input id="d-country" value="' + esc(row ? row.country || "" : "") + '">');
+    } else {
+      body = field(t("name") + " (EN)", '<input id="d-name" value="' + esc(row ? row.name : "") + '">') +
+        field(t("name") + " (AR)", '<input id="d-name-ar" dir="rtl" value="' + esc(row ? row.name_ar || "" : "") + '">') +
+        (kind === "hall" ? field(t("capacity"), '<input id="d-cap" type="number" value="' + esc(row && row.capacity ? row.capacity : "") + '">') : field(t("color"), '<input id="d-color" type="color" value="' + esc(row && row.color ? row.color : "#E8631E") + '">'));
+    }
+    body += '<div class="drw-ft"><button class="btn" id="d-cancel">' + esc(t("cancel")) + "</button>" + (row ? '<button class="btn" id="d-del">' + esc(t("del")) + "</button>" : "") + '<button class="btn btn-orange" id="d-save">' + esc(t("save")) + "</button></div>";
+    var d = drawer(title, body);
+    var table = kind === "track" ? "reg_program_tracks" : kind === "hall" ? "reg_program_halls" : "reg_program_speakers";
+    d.el.querySelector("#d-cancel").onclick = d.close;
+    d.el.querySelector("#d-save").onclick = function () {
+      var obj = { event_id: EV.id };
+      var nm = d.el.querySelector("#d-name").value.trim();
+      if (!nm) { alert(t("name")); return; }
+      if (kind === "speaker") {
+        obj.name = nm;
+        obj.title = d.el.querySelector("#d-title").value.trim();
+        obj.org = d.el.querySelector("#d-org").value.trim();
+        obj.country = d.el.querySelector("#d-country").value.trim();
+      } else {
+        obj.name = nm;
+        obj.name_ar = d.el.querySelector("#d-name-ar").value.trim();
+        if (kind === "hall") obj.capacity = Number(d.el.querySelector("#d-cap").value) || null;
+        else obj.color = d.el.querySelector("#d-color").value;
+      }
+      var q = row ? sb.from(table).update(obj).eq("id", row.id) : sb.from(table).insert(obj);
+      q.then(function (r) { if (r.error) { alert(r.error.message); return; } d.close(); loadEventData(); });
+    };
+    if (row) d.el.querySelector("#d-del").onclick = function () {
+      if (!confirm(t("delete_q"))) return;
+      sb.from(table).delete().eq("id", row.id).then(function (r) { if (r.error) { alert(r.error.message); return; } d.close(); loadEventData(); });
+    };
+  }
+
+  /* ---------- import ---------- */
+  var IMP = { rows: [], parsed: [], mode: "append", fileName: "" };
+  var COLS = {
+    day: ["day", "date", "day no", "اليوم", "التاريخ", "يوم"],
+    start: ["start", "from", "start time", "time", "begins", "من", "البداية", "يبدا", "وقت البداية", "بداية"],
+    end: ["end", "to", "end time", "finish", "إلى", "الى", "النهاية", "ينتهي", "وقت النهاية", "نهاية"],
+    hall: ["hall", "room", "venue", "location", "قاعة", "القاعة", "المكان", "القاعه"],
+    track: ["track", "theme", "stream", "مسار", "المسار", "المحور"],
+    title: ["session", "title", "session title", "topic", "name", "talk", "lecture", "الجلسة", "العنوان", "اسم الجلسة", "الموضوع", "عنوان الجلسة", "عنوان", "اسم الجلسه"],
+    kind: ["type", "kind", "category", "النوع", "التصنيف"],
+    chairs: ["chairs", "chair", "chairperson", "moderator", "moderators", "رؤساء", "رئيس الجلسة", "رؤساء الجلسة", "رئيس"],
+    speakers: ["speakers", "speaker", "faculty", "presenters", "المتحدثون", "المتحدث", "المحاضرون", "المتحدثين", "المحاضرين"],
+    desc: ["description", "notes", "abstract", "الوصف", "ملاحظات"]
+  };
+  function norm(s) { return String(s || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^\w\u0600-\u06FF ]/g, "").trim(); }
+  function splitLine(line, delim) {
+    var out = [], cur = "", q = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charAt(i);
+      if (q) {
+        if (c === '"' && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+        else if (c === '"') q = false;
+        else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === delim) { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.trim(); });
+  }
+  function parseDelimited(text) {
+    text = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/^\s+|\s+$/g, "");
+    if (!text) return [];
+    var lines = text.split("\n").filter(function (l) { return l.trim() !== ""; });
+    var head = lines[0] || "";
+    var delim = "\t";
+    if (head.indexOf("\t") > -1) delim = "\t";
+    else if (head.indexOf(";") > -1 && head.split(";").length > head.split(",").length) delim = ";";
+    else if (head.indexOf(",") > -1) delim = ",";
+    return lines.map(function (l) { return splitLine(l, delim); });
+  }
+  function mapHeader(headers) {
+    var map = {};
+    function pass(allowPrefix) {
+      headers.forEach(function (h, i) {
+        var n = norm(h);
+        if (!n) return;
+        var taken = Object.keys(map).some(function (k) { return map[k] === i; });
+        if (taken) return;
+        Object.keys(COLS).forEach(function (k) {
+          if (map[k] != null) return;
+          var hit = COLS[k].some(function (a) {
+            var na = norm(a);
+            if (!na) return false;
+            if (n === na) return true;
+            return allowPrefix && na.length >= 4 && n.indexOf(na) === 0;
+          });
+          if (hit) map[k] = i;
+        });
+      });
+    }
+    pass(false); pass(true);
+    return map;
+  }
+  function parseTime(v) {
+    var s = String(v || "").trim().toLowerCase();
+    if (!s) return null;
+    var m = s.match(/^(\d{1,2})[:.](\d{2})/);
+    if (m) return pad(Number(m[1])) + ":" + m[2] + ":00";
+    m = s.match(/^(\d{1,2})\s*(am|pm)$/);
+    if (m) { var h = Number(m[1]) % 12; if (m[2] === "pm") h += 12; return pad(h) + ":00:00"; }
+    m = s.match(/^(\d{1,2})$/);
+    if (m) return pad(Number(m[1])) + ":00:00";
+    return null;
+  }
+  function parseDayValue(v, baseISO) {
+    var s = String(v || "").trim();
+    if (!s) return null;
+    var base = parseDay(baseISO);
+    var m = s.match(/^day\s*(\d{1,2})$/i) || s.match(/^يوم\s*(\d{1,2})$/);
+    if (m) return iso(addDays(base, Number(m[1]) - 1));
+    if (/^\d{1,2}$/.test(s)) return iso(addDays(base, Number(s) - 1));
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) { var p = s.split("-"); return iso(new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]))); }
+    m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+    if (m) { var y = Number(m[3]); if (y < 100) y += 2000; return iso(new Date(y, Number(m[2]) - 1, Number(m[1]))); }
+    var d = new Date(s);
+    if (!isNaN(d.getTime())) return iso(d);
+    return null;
+  }
+
+  function buildPreview(table) {
+    var base = EV.start_at ? iso(new Date(EV.start_at)) : todayISO();
+    if (!table.length) { IMP.rows = []; IMP.parsed = []; return; }
+    var map = mapHeader(table[0]);
+    if (map.day == null && map.start == null && map.title == null) {
+      // no header row: assume day,start,end,hall,track,title
+      map = { day: 0, start: 1, end: 2, hall: 3, track: 4, title: 5, chairs: 6, speakers: 7 };
+      IMP.rows = table;
+    } else {
+      IMP.rows = table.slice(1);
+    }
+    IMP.map = map;
+    IMP.parsed = IMP.rows.map(function (r) {
+      function cell(k) { return map[k] != null ? String(r[map[k]] || "").trim() : ""; }
+      var errs = [];
+      var day = parseDayValue(cell("day"), base);
+      if (!day) { day = base; errs.push("day"); }
+      var startCell = cell("start");
+      var st = null, en = parseTime(cell("end"));
+      if (startCell && /[–\-—]|\bto\b|\buntil\b/i.test(startCell)) {
+        var parts = startCell.split(/[–\-—]|\bto\b|\buntil\b/i);
+        st = parseTime(parts[0]);
+        en = en || parseTime(parts[1]);
+      } else {
+        st = parseTime(startCell);
+      }
+      if (!st) { st = "09:00:00"; errs.push("start"); }
+      var title = cell("title");
+      if (!title) errs.push("title");
+      return { day: day, start: st, end: en, hall: cell("hall"), track: cell("track"), title: title, kind: cell("kind") || "session", chairs: cell("chairs"), speakers: cell("speakers"), description: cell("desc"), errors: errs };
+    });
+  }
+
+  function importView() {
+    var good = IMP.parsed.filter(function (r) { return !r.errors.length; });
+    var bad = IMP.parsed.length - good.length;
+    var head = pageHead(t("import_title"), esc(t("import_help")), '<a class="btn" href="#/program/sessions">' + esc(t("sessions")) + " →</a>");
+    var box =
+      '<div class="card"><div class="bd">' +
+      '<div class="imp-grid">' +
+      '<div>' +
+      '<div class="lab">' + esc(t("paste_here")) + '</div>' +
+      '<textarea id="imp-ta" class="ta" dir="ltr" rows="8" placeholder="Day,Start,End,Hall,Track,Session title,Chairs,Speakers&#10;1,09:00,09:45,Hall Aida,Plenary,Opening ceremony,Dr. A,Dr. B"></textarea>' +
+      '<div class="row"><button class="btn btn-orange" id="imp-parse">' + esc(t("preview")) + '</button><label class="btn filebtn">' + esc(t("choose_file")) + '<input type="file" id="imp-file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden></label><button class="btn" id="imp-tpl">' + esc(t("template")) + "</button></div>" +
+      '<div class="hint">' + esc(IMP.fileName) + "</div>" +
+      "</div>" +
+      '<div class="imp-side"><div class="lab">' + esc(t("import_cols")) + "</div><p class=\"muted2\">" + esc(t("import_cols_list")) + "</p><p class=\"muted2\">" + esc(t("per_event_note")) + " <b>" + esc((lang === "ar" && EV.title_ar) ? EV.title_ar : EV.title_en) + "</b></p></div>" +
+      "</div>" +
+      (IMP.parsed.length ? previewHtml(good, bad) : "") +
+      "</div></div>";
+    return head + box;
+  }
+
+  function previewHtml(good, bad) {
+    var show = IMP.parsed.slice(0, 12);
+    var rows = show.map(function (r, i) {
+      var cls = r.errors.length ? " bad" : "";
+      return '<tr class="' + cls + '"><td>' + num(i + 1) + "</td><td>" + esc(r.day) + '</td><td class="mono" dir="ltr">' + esc(hhmm(r.start)) + (r.end ? "–" + esc(hhmm(r.end)) : "") + "</td><td>" + esc(r.hall || "—") + "</td><td>" + esc(r.track || "—") + "</td><td>" + esc(r.title || "—") + "</td><td>" + (r.errors.length ? esc(r.errors.join(", ")) : "✓") + "</td></tr>";
+    }).join("");
+    return '<div class="prev"><div class="prev-hd"><b>' + num(good.length) + " " + esc(t("rows_ready")) + "</b>" + (bad ? ' · <span class="warn">' + num(bad) + " " + esc(t("rows_bad")) + "</span>" : "") +
+      '<div class="sp"></div><select id="imp-mode" class="sel"><option value="append"' + (IMP.mode === "append" ? " selected" : "") + ">" + esc(t("mode_append")) + '</option><option value="replace"' + (IMP.mode === "replace" ? " selected" : "") + ">" + esc(t("mode_replace")) + "</option></select>" +
+      '<button class="btn btn-orange" id="imp-go"' + (good.length ? "" : " disabled") + ">" + esc(t("do_import")) + " (" + num(good.length) + ")</button></div>" +
+      '<div class="tblwrap"><table class="sm"><thead><tr><th>#</th><th>' + esc(t("day")) + "</th><th>" + esc(t("start")) + "</th><th>" + esc(t("hall")) + "</th><th>" + esc(t("track")) + "</th><th>" + esc(t("title")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div></div>";
+  }
+
+  function ensureDims(rows, cb) {
+    var hallNames = {}, trackNames = {};
+    rows.forEach(function (r) { if (r.hall) hallNames[r.hall] = 1; if (r.track) trackNames[r.track] = 1; });
+    var hNames = Object.keys(hallNames), tNames = Object.keys(trackNames);
+    var knownH = {}, knownT = {};
+    HALLS.forEach(function (h) { knownH[h.name] = h.id; });
+    TRACKS.forEach(function (x) { knownT[x.name] = x.id; });
+    var newH = hNames.filter(function (n) { return !knownH[n]; }).map(function (n) { return { event_id: EV.id, name: n }; });
+    var newT = tNames.filter(function (n) { return !knownT[n]; }).map(function (n) { return { event_id: EV.id, name: n }; });
+    var jobs = [];
+    if (newH.length) jobs.push(sb.from("reg_program_halls").insert(newH).select("id,name"));
+    if (newT.length) jobs.push(sb.from("reg_program_tracks").insert(newT).select("id,name"));
+    if (!jobs.length) { cb(knownH, knownT); return; }
+    Promise.all(jobs).then(function (res) {
+      (res[0] && res[0].data || []).forEach(function (h) { knownH[h.name] = h.id; });
+      (res[1] && res[1].data || []).forEach(function (x) { knownT[x.name] = x.id; });
+      cb(knownH, knownT);
+    });
+  }
+
+  function runImport() {
+    var rows = IMP.parsed.filter(function (r) { return !r.errors.length; });
+    if (!rows.length) return;
+    ensureDims(rows, function (hMap, tMap) {
+      var payload = rows.map(function (r, i) {
+        return {
+          event_id: EV.id, day: r.day, start_time: r.start, end_time: r.end || null,
+          hall_id: r.hall ? hMap[r.hall] || null : null,
+          track_id: r.track ? tMap[r.track] || null : null,
+          title_en: r.title, title_ar: "", kind: r.kind || "session",
+          chairs: r.chairs || "", speakers: r.speakers || "", description: r.description || "",
+          sort_order: i
+        };
+      });
+      var start = function () { insertChunks(payload, 0, function () { IMP.parsed = []; loadEventData(); }); };
+      if (IMP.mode === "replace") {
+        sb.from("reg_program_sessions").delete().eq("event_id", EV.id).then(function (r) {
+          if (r.error) { alert(r.error.message); return; }
+          start();
+        });
+      } else start();
+    });
+  }
+  function insertChunks(rows, at, done) {
+    if (at >= rows.length) { done(); return; }
+    var chunk = rows.slice(at, at + 200);
+    sb.from("reg_program_sessions").insert(chunk).then(function (r) {
+      if (r.error) { alert(r.error.message); return; }
+      insertChunks(rows, at + 200, done);
+    });
+  }
+
+  /* ---------- registrations (read-only) ---------- */
+  var RF = { status: "", pkg: "", q: "", page: 0 };
+  function regsView() {
+    var q = RF.q.trim().toLowerCase();
+    var rows = REGS.filter(function (r) {
+      if (RF.status && r.status !== RF.status) return false;
+      if (RF.pkg && r.package_id !== RF.pkg) return false;
+      if (q) { var hay = ((r.name || "") + " " + (r.code || "") + " " + (r.email || "") + " " + (r.phone || "")).toLowerCase(); if (hay.indexOf(q) < 0) return false; }
       return true;
     });
-    var head = '<div class="pagehead"><div><h1>' + esc(t("sessions_title")) + "</h1>" +
-      '<div class="sub">' + num(SESSIONS.length) + " " + esc(t("sessions_word")) + " · " + num(Object.keys(halls).length) + " " + esc(t("halls_word")) + " · " + esc(t("sessions_sub")) + "</div></div>" +
-      '<div class="acts"><a class="btn" href="https://ontic-eg.org/program.html" target="_blank" rel="noopener">' + esc(t("open_site")) + " ↗</a></div></div>";
-    var banner = '<div class="banner">ⓘ <span><b>' + esc(t("readonly")) + ".</b> " + esc(t("sessions_sub")) + "</span></div>";
-    var tabs = '<div class="tabs">' +
-      '<a class="tab' + (SDAY === "1" ? " on" : "") + '" data-day="1">' + esc(t("day1")) + "</a>" +
-      '<a class="tab' + (SDAY === "2" ? " on" : "") + '" data-day="2">' + esc(t("day2")) + "</a>" +
-      '<a class="tab' + (SDAY === "w" ? " on" : "") + '" data-day="w">' + esc(t("workshops")) + "</a>" +
-      '<div class="sp"></div>' +
-      '<select class="sel" id="s-hall"><option value="">' + esc(t("all_halls")) + "</option>" +
-      Object.keys(halls).map(function (h) { return '<option value="' + esc(h) + '"' + (SHALL === h ? " selected" : "") + ">" + esc(h) + "</option>"; }).join("") +
-      "</select></div>";
-    var table = '<div class="card">' + tabs +
-      '<table><thead><tr><th style="width:116px">' + esc(t("time_h")) + "</th><th>" + esc(t("n_sessions")) + "</th><th style=\"width:120px\">" + esc(t("hall")) + "</th></tr></thead><tbody>" +
-      rows.map(function (s) {
-        var meta = [];
-        if (s.c) meta.push(num(s.c) + " " + t("chairs"));
-        if (s.x) meta.push(num(s.x) + " " + t("talks"));
-        return '<tr><td class="mono" dir="ltr" style="text-align:center">' + esc(s.t) + '</td><td><div class="nm">' + esc(s.n) + '</div><div class="sm">' + esc(s.k) + (meta.length ? " · " + esc(meta.join(" · ")) : "") + "</div></td><td>" + esc(s.h) + "</td></tr>";
-      }).join("") +
-      "</tbody></table></div>";
-    var note = '<div class="card" style="margin-top:16px"><div class="hd"><h3>' + esc(t("n_speakers")) + "</h3></div><div class=\"bd\"><div class=\"muted2\">" + esc(t("speakers_note")) + ' <a class="linkbtn" href="https://ontic-eg.org/speakers.html" target="_blank" rel="noopener">ontic-eg.org/speakers.html ↗</a></div></div></div>';
-    return head + banner + table + note;
+    var per = 25;
+    if (RF.page * per >= rows.length) RF.page = 0;
+    var slice = rows.slice(RF.page * per, RF.page * per + per);
+    var tb = '<div class="tb">' +
+      '<select id="r-status" class="sel">' + options([{ v: "", l: t("all") }, { v: "confirmed", l: "Confirmed" }, { v: "attended", l: t("attended") }, { v: "waitlist", l: "Waitlist" }, { v: "cancelled", l: "Cancelled" }], RF.status) + "</select>" +
+      '<select id="r-pkg" class="sel">' + options([{ v: "", l: t("all") + " · " + t("package") }].concat(PKGS.map(function (p) { return { v: p.id, l: p.name_en }; })), RF.pkg) + "</select>" +
+      '<input id="r-q" class="inp" placeholder="' + esc(t("search")) + '" value="' + esc(RF.q) + '">' +
+      '<div class="sp"></div><span class="pill grey">' + esc(t("read_only")) + "</span></div>";
+    var body = '<div class="tblwrap"><table><thead><tr><th>' + esc(t("code")) + "</th><th>" + esc(t("name")) + "</th><th>" + esc(t("package")) + "</th><th>" + esc(t("status")) + "</th><th>" + esc(t("payment")) + "</th><th>" + esc(t("registered")) + "</th></tr></thead><tbody>" +
+      (slice.length ? slice.map(function (r) {
+        return '<tr data-reg="' + esc(r.id) + '"><td class="mono">' + esc(r.code) + "</td><td><b>" + esc((r.title ? r.title + " " : "") + r.name) + "</b></td><td>" + esc(pkgName(r.package_id)) + "</td><td>" + statusPill(r.status) + "</td><td>" + payPill(r.payment_status, r.payment_method) + "</td><td>" + esc(dt(r.created_at)) + "</td></tr>";
+      }).join("") : '<tr><td colspan="6" class="empty sm">—</td></tr>') + "</tbody></table></div>" + pager(rows.length, RF.page, per);
+    var head = pageHead(t("all_regs"), num(REGS.length) + " · " + esc(t("regs_note")), '<a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("opens_admin")) + "</a>");
+    return head + '<div class="card">' + tb + body + "</div>";
+  }
+  function statusPill(s) {
+    var m = { attended: ["green", t("attended")], confirmed: ["blue", "Confirmed"], waitlist: ["orange", "Waitlist"], cancelled: ["grey", "Cancelled"] };
+    var x = m[s] || ["grey", s];
+    return '<span class="pill ' + x[0] + '">' + esc(x[1]) + "</span>";
+  }
+  function payPill(ps, pm) {
+    if (ps === "paid") return '<span class="pill green">' + esc(t("payment")) + "</span>" + (pm ? ' <span class="muted2">' + esc(pm) + "</span>" : "");
+    if (ps === "free") return '<span class="pill grey">Free</span>';
+    return '<span class="pill orange">' + esc(t("unpaid")) + "</span>";
+  }
+  function regDrawer(id) {
+    var r = null;
+    for (var i = 0; i < REGS.length; i++) if (REGS[i].id === id) r = REGS[i];
+    if (!r) return;
+    var d = r.data || {};
+    var kv = [["Code", r.code], [t("name"), (r.title ? r.title + " " : "") + r.name], ["Email", r.email || "—"], ["Phone", r.phone || "—"], [t("package"), pkgName(r.package_id)], [t("status"), r.status], [t("payment"), (r.payment_status || "") + (r.payment_method ? " · " + r.payment_method : "")], ["Category", r.category || "—"], ["Source", r.source || "—"], [t("registered"), dt(r.created_at)], [t("attended"), dt(r.attended_at)]];
+    var extra = Object.keys(d).map(function (k) { return "<tr><th>" + esc(k) + "</th><td>" + esc(typeof d[k] === "object" ? JSON.stringify(d[k]) : d[k]) + "</td></tr>"; }).join("");
+    drawer((r.title ? r.title + " " : "") + r.name,
+      '<table class="kv">' + kv.map(function (x) { return "<tr><th>" + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + extra + "</table>" +
+      '<p class="muted2">' + esc(t("regs_note")) + "</p>", { wide: true });
   }
 
-  /* ---------------- render ---------------- */
-  function setViewFromHash() {
-    var h = (location.hash || "").replace(/^#\/?/, "");
-    VIEW = (h === "sessions" || h === "registrations") ? h : "overview";
+  /* ---------- on site ---------- */
+  function onsiteView() {
+    var attended = REGS.filter(function (r) { return r.status === "attended"; }).length;
+    var walkin = REGS.filter(function (r) { return r.source === "walkin"; }).length;
+    var unpaid = REGS.filter(function (r) { return r.payment_status === "unpaid"; }).length;
+    var waiting = REGS.filter(function (r) { return !r.attended_at; }).length;
+    var tiles = '<div class="kpis">' +
+      '<div class="kpi"><div class="lab">' + esc(t("checked_in")) + '</div><div class="val">' + num(attended) + " / " + num(REGS.length) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("waiting")) + '</div><div class="val">' + num(waiting) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("walkin")) + '</div><div class="val">' + num(walkin) + "</div></div>" +
+      '<div class="kpi"><div class="lab">' + esc(t("unpaid")) + '</div><div class="val">' + num(unpaid) + "</div></div></div>";
+    var recent = REGS.filter(function (r) { return r.attended_at; }).slice(0, 12);
+    var list = recent.length ? recent.map(function (r) {
+      return '<div class="tl"><div class="tm">' + esc(dt(r.attended_at)) + '</div><div class="tc"><b>' + esc(r.name) + "</b><span>" + esc(pkgName(r.package_id)) + "</span></div></div>";
+    }).join("") : '<div class="empty sm">—</div>';
+    var head = pageHead(t("onsite"), esc(t("regs_note")), '<a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("checkin")) + " ↗</a>");
+    return head + tiles + '<div class="card"><div class="hd"><h3>' + esc(t("checked_in")) + "</h3></div><div class=\"bd tight\">" + list + "</div></div>";
   }
 
+  /* ---------- setup ---------- */
+  function setupView() {
+    function row(title, note, href, badge) {
+      return '<a class="setrow" href="' + href + '"><div><b>' + esc(title) + "</b><span>" + esc(note) + "</span></div><span class=\"pill grey\">" + esc(badge) + "</span></a>";
+    }
+    var pk = PKGS.map(function (p) { return esc(p.name_en) + " · " + num(p.price) + " " + esc(p.currency || EV.currency); }).join("<br>") || "—";
+    var head = pageHead(t("setup"), esc(t("opens_admin")));
+    return head + '<div class="card"><div class="bd">' +
+      row(t("setup_details"), (EV.title_en || EV.slug) + " · " + dt(EV.start_at), EXISTING_ADMIN, t("opens_admin")) +
+      row(t("setup_packages"), PKGS.length + " · " + pk.replace(/<br>/g, " / "), EXISTING_ADMIN, t("opens_admin")) +
+      row(t("setup_payments"), PAYMENTS.length + " " + esc(t("setup_payments")), EXISTING_ADMIN, t("opens_admin")) +
+      row(t("setup_badges"), "", EXISTING_ADMIN, t("opens_admin")) +
+      "</div></div>";
+  }
+
+  /* ---------- render + wiring ---------- */
   function render() {
-    setViewFromHash();
-    var body = VIEW === "sessions" ? sessionsView() : (VIEW === "registrations" ? registrationsView() : overviewView());
+    var body = VIEW === "program" ? programView() : VIEW === "registrations" ? regsView() : VIEW === "onsite" ? onsiteView() : VIEW === "setup" ? setupView() : overviewView();
     shell(body);
   }
 
-  function wireView() {
-    var fs = $("f-status"), fp = $("f-pkg"), fq = $("f-q");
-    if (fs) fs.onchange = function () { FILTER.status = fs.value; render(); };
-    if (fp) fp.onchange = function () { FILTER.pkg = fp.value; render(); };
-    if (fq) fq.oninput = function () { FILTER.q = fq.value; var v = fq.value; render(); var el = $("f-q"); if (el) { el.focus(); el.value = v; } };
-    var sh = $("s-hall");
-    if (sh) sh.onchange = function () { SHALL = sh.value; render(); };
-    Array.prototype.forEach.call(document.querySelectorAll("[data-day]"), function (el) {
-      el.onclick = function () { SDAY = el.getAttribute("data-day"); render(); };
-    });
+  function on(sel, ev, fn) { var el = document.querySelector(sel); if (el) el.addEventListener(ev, fn); }
+  function onClickAll(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { el.addEventListener("click", fn); }); }
+
+  function wireScreen() {
+    if (VIEW === "program" && SUB === "sessions") {
+      on("#f-day", "change", function (e) { F.day = e.target.value; F.page = 0; render(); });
+      on("#f-hall", "change", function (e) { F.hall = e.target.value; F.page = 0; render(); });
+      on("#f-track", "change", function (e) { F.track = e.target.value; F.page = 0; render(); });
+      on("#f-q", "input", debounce(function (e) { F.q = e.target.value; F.page = 0; render(); var i = $("f-q"); if (i) { i.focus(); i.value = F.q; } }, 300));
+      onClickAll("[data-mode]", function (e) { F.mode = e.currentTarget.getAttribute("data-mode"); render(); });
+      onClickAll("[data-edit]", function (e) { e.stopPropagation(); sessionDrawer(e.currentTarget.getAttribute("data-edit")); });
+      onClickAll("[data-sess]", function (e) { if (e.target.hasAttribute("data-edit")) return; sessionDrawer(e.currentTarget.getAttribute("data-sess")); });
+      onClickAll("[data-pg]", function (e) { F.page = Number(e.currentTarget.getAttribute("data-pg")); render(); });
+      on("#new-sess", "click", function () { sessionDrawer(null); });
+    }
+    if (VIEW === "program" && SUB === "tracks") {
+      on("#new-track", "click", function () { dimDrawer("track", null); });
+      onClickAll("[data-etrack]", function (e) { dimDrawer("track", e.currentTarget.getAttribute("data-etrack")); });
+    }
+    if (VIEW === "program" && SUB === "halls") {
+      on("#new-hall", "click", function () { dimDrawer("hall", null); });
+      onClickAll("[data-ehall]", function (e) { dimDrawer("hall", e.currentTarget.getAttribute("data-ehall")); });
+    }
+    if (VIEW === "program" && SUB === "speakers") {
+      on("#new-spk", "click", function () { dimDrawer("speaker", null); });
+      onClickAll("[data-espk]", function (e) { dimDrawer("speaker", e.currentTarget.getAttribute("data-espk")); });
+    }
+    if (VIEW === "program" && SUB === "import") {
+      on("#imp-parse", "click", function () {
+        var txt = ($("imp-ta") || {}).value || "";
+        buildPreview(parseDelimited(txt));
+        render();
+      });
+      on("#imp-file", "change", function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        IMP.fileName = f.name;
+        if (/\.(xlsx|xls)$/i.test(f.name)) {
+          loadXLSX(function (err) {
+            if (err) { alert(t("file_err")); return; }
+            var rd = new FileReader();
+            rd.onload = function () {
+              try {
+                var wb = window.XLSX.read(new Uint8Array(rd.result), { type: "array" });
+                var sh = wb.Sheets[wb.SheetNames[0]];
+                var aoa = window.XLSX.utils.sheet_to_json(sh, { header: 1, raw: false, defval: "" });
+                buildPreview(aoa.map(function (r) { return r.map(function (c) { return String(c == null ? "" : c); }); }));
+                render();
+              } catch (ex) { alert(t("file_err")); }
+            };
+            rd.readAsArrayBuffer(f);
+          });
+        } else {
+          var r2 = new FileReader();
+          r2.onload = function () { buildPreview(parseDelimited(r2.result)); render(); };
+          r2.readAsText(f);
+        }
+      });
+      on("#imp-tpl", "click", function () {
+        var csv = "Day,Start,End,Hall,Track,Session title,Type,Chairs,Speakers,Notes\n1,09:00,09:45,Hall Aida,Plenary,Opening ceremony,Ceremony,Dr. A,Dr. B,\n1,10:00,11:30,Hall Aida,Scientific,Session 1,Session,Dr. C,Dr. D,Main hall\n2,09:00,10:00,Hall B,Workshop,Workshop A,Workshop,,,Small room\n";
+        var a = document.createElement("a");
+        a.href = "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+        a.download = "program-template.csv";
+        a.click();
+      });
+      on("#imp-go", "click", function () { IMP.mode = ($("imp-mode") || {}).value || "append"; runImport(); });
+    }
+    if (VIEW === "registrations") {
+      on("#r-status", "change", function (e) { RF.status = e.target.value; RF.page = 0; render(); });
+      on("#r-pkg", "change", function (e) { RF.pkg = e.target.value; RF.page = 0; render(); });
+      on("#r-q", "input", debounce(function (e) { RF.q = e.target.value; RF.page = 0; render(); var i = $("r-q"); if (i) { i.focus(); i.value = RF.q; } }, 300));
+      onClickAll("[data-reg]", function (e) { regDrawer(e.currentTarget.getAttribute("data-reg")); });
+      onClickAll("[data-pg]", function (e) { RF.page = Number(e.currentTarget.getAttribute("data-pg")); render(); });
+    }
   }
 
-  window.addEventListener("hashchange", function () {
-    if (!ME) return;
-    render();
-    window.scrollTo(0, 0);
-  });
+  function loadXLSX(cb) {
+    if (window.XLSX) { cb(); return; }
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+    s.onload = function () { cb(); };
+    s.onerror = function () { cb(new Error("xlsx")); };
+    document.head.appendChild(s);
+  }
+
+  if (typeof window !== "undefined") {
+    window.__v3 = {
+      parseDelimited: parseDelimited, mapHeader: mapHeader, parseTime: parseTime,
+      parseDayValue: parseDayValue, buildPreview: buildPreview, setEV: function (e) { EV = e; },
+      getParsed: function () { return IMP.parsed; }
+    };
+  }
 
   document.addEventListener("DOMContentLoaded", init);
 })();
