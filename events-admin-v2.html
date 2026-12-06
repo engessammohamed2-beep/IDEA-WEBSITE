@@ -1103,21 +1103,32 @@ html[dir="rtl"] .item{border-left:0;border-right:2px solid transparent}
   }
 
   function ensureDims(rows, cb) {
-    var hallNames = {}, trackNames = {};
-    rows.forEach(function (r) { if (r.hall) hallNames[r.hall] = 1; if (r.track) trackNames[r.track] = 1; });
-    var hNames = Object.keys(hallNames), tNames = Object.keys(trackNames);
-    var knownH = {}, knownT = {};
+    var hallNames = {}, trackNames = {}, spNames = {};
+    rows.forEach(function (r) {
+      if (r.hall) hallNames[r.hall] = 1;
+      if (r.track) trackNames[r.track] = 1;
+      (String(r.chairs || "") + "," + String(r.speakers || "")).split(/[,;\n\u060C]+/).forEach(function (n) {
+        n = String(n || "").trim();
+        if (n) spNames[n] = 1;
+      });
+    });
+    var hNames = Object.keys(hallNames), tNames = Object.keys(trackNames), sNames = Object.keys(spNames);
+    var knownH = {}, knownT = {}, knownS = {};
     HALLS.forEach(function (h) { knownH[h.name] = h.id; });
     TRACKS.forEach(function (x) { knownT[x.name] = x.id; });
+    SPKS.forEach(function (x) { knownS[x.name] = x.id; });
     var newH = hNames.filter(function (n) { return !knownH[n]; }).map(function (n) { return { event_id: EV.id, name: n }; });
     var newT = tNames.filter(function (n) { return !knownT[n]; }).map(function (n) { return { event_id: EV.id, name: n }; });
+    var newS = sNames.filter(function (n) { return !knownS[n]; }).map(function (n) { return { event_id: EV.id, name: n }; });
     var jobs = [];
     if (newH.length) jobs.push(sb.from("reg_program_halls").insert(newH).select("id,name"));
     if (newT.length) jobs.push(sb.from("reg_program_tracks").insert(newT).select("id,name"));
+    if (newS.length) jobs.push(sb.from("reg_program_speakers").insert(newS));
     if (!jobs.length) { cb(knownH, knownT); return; }
     Promise.all(jobs).then(function (res) {
-      (res[0] && res[0].data || []).forEach(function (h) { knownH[h.name] = h.id; });
-      (res[1] && res[1].data || []).forEach(function (x) { knownT[x.name] = x.id; });
+      var k = 0;
+      if (newH.length) { ((res[k] && res[k].data) || []).forEach(function (h) { knownH[h.name] = h.id; }); k++; }
+      if (newT.length) { ((res[k] && res[k].data) || []).forEach(function (x) { knownT[x.name] = x.id; }); k++; }
       cb(knownH, knownT);
     });
   }
