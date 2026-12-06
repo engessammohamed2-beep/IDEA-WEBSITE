@@ -232,6 +232,44 @@ html[dir="rtl"] td.act{text-align:left}
   .pagehead h1{font-size:22px}
 }
 
+/* ---- editable screens (Swoogo) ---- */
+.stack{display:grid;gap:16px}
+.frm{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.frm>.full{grid-column:1/-1}
+.frm .fld{margin-bottom:0}
+.hint{font-size:11.5px;color:var(--muted);margin-top:6px}
+.lbl2{font-size:12px;color:var(--ink2);font-weight:600;margin:4px 0 8px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #F4F3FA;font-size:13.5px;color:var(--ink);cursor:pointer}
+.sw:last-of-type{border-bottom:0}
+.sw input{width:18px;height:18px;accent-color:var(--violet);flex:none}
+.sw.mini{border:0;padding:0;font-size:12px;gap:6px}
+.sw.mini input{width:16px;height:16px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;margin:0 14px 6px 0;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--violet)}
+.toast{position:fixed;left:0;right:0;bottom:24px;margin:auto;width:max-content;max-width:80vw;background:var(--indigo);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(36,26,94,.3);z-index:9999;opacity:1;transition:opacity .25s}
+.toast.bad{background:#B3261E}
+.toast.hide{opacity:0}
+.pkg,.pay{border:1px solid #EFEEF6;border-radius:14px;padding:16px;background:#FCFCFF}
+.pkg .ph,.pay .ph{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.pkg .ph b,.pay .ph b{font-size:14px}
+.pkg .ph .right,.pay .ph .right{margin-inline-start:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-ghost{background:#F4F3FA;color:#4B3BC4}
+.btn-ghost:hover{background:#EAE8F7}
+.ctrow{display:flex;align-items:center;gap:14px;padding:12px 10px;border-bottom:1px solid #F4F3FA;cursor:pointer}
+.ctrow:last-child{border-bottom:0}
+.ctrow:hover{background:#FAFAFE}
+.ctrow .ini{width:34px;height:34px;border-radius:50%;background:var(--lav);color:#4B3BC4;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.ctrow .nm{flex:1.3;min-width:0}
+.ctrow .nm b{display:block;font-size:13.5px}
+.ctrow .nm span{font-size:11.5px;color:var(--muted)}
+.ctrow .em{flex:1.1;min-width:0;font-size:12.5px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctrow .co{width:110px;font-size:12.5px;color:var(--muted)}
+.ckrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #EFEEF6;border-radius:12px;margin:8px 0;background:#fff}
+.ckrow .ini{width:34px;height:34px;border-radius:50%;background:var(--lav);color:#4B3BC4;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.ckrow .nm b{display:block;font-size:13.5px}
+.ckrow .nm span{font-size:11.5px;color:var(--muted)}
+@media(max-width:900px){.frm{grid-template-columns:1fr}.ctrow .co{display:none}}
+
 </style>
 </head>
 <body>
@@ -250,6 +288,8 @@ html[dir="rtl"] td.act{text-align:left}
   var SESS = [], HALLS = [], TRACKS = [], SPKS = [];
   var REGS = [], PKGS = [], PAYMENTS = [], CONTACTS = 0;
   var VIEW = "overview", SUB = "";
+  var CT = { list: [], loaded: false, q: "", country: "" };
+  var CK = { q: "" };
 
   /* ---------- utils ---------- */
   function $(id) { return document.getElementById(id); }
@@ -396,14 +436,96 @@ html[dir="rtl"] td.act{text-align:left}
     speakers_note: ["Speakers are listed per event. Adding them here does not touch registrations.", "المتحدثين مربوطين بالمؤتمر. إضافتهم هنا مش بتلمس التسجيلات."],
     no_sessions_yet: ["No sessions yet", "مفيش جلسات لسه"]
   };
+
+  Object.assign(D, {
+    ev_details: ["Event details", "بيانات المؤتمر"],
+    ev_details_note: ["What doctors see on the registration form", "اللي الدكتور بيشوفه في فورم التسجيل"],
+    packages: ["Packages", "الباقات"],
+    packages_note: ["The tickets doctors can pick", "التذاكر اللي الدكتور بيختار منها"],
+    payments: ["Payment accounts", "حسابات الدفع"],
+    payments_note: ["Where the money goes, and which events show each account", "فلوس بتتحول فين، وكل حساب ظاهر في أنهي مؤتمر"],
+    contacts_: ["Contacts", "جهات الاتصال"],
+    contacts_note: ["Everyone you can invite", "كل الناس اللي تقدر تعزمهم"],
+    identity: ["Name and description", "الاسم والوصف"],
+    when_where: ["Date and place", "التاريخ والمكان"],
+    money_contact: ["Money and contact", "الفلوس والتواصل"],
+    visibility: ["What doctors see", "اللي الدكتور بيشوفه"],
+    title_ar: ["Title (Arabic)", "الاسم بالعربي"],
+    title_en: ["Title (English)", "الاسم بالإنجليزي"],
+    slug: ["Link name", "اسم اللينك"],
+    slug_hint: ["Appears in the registration link. Letters, numbers and dashes only.", "بيظهر في لينك التسجيل. حروف وأرقام وشرطات بس."],
+    desc_ar: ["Description (Arabic)", "الوصف بالعربي"],
+    desc_en: ["Description (English)", "الوصف بالإنجليزي"],
+    starts: ["Starts", "البداية"],
+    ends: ["Ends", "النهاية"],
+    deadline: ["Registration closes", "آخر ميعاد للتسجيل"],
+    loc_ar: ["Place (Arabic)", "المكان بالعربي"],
+    loc_en: ["Place (English)", "المكان بالإنجليزي"],
+    map_url: ["Map link", "لينك الخريطة"],
+    currency: ["Currency", "العملة"],
+    contact_email: ["Email doctors see", "الإيميل اللي الدكتور بيشوفه"],
+    admin_email: ["Admin email for notifications", "إيميل الإدارة للإشعارات"],
+    pay_note_ar: ["Payment note (Arabic)", "ملاحظة الدفع بالعربي"],
+    pay_note_en: ["Payment note (English)", "ملاحظة الدفع بالإنجليزي"],
+    pay_whatsapp: ["WhatsApp for payment questions", "واتساب أسئلة الدفع"],
+    reg_open: ["Registration open", "التسجيل مفتوح"],
+    show_prices: ["Show prices", "إظهار الأسعار"],
+    show_payment: ["Show the payment step", "إظهار خطوة الدفع"],
+    show_countdown: ["Show a countdown", "إظهار العد التنازلي"],
+    save_changes: ["Save changes", "حفظ التعديلات"],
+    saved: ["Saved", "اتحفظ"],
+    save_err: ["Could not save", "مش قادر أحفظ"],
+    public_link: ["Registration link", "لينك التسجيل"],
+    open_form: ["Open the form", "افتح الفورم"],
+    copy: ["Copy", "نسخ"],
+    copied: ["Copied", "اتنسخ"],
+    add_package: ["Add package", "إضافة باقة"],
+    new_package: ["New package", "باقة جديدة"],
+    price: ["Price", "السعر"],
+    seats: ["Seats (empty = unlimited)", "عدد الأماكن (فاضي = بلا حد)"],
+    order: ["Order", "الترتيب"],
+    active: ["Active", "مفعّل"],
+    features_ar: ["What is included (Arabic), one per line", "المميزات بالعربي، كل ميزة في سطر"],
+    features_en: ["What is included (English), one per line", "المميزات بالإنجليزي، كل ميزة في سطر"],
+    add_account: ["Add account", "إضافة حساب"],
+    account_type: ["Account type", "نوع الحساب"],
+    linked_events: ["Shown for", "ظاهر في"],
+    move_up: ["Move up", "فوق"],
+    move_down: ["Move down", "تحت"],
+    remove: ["Remove", "إزالة"],
+    no_packages: ["No packages yet. Add one so doctors can pick a ticket.", "لسه مفيش باقات. ضيف واحدة عشان الدكتور يختار."],
+    no_payments: ["No payment accounts yet.", "لسه مفيش حسابات دفع."],
+    add_contact: ["Add contact", "إضافة جهة اتصال"],
+    new_contact: ["New contact", "جهة اتصال جديدة"],
+    search_contacts: ["Search name, email or phone", "ابحث بالاسم أو الإيميل أو الموبايل"],
+    country: ["Country", "الدولة"],
+    organization: ["Organization", "جهة العمل"],
+    notes: ["Notes", "ملاحظات"],
+    phone: ["Phone", "الموبايل"],
+    email: ["Email", "الإيميل"],
+    c_title: ["Title", "اللقب"],
+    no_contacts: ["Nobody matches.", "مفيش نتايج."],
+    loading_contacts: ["Loading contacts", "بيتحمّلوا"],
+    checkin_search: ["Type the code, name or phone", "اكتب الكود أو الاسم أو الموبايل"],
+    checkin_do: ["Check in", "تسجيل حضور"],
+    checked: ["Checked in", "اتسجل حضوره"],
+    already_in: ["Already checked in", "مسجل حضوره بالفعل"],
+    checkin_none: ["Nobody matches that.", "مفيش حد بالبيانات دي."],
+    checkin_hint: ["Find the doctor, then press Check in", "دوّر على الدكتور وبعدين اضغط تسجيل حضور"],
+    event_shared: ["Payment accounts are shared across all your events. This page shows the ones linked to this event.", "حسابات الدفع مشتركة بين كل مؤتمراتك. الصفحة دي بتعرض اللي مربوط بالمؤتمر ده."],
+    write_note: ["Changes save straight to your live data.", "التعديلات بتتحفظ على بياناتك الحقيقية."]
+  });
   function t(k) { var v = D[k]; return v ? (lang === "ar" ? v[1] : v[0]) : k; }
   function applyLang() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }
 
-  /* ---------- read-only guard: only the program tables may be written ---------- */
-  var WRITABLE = { reg_program_sessions: 1, reg_program_halls: 1, reg_program_tracks: 1, reg_program_speakers: 1 };
+  /* ---------- write guard: this page writes only the tables its own screens own ---------- */
+  var WRITABLE = {
+    reg_program_sessions: 1, reg_program_halls: 1, reg_program_tracks: 1, reg_program_speakers: 1,
+    reg_events: 1, reg_packages: 1, reg_payment_accounts: 1, reg_contacts: 1, reg_registrations: 1
+  };
   function guardReadOnly(client) {
     var origFrom = client.from.bind(client);
     client.from = function (table) {
@@ -467,7 +589,7 @@ html[dir="rtl"] td.act{text-align:left}
 
   /* ---------- data ---------- */
   function loadEvents() {
-    sb.from("reg_events").select("id,slug,title_en,title_ar,start_at,end_at,location_en,published,currency").order("start_at", { ascending: false }).then(function (r) {
+    sb.from("reg_events").select("*").order("start_at", { ascending: false }).then(function (r) {
       EVENTS = r.data || [];
       if (!EVENTS.length) { document.getElementById("root").innerHTML = '<div class="loading">' + esc(t("no_event")) + "</div>"; return; }
       var saved = null, qs = null;
@@ -491,7 +613,7 @@ html[dir="rtl"] td.act{text-align:left}
       sb.from("reg_program_speakers").select("*").eq("event_id", id).order("name"),
       sb.from("reg_registrations").select("*").eq("event_id", id).order("created_at", { ascending: false }),
       sb.from("reg_packages").select("*").eq("event_id", id).order("sort_order"),
-      sb.from("reg_payment_accounts").select("id,type,active").eq("active", true),
+      sb.from("reg_payment_accounts").select("*").order("sort_order"),
       sb.from("reg_contacts").select("id", { count: "exact", head: true })
     ]).then(function (res) {
       SESS = res[0].data || []; HALLS = res[1].data || []; TRACKS = res[2].data || []; SPKS = res[3].data || [];
@@ -561,7 +683,11 @@ html[dir="rtl"] td.act{text-align:left}
       '<div class="grp">' + esc(t("registrations")) + "</div>" +
       navItem(t("all_regs"), "registrations", VIEW === "registrations", REGS.length) +
       navItem(t("onsite"), "onsite", VIEW === "onsite") +
-      navItem(t("setup"), "setup", VIEW === "setup") +
+      '<div class="grp">' + esc(t("setup")) + "</div>" +
+      navItem(t("ev_details"), "setup", VIEW === "setup" && !SUB) +
+      navItem(t("packages"), "setup/packages", VIEW === "setup" && SUB === "packages", PKGS.length) +
+      navItem(t("payments"), "setup/payments", VIEW === "setup" && SUB === "payments", PAYMENTS.length) +
+      navItem(t("contacts_"), "setup/contacts", VIEW === "setup" && SUB === "contacts", CONTACTS) +
       "</nav>" +
       '<div class="foot"><div class="av">' + esc(((ME && ME.name) || "?").slice(0, 2).toUpperCase()) + '</div><div class="who">' + esc((ME && ME.name) || "") + "<small>" + esc(ME && ME.role === "admin" ? "Owner" : "Staff") + "</small></div></div>" +
       "</aside>" +
@@ -1159,8 +1285,7 @@ html[dir="rtl"] td.act{text-align:left}
         '<div class="st2 ' + esc(r.status) + '">' + esc(statusText(r.status)) + "</div>" +
         '<div class="go">›</div></div>';
     }).join("") : '<div class="empty sm">—</div>') + "</div>" + pager(rows.length, RF.page, per);
-    var head = pageHead(t("all_regs"), num(rows.length) + " / " + num(REGS.length) + " · " + esc(t("regs_note")),
-      '<a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("opens_admin")) + "</a>");
+    var head = pageHead(t("all_regs"), num(rows.length) + " / " + num(REGS.length) + " · " + esc(t("regs_note")), "");
     return head + kp + '<div class="card">' + tb + body + "</div>";
   }
 
@@ -1196,7 +1321,76 @@ html[dir="rtl"] td.act{text-align:left}
       '<p class="muted2">' + esc(t("regs_note")) + "</p>", { wide: true });
   }
 
-  /* ---------- on site ---------- */
+  /* ---------- write helpers ---------- */
+  function toast(msg, bad) {
+    var el = document.getElementById("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
+    el.className = "toast" + (bad ? " bad" : "");
+    el.textContent = msg;
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.className = "toast hide"; }, 2800);
+  }
+  function save(table, patch, id) {
+    var q = id ? sb.from(table).update(patch).eq("id", id) : sb.from(table).insert(patch).select().single();
+    return q.then(function (r) {
+      if (r.error) { toast(t("save_err") + ": " + r.error.message, true); return null; }
+      toast(t("saved"));
+      return r.data || true;
+    });
+  }
+  function val(id) { var el = $(id); if (!el) return ""; return el.type === "checkbox" ? !!el.checked : String(el.value).trim(); }
+  function ini(n) {
+    var parts = String(n || "").trim().split(/\s+/);
+    return ((parts[0] || "?").charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : "")).toUpperCase();
+  }
+  function toLocalVal(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  function fromLocalVal(v) { return v ? new Date(v).toISOString() : null; }
+  function card(title, body, right) {
+    return '<div class="card"><div class="hd"><h3>' + esc(title) + "</h3>" + (right ? '<div class="right">' + right + "</div>" : "") + '</div><div class="bd">' + body + "</div></div>";
+  }
+  function switchRow(id, label, on) {
+    return '<label class="sw"><span>' + esc(label) + '</span><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + "></label>";
+  }
+  function curList(cur) {
+    var L = [{ v: "EGP", l: "EGP · جنيه" }, { v: "USD", l: "USD · دولار" }, { v: "EUR", l: "EUR · يورو" }];
+    if (cur && !L.some(function (x) { return x.v === cur; })) L.push({ v: cur, l: cur });
+    return L;
+  }
+
+  /* ---------- on site: check-in ---------- */
+  function ckMatches() {
+    var q = norm(CK.q);
+    if (!q) return [];
+    return REGS.filter(function (r) {
+      return norm([r.code, r.name, r.phone, r.email].join(" ")).indexOf(q) > -1;
+    }).slice(0, 8);
+  }
+  function renderCheckin() {
+    var box = $("ck-list");
+    if (!box) return;
+    var list = ckMatches();
+    if (!CK.q) { box.innerHTML = '<div class="empty sm">' + esc(t("checkin_search")) + "</div>"; return; }
+    box.innerHTML = list.length ? list.map(function (r) {
+      var done = r.status === "attended" || !!r.attended_at;
+      return '<div class="ckrow"><div class="ini">' + esc(ini(r.name)) + "</div>" +
+        '<div class="nm" style="flex:1;min-width:0"><b>' + esc(((r.title ? r.title + " " : "") + r.name).trim()) + "</b><span>" + esc(r.code) + " · " + esc(pkgName(r.package_id)) + "</span></div>" +
+        (done
+          ? '<span class="pill green">✓ ' + esc(t("checked")) + "</span>"
+          : '<button class="btn btn-sm" data-ck="' + esc(r.id) + '">' + esc(t("checkin_do")) + "</button>") +
+        "</div>";
+    }).join("") : '<div class="empty sm">' + esc(t("checkin_none")) + "</div>";
+  }
+  function checkIn(id) {
+    save("reg_registrations", { status: "attended", attended_at: new Date().toISOString() }, id).then(function (ok) {
+      if (ok) loadEventData();
+    });
+  }
+
   function onsiteView() {
     var attended = REGS.filter(function (r) { return r.status === "attended"; }).length;
     var walkin = REGS.filter(function (r) { return r.source === "walkin"; }).length;
@@ -1209,30 +1403,361 @@ html[dir="rtl"] td.act{text-align:left}
       '<div class="kpi"><div class="lab">' + esc(t("unpaid")) + '</div><div class="val">' + num(unpaid) + "</div></div></div>";
     var recent = REGS.filter(function (r) { return r.attended_at; }).slice(0, 12);
     var list = recent.length ? recent.map(function (r) {
-      return '<div class="tl"><div class="tm">' + esc(dt(r.attended_at)) + '</div><div class="tc"><b>' + esc(r.name) + "</b><span>" + esc(pkgName(r.package_id)) + "</span></div></div>";
+      return '<div class="tl"><div class="tm">' + esc(dt(r.attended_at)) + '</div><div class="tc"><b>' + esc(r.name) + "</b><span>" + esc(pkgName(r.package_id)) + " · " + esc(r.code) + "</span></div></div>";
     }).join("") : '<div class="empty sm">—</div>';
-    var head = pageHead(t("onsite"), esc(t("regs_note")), '<a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("checkin")) + " ↗</a>");
-    return head + tiles + '<div class="card"><div class="hd"><h3>' + esc(t("checked_in")) + "</h3></div><div class=\"bd tight\">" + list + "</div></div>";
+    var head = pageHead(t("onsite"), esc(t("checkin_hint")), "");
+    var search = '<div class="card"><div class="hd"><h3>' + esc(t("checkin")) + '</h3></div><div class="bd"><input id="ck-q" class="inp" style="width:100%" autocomplete="off" placeholder="' + esc(t("checkin_search")) + '" value="' + esc(CK.q) + '"></div><div id="ck-list" class="bd tight">' + '<div class="empty sm">' + esc(t("checkin_search")) + "</div>" + "</div></div>";
+    return head + tiles + search + '<div class="card" style="margin-top:16px"><div class="hd"><h3>' + esc(t("checked_in")) + '</h3></div><div class="bd tight">' + list + "</div></div>";
   }
 
-  /* ---------- setup ---------- */
+  /* ---------- setup: event details ---------- */
   function setupView() {
-    var pk = PKGS.length ? PKGS.map(function (p) {
-      return '<div class="tl"><div class="tm">' + num(p.price) + "</div><div class=\"tc\"><b>" + esc(p.name_en) + "</b><span>" + esc(p.currency || EV.currency) + "</span></div></div>";
-    }).join("") : '<div class="empty sm">—</div>';
-    var info = '<div class="kpis">' +
-      '<div class="kpi"><div class="lab">' + esc(t("event")) + '</div><div class="val" style="font-size:16px">' + esc(EV.title_en || EV.slug) + '</div><div class="note">' + esc(dt(EV.start_at)) + "</div></div>" +
-      '<div class="kpi"><div class="lab">' + esc(t("setup_packages")) + '</div><div class="val">' + num(PKGS.length) + '</div></div>' +
-      '<div class="kpi"><div class="lab">' + esc(t("setup_payments")) + '</div><div class="val">' + num(PAYMENTS.length) + '</div></div>' +
-      '<div class="kpi"><div class="lab">' + esc(t("contacts")) + '</div><div class="val">' + num(CONTACTS) + '</div></div></div>';
-    var head = pageHead(t("setup"), esc(t("setup_note")), '<a class="btn" href="' + EXISTING_ADMIN + '">' + esc(t("open_old_admin")) + " ↗</a>");
-    return head + info + '<div class="cols"><div class="card"><div class="hd"><h3>' + esc(t("setup_packages")) + '</h3></div><div class="bd tight">' + pk + "</div></div>" +
-      '<div class="card"><div class="hd"><h3>' + esc(t("setup_note_title")) + '</h3></div><div class="bd"><p class="muted" style="font-size:13px;line-height:1.6;margin:0">' + esc(t("setup_note_body")) + "</p></div></div></div>";
+    var cur = EV.currency || "EGP";
+    var link = location.origin + "/event.html?e=" + encodeURIComponent(EV.slug || "");
+    var head = pageHead(t("ev_details"), esc(t("ev_details_note")), '<button class="btn" id="ev-save">' + esc(t("save_changes")) + "</button>");
+
+    var idCard = card(t("identity"),
+      field(t("title_ar"), '<input id="s-title_ar" dir="rtl" value="' + esc(EV.title_ar || "") + '">') +
+      field(t("title_en"), '<input id="s-title_en" dir="ltr" value="' + esc(EV.title_en || "") + '">') +
+      field(t("slug"), '<input id="s-slug" dir="ltr" value="' + esc(EV.slug || "") + '"><div class="hint">' + esc(t("slug_hint")) + "</div>") +
+      field(t("desc_ar"), '<textarea id="s-description_ar" rows="4" dir="rtl">' + esc(EV.description_ar || "") + "</textarea>") +
+      field(t("desc_en"), '<textarea id="s-description_en" rows="4" dir="ltr">' + esc(EV.description_en || "") + "</textarea>"));
+
+    var whenCard = card(t("when_where"),
+      field(t("starts"), '<input id="s-start_at" type="datetime-local" value="' + esc(toLocalVal(EV.start_at)) + '">') +
+      field(t("ends"), '<input id="s-end_at" type="datetime-local" value="' + esc(toLocalVal(EV.end_at)) + '">') +
+      field(t("deadline"), '<input id="s-registration_deadline" type="datetime-local" value="' + esc(toLocalVal(EV.registration_deadline)) + '">') +
+      field(t("loc_ar"), '<input id="s-location_ar" dir="rtl" value="' + esc(EV.location_ar || "") + '">') +
+      field(t("loc_en"), '<input id="s-location_en" dir="ltr" value="' + esc(EV.location_en || "") + '">') +
+      field(t("map_url"), '<input id="s-map_url" dir="ltr" value="' + esc(EV.map_url || "") + '">'));
+
+    var moneyCard = card(t("money_contact"),
+      field(t("currency"), '<select id="s-currency">' + options(curList(cur), cur) + "</select>") +
+      field(t("contact_email"), '<input id="s-contact_email" dir="ltr" value="' + esc(EV.contact_email || "") + '">') +
+      field(t("admin_email"), '<input id="s-admin_email" dir="ltr" value="' + esc(EV.admin_email || "") + '">') +
+      field(t("pay_whatsapp"), '<input id="s-payment_whatsapp" dir="ltr" value="' + esc(EV.payment_whatsapp || "") + '">') +
+      field(t("pay_note_ar"), '<textarea id="s-payment_note_ar" rows="2" dir="rtl">' + esc(EV.payment_note_ar || "") + "</textarea>") +
+      field(t("pay_note_en"), '<textarea id="s-payment_note_en" rows="2" dir="ltr">' + esc(EV.payment_note_en || "") + "</textarea>"));
+
+    var visCard = card(t("visibility"),
+      switchRow("s-published", t("published"), !!EV.published) +
+      switchRow("s-registration_open", t("reg_open"), !!EV.registration_open) +
+      switchRow("s-show_prices", t("show_prices"), !!EV.show_prices) +
+      switchRow("s-show_payment", t("show_payment"), !!EV.show_payment) +
+      switchRow("s-show_countdown", t("show_countdown"), !!EV.show_countdown) +
+      '<p class="muted" style="font-size:12.5px;margin:12px 0 0">' + esc(t("write_note")) + "</p>");
+
+    var linkCard = card(t("public_link"),
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="s-link" class="inp" style="flex:1" readonly dir="ltr" value="' + esc(link) + '">' +
+      '<button class="btn btn-sm" id="s-copy">' + esc(t("copy")) + '</button><a class="btn btn-sm" target="_blank" rel="noopener" href="' + esc(link) + '">' + esc(t("open_form")) + "</a></div>");
+
+    return head + '<div class="cols"><div class="stack">' + idCard + whenCard + "</div><div class=\"stack\">" + visCard + moneyCard + linkCard + "</div></div>";
+  }
+
+  function saveEvent() {
+    var o = {
+      title_ar: val("s-title_ar"), title_en: val("s-title_en"),
+      slug: String(val("s-slug")).toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+      description_ar: val("s-description_ar"), description_en: val("s-description_en"),
+      start_at: fromLocalVal(val("s-start_at")), end_at: fromLocalVal(val("s-end_at")),
+      registration_deadline: fromLocalVal(val("s-registration_deadline")),
+      location_ar: val("s-location_ar"), location_en: val("s-location_en"), map_url: val("s-map_url"),
+      currency: val("s-currency"), contact_email: val("s-contact_email"), admin_email: val("s-admin_email"),
+      payment_whatsapp: val("s-payment_whatsapp"), payment_note_ar: val("s-payment_note_ar"), payment_note_en: val("s-payment_note_en"),
+      published: val("s-published"), registration_open: val("s-registration_open"),
+      show_prices: val("s-show_prices"), show_payment: val("s-show_payment"), show_countdown: val("s-show_countdown")
+    };
+    if (!o.slug) { toast(t("slug"), true); return; }
+    var btn = $("ev-save");
+    if (btn) btn.disabled = true;
+    save("reg_events", o, EV.id).then(function (ok) {
+      if (btn) btn.disabled = false;
+      if (!ok) return;
+      for (var k in o) EV[k] = o[k];
+      for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].id === EV.id) EVENTS[i] = EV;
+      render();
+    });
+  }
+
+  /* ---------- setup: packages ---------- */
+  function packagesView() {
+    var head = pageHead(t("packages"), esc(t("packages_note")), '<button class="btn" id="pk-add">+ ' + esc(t("add_package")) + "</button>");
+    var list = PKGS.length ? PKGS.map(function (p) { return pkgCard(p); }).join("") : '<div class="card"><div class="bd"><div class="empty">' + esc(t("no_packages")) + "</div></div></div>";
+    return head + '<div class="stack">' + list + "</div>";
+  }
+  function pkgCard(p) {
+    var cur = p.currency || EV.currency || "EGP";
+    return '<div class="pkg" data-pkg="' + esc(p.id) + '">' +
+      '<div class="ph"><b>' + esc(p.name_en || p.name_ar || t("new_package")) + '</b><span class="tag">' + esc(num(p.price) + " " + cur) + "</span>" +
+      '<div class="right"><button class="btn btn-sm" data-pksave="' + esc(p.id) + '">' + esc(t("save")) + '</button><button class="btn btn-sm btn-ghost" data-pkdel="' + esc(p.id) + '">' + esc(t("del")) + "</button></div></div>" +
+      '<div class="frm">' +
+      field(t("name") + " (EN)", '<input data-f="name_en" dir="ltr" value="' + esc(p.name_en || "") + '">') +
+      field(t("name") + " (AR)", '<input data-f="name_ar" dir="rtl" value="' + esc(p.name_ar || "") + '">') +
+      field(t("price"), '<input data-f="price" type="number" min="0" value="' + esc(p.price == null ? 0 : p.price) + '">') +
+      field(t("currency"), '<select data-f="currency">' + options(curList(cur), cur) + "</select>") +
+      field(t("seats"), '<input data-f="capacity" type="number" min="0" value="' + (p.capacity == null ? "" : esc(p.capacity)) + '">') +
+      field(t("order"), '<input data-f="sort_order" type="number" value="' + esc(p.sort_order || 0) + '">') +
+      '<div class="full">' + field(t("desc_en"), '<input data-f="desc_en" dir="ltr" value="' + esc(p.desc_en || "") + '">') + "</div>" +
+      '<div class="full">' + field(t("desc_ar"), '<input data-f="desc_ar" dir="rtl" value="' + esc(p.desc_ar || "") + '">') + "</div>" +
+      field(t("features_en"), '<textarea data-f="features_en" rows="3" dir="ltr">' + esc(p.features_en || "") + "</textarea>") +
+      field(t("features_ar"), '<textarea data-f="features_ar" rows="3" dir="rtl">' + esc(p.features_ar || "") + "</textarea>") +
+      '<div class="full"><label class="sw"><span>' + esc(t("active")) + '</span><input data-f="active" type="checkbox"' + (p.active ? " checked" : "") + "></label></div>" +
+      "</div></div>";
+  }
+  function savePkg(id) {
+    var box = document.querySelector('[data-pkg="' + id + '"]');
+    if (!box) return;
+    var o = {};
+    Array.prototype.forEach.call(box.querySelectorAll("[data-f]"), function (el) {
+      var k = el.getAttribute("data-f");
+      if (el.type === "checkbox") o[k] = el.checked;
+      else if (k === "price") o[k] = Number(el.value) || 0;
+      else if (k === "capacity") o[k] = el.value === "" ? null : Number(el.value) || 0;
+      else if (k === "sort_order") o[k] = Number(el.value) || 0;
+      else o[k] = String(el.value).trim();
+    });
+    save("reg_packages", o, id).then(function (ok) { if (ok) loadEventData(); });
+  }
+  function addPkg() {
+    save("reg_packages", { event_id: EV.id, name_en: "New package", price: 0, currency: EV.currency || "EGP", sort_order: PKGS.length, active: true })
+      .then(function (ok) { if (ok) loadEventData(); });
+  }
+  function delPkg(id) {
+    if (!confirm(t("delete_q"))) return;
+    sb.from("reg_packages").delete().eq("id", id).then(function (r) {
+      if (r.error) { toast(r.error.message, true); return; }
+      toast(t("saved"));
+      loadEventData();
+    });
+  }
+
+  /* ---------- setup: payment accounts ---------- */
+  var PT = {
+    bank: ["Bank account", "حساب بنكي"],
+    wallet: ["E-wallet", "محفظة إلكترونية"],
+    instapay: ["InstaPay", "إنستا باي"],
+    cash: ["Cash", "نقداً"]
+  };
+  var PF = {
+    bank: [["holder", "Account holder", "اسم صاحب الحساب"], ["bank", "Bank name", "اسم البنك"], ["branch", "Branch", "الفرع"], ["account", "Account number", "رقم الحساب"], ["iban", "IBAN", "IBAN"], ["swift", "SWIFT", "SWIFT"]],
+    wallet: [["holder", "Name", "الاسم"], ["number", "Wallet number", "رقم المحفظة"]],
+    instapay: [["holder", "Name", "الاسم"], ["number", "InstaPay address", "عنوان إنستا باي"], ["link", "Payment link", "رابط الدفع"]],
+    cash: [["note_en", "Instructions (EN)", "Instructions"], ["note_ar", "Instructions (AR)", "التعليمات"]]
+  };
+  function payType(tp) { var p = PT[tp] || [tp, tp]; return lang === "ar" ? p[1] : p[0]; }
+  function payLinked() {
+    return PAYMENTS.filter(function (m) { return (m.event_ids || []).indexOf(EV.id) > -1; });
+  }
+  function paymentsView() {
+    var add = '<div class="hd-add">' + Object.keys(PT).map(function (tp) {
+      return '<button class="btn btn-sm" data-padd="' + tp + '">+ ' + esc(payType(tp)) + "</button>";
+    }).join(" ") + "</div>";
+    var head = pageHead(t("payments"), esc(t("payments_note")), "");
+    var list = payLinked();
+    var body = list.length ? list.map(function (m, i) { return payCard(m, i, list.length); }).join("") : '<div class="card"><div class="bd"><div class="empty">' + esc(t("no_payments")) + "</div></div></div>";
+    return head + '<div class="card" style="margin-bottom:16px"><div class="bd" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="muted" style="font-size:12.5px">' + esc(t("account_type")) + ":</span>" + add + "</div></div>" + '<div class="stack">' + body + "</div>" +
+      '<p class="muted" style="font-size:12.5px;margin-top:14px">' + esc(t("event_shared")) + "</p>";
+  }
+  function payCard(m, i, n) {
+    var d = m.data || {};
+    var fl = PF[m.type] || [];
+    var cur = d.currency || EV.currency || "EGP";
+    return '<div class="pay" data-pay="' + esc(m.id) + '">' +
+      '<div class="ph"><b>' + esc(payType(m.type)) + '</b><span class="tag">' + esc((d.number || d.account || d.holder || "").toString().slice(0, 34) || "—") + "</span>" +
+      '<div class="right">' +
+      '<label class="sw mini"><input data-pa type="checkbox"' + (m.active ? " checked" : "") + "><span>" + esc(t("active")) + "</span></label>" +
+      '<button class="btn btn-sm btn-ghost" data-pmv="' + esc(m.id) + '" data-dir="-1"' + (i === 0 ? " disabled" : "") + ">▲</button>" +
+      '<button class="btn btn-sm btn-ghost" data-pmv="' + esc(m.id) + '" data-dir="1"' + (i === n - 1 ? " disabled" : "") + ">▼</button>" +
+      '<button class="btn btn-sm" data-psave="' + esc(m.id) + '">' + esc(t("save")) + "</button>" +
+      '<button class="btn btn-sm btn-ghost" data-pdel="' + esc(m.id) + '">' + esc(t("remove")) + "</button>" +
+      "</div></div>" +
+      '<div class="frm">' +
+      field(t("title_en"), '<input data-pd="title_en" dir="ltr" value="' + esc(d.title_en || "") + '">') +
+      field(t("title_ar"), '<input data-pd="title_ar" dir="rtl" value="' + esc(d.title_ar || "") + '">') +
+      fl.map(function (x) {
+        if (x[0] === "currency") return field(t("currency"), '<select data-pd="currency">' + options(curList(cur), cur) + "</select>");
+        var lab = lang === "ar" ? x[2] : x[1];
+        return field(lab, '<input data-pd="' + esc(x[0]) + '" value="' + esc(d[x[0]] || "") + '">');
+      }).join("") +
+      (m.type === "bank" ? field(t("currency"), '<select data-pd="currency">' + options(curList(cur), cur) + "</select>") : "") +
+      '<div class="full"><div class="lbl2">' + esc(t("linked_events")) + "</div>" +
+      EVENTS.map(function (e) {
+        var on = (m.event_ids || []).indexOf(e.id) > -1;
+        return '<label class="chk"><input type="checkbox" data-pev="' + esc(e.id) + '"' + (on ? " checked" : "") + "><span>" + esc((lang === "ar" && e.title_ar) ? e.title_ar : (e.title_en || e.slug)) + "</span></label>";
+      }).join("") + "</div>" +
+      "</div></div>";
+  }
+  function savePay(id) {
+    var box = document.querySelector('[data-pay="' + id + '"]');
+    if (!box) return;
+    var d = {};
+    Array.prototype.forEach.call(box.querySelectorAll("[data-pd]"), function (el) { d[el.getAttribute("data-pd")] = String(el.value).trim(); });
+    var ids = [];
+    Array.prototype.forEach.call(box.querySelectorAll("[data-pev]"), function (el) { if (el.checked) ids.push(el.getAttribute("data-pev")); });
+    var activeEl = box.querySelector("[data-pa]");
+    save("reg_payment_accounts", { data: d, active: activeEl ? activeEl.checked : true, event_ids: ids }, id).then(function (ok) { if (ok) loadEventData(); });
+  }
+  function addPay(tp) {
+    save("reg_payment_accounts", { type: tp, data: {}, active: true, event_ids: [EV.id], sort_order: PAYMENTS.length })
+      .then(function (ok) { if (ok) loadEventData(); });
+  }
+  function delPay(id) {
+    if (!confirm(t("remove") + "?")) return;
+    sb.from("reg_payment_accounts").delete().eq("id", id).then(function (r) {
+      if (r.error) { toast(r.error.message, true); return; }
+      toast(t("saved"));
+      loadEventData();
+    });
+  }
+  function movePay(id, dir) {
+    var list = payLinked();
+    var i = -1;
+    for (var k = 0; k < list.length; k++) if (list[k].id === id) i = k;
+    var j = i + Number(dir);
+    if (i < 0 || j < 0 || j >= list.length) return;
+    var a = list[i], b = list[j];
+    var sa = a.sort_order || i, sbv = b.sort_order || j;
+    Promise.all([
+      sb.from("reg_payment_accounts").update({ sort_order: sbv }).eq("id", a.id),
+      sb.from("reg_payment_accounts").update({ sort_order: sa }).eq("id", b.id)
+    ]).then(function () { loadEventData(); });
+  }
+
+  /* ---------- setup: contacts ---------- */
+  function ctMatches() {
+    var q = norm(CT.q);
+    return CT.list.filter(function (c) {
+      if (CT.country && c.country !== CT.country) return false;
+      if (!q) return true;
+      return norm([c.name, c.email, c.phone, c.organization].join(" ")).indexOf(q) > -1;
+    });
+  }
+  function loadContacts() {
+    var box = $("ct-list");
+    if (box) box.innerHTML = '<div class="empty sm">' + esc(t("loading_contacts")) + "…</div>";
+    sb.from("reg_contacts").select("*").order("created_at", { ascending: false }).limit(3000).then(function (r) {
+      if (r.error) { toast(r.error.message, true); return; }
+      CT.list = r.data || [];
+      CT.loaded = true;
+      CONTACTS = CT.list.length;
+      renderContacts();
+    });
+  }
+  function renderContacts() {
+    var box = $("ct-list");
+    if (!box) return;
+    var list = ctMatches();
+    var n = $("ct-n");
+    if (n) n.textContent = num(list.length);
+    if (!CT.loaded) { box.innerHTML = '<div class="empty sm">' + esc(t("loading_contacts")) + "…</div>"; return; }
+    box.innerHTML = list.length ? list.slice(0, 250).map(function (c) {
+      return '<div class="ctrow" data-ct="' + esc(c.id) + '"><div class="ini">' + esc(ini(c.name)) + "</div>" +
+        '<div class="nm"><b>' + esc(((c.title ? c.title + " " : "") + (c.name || "")).trim() || "—") + "</b><span>" + esc(c.organization || "") + "</span></div>" +
+        '<div class="em">' + esc(c.email || "—") + "</div>" +
+        '<div class="em">' + esc(c.phone || "—") + "</div>" +
+        '<div class="co">' + esc(c.country || "—") + "</div></div>";
+    }).join("") : '<div class="empty sm">' + esc(t("no_contacts")) + "</div>";
+  }
+  function contactsView() {
+    var head = pageHead(t("contacts_"), esc(t("contacts_note")), '<button class="btn" id="ct-add">+ ' + esc(t("add_contact")) + "</button>");
+    var box = '<div class="card"><div class="bd" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+      '<input id="ct-q" class="inp" style="flex:1;min-width:220px" autocomplete="off" placeholder="' + esc(t("search_contacts")) + '" value="' + esc(CT.q) + '">' +
+      '<span class="pill grey" id="ct-n">' + num(CT.loaded ? ctMatches().length : CONTACTS) + "</span></div>" +
+      '<div id="ct-list" class="bd tight"></div></div>';
+    return head + box;
+  }
+  function contactDrawer(id) {
+    var c = null;
+    for (var i = 0; i < CT.list.length; i++) if (CT.list[i].id === id) c = CT.list[i];
+    var body = '<div class="frm">' +
+      field(t("name"), '<input id="c-name" value="' + esc(c ? c.name || "" : "") + '">') +
+      field(t("c_title"), '<input id="c-title" value="' + esc(c ? c.title || "" : "") + '">') +
+      field(t("email"), '<input id="c-email" dir="ltr" value="' + esc(c ? c.email || "" : "") + '">') +
+      field(t("phone"), '<input id="c-phone" dir="ltr" value="' + esc(c ? c.phone || "" : "") + '">') +
+      field(t("country"), '<input id="c-country" value="' + esc(c ? c.country || "" : "") + '">') +
+      field(t("organization"), '<input id="c-org" value="' + esc(c ? c.organization || "" : "") + '">') +
+      '<div class="full">' + field(t("notes"), '<textarea id="c-notes" rows="3">' + esc(c ? c.notes || "" : "") + "</textarea>") + "</div></div>" +
+      '<div class="drw-ft"><button class="btn" id="c-cancel">' + esc(t("cancel")) + "</button>" +
+      (c ? '<button class="btn" id="c-del">' + esc(t("del")) + "</button>" : "") +
+      '<button class="btn btn-orange" id="c-save">' + esc(t("save")) + "</button></div>";
+    var d = drawer(c ? (((c.title ? c.title + " " : "") + c.name).trim()) : t("new_contact"), body, { wide: true });
+    d.el.querySelector("#c-cancel").onclick = d.close;
+    d.el.querySelector("#c-save").onclick = function () {
+      var o = {
+        name: String(d.el.querySelector("#c-name").value).trim(),
+        title: String(d.el.querySelector("#c-title").value).trim(),
+        email: String(d.el.querySelector("#c-email").value).trim().toLowerCase(),
+        phone: String(d.el.querySelector("#c-phone").value).trim(),
+        country: String(d.el.querySelector("#c-country").value).trim(),
+        organization: String(d.el.querySelector("#c-org").value).trim(),
+        notes: String(d.el.querySelector("#c-notes").value).trim()
+      };
+      if (!o.name && !o.email && !o.phone) { toast(t("name") + " / " + t("email") + " / " + t("phone"), true); return; }
+      if (!c) o.source = "manual";
+      save("reg_contacts", o, c ? c.id : null).then(function (ok) { if (ok) { d.close(); loadContacts(); } });
+    };
+    if (c) d.el.querySelector("#c-del").onclick = function () {
+      if (!confirm(t("delete_q"))) return;
+      sb.from("reg_contacts").delete().eq("id", c.id).then(function (r) {
+        if (r.error) { toast(r.error.message, true); return; }
+        toast(t("saved"));
+        d.close();
+        loadContacts();
+      });
+    };
+  }
+
+  /* ---------- wiring for the screens above ---------- */
+  function wireSetup() {
+    if (VIEW === "onsite") {
+      on("#ck-q", "input", debounce(function (e) { CK.q = e.target.value; renderCheckin(); }, 180));
+      var ckl = $("ck-list");
+      if (ckl) ckl.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-ck]") : null;
+        if (btn) checkIn(btn.getAttribute("data-ck"));
+      });
+      renderCheckin();
+    }
+    if (VIEW === "setup" && !SUB) {
+      on("#ev-save", "click", saveEvent);
+      on("#s-copy", "click", function () {
+        var el = $("s-link");
+        if (!el) return;
+        el.select();
+        try { document.execCommand("copy"); toast(t("copied")); } catch (err) { toast(t("copy"), true); }
+      });
+    }
+    if (VIEW === "setup" && SUB === "packages") {
+      on("#pk-add", "click", addPkg);
+      onClickAll("[data-pksave]", function (e) { savePkg(e.currentTarget.getAttribute("data-pksave")); });
+      onClickAll("[data-pkdel]", function (e) { delPkg(e.currentTarget.getAttribute("data-pkdel")); });
+    }
+    if (VIEW === "setup" && SUB === "payments") {
+      onClickAll("[data-padd]", function (e) { addPay(e.currentTarget.getAttribute("data-padd")); });
+      onClickAll("[data-psave]", function (e) { savePay(e.currentTarget.getAttribute("data-psave")); });
+      onClickAll("[data-pdel]", function (e) { delPay(e.currentTarget.getAttribute("data-pdel")); });
+      onClickAll("[data-pmv]", function (e) { movePay(e.currentTarget.getAttribute("data-pmv"), e.currentTarget.getAttribute("data-dir")); });
+    }
+    if (VIEW === "setup" && SUB === "contacts") {
+      if (!CT.loaded) loadContacts(); else renderContacts();
+      on("#ct-q", "input", debounce(function (e) { CT.q = e.target.value; renderContacts(); }, 200));
+      on("#ct-add", "click", function () { contactDrawer(null); });
+      var ctl = $("ct-list");
+      if (ctl) ctl.addEventListener("click", function (e) {
+        var row = e.target.closest ? e.target.closest("[data-ct]") : null;
+        if (row) contactDrawer(row.getAttribute("data-ct"));
+      });
+    }
   }
 
   /* ---------- render + wiring ---------- */
   function render() {
-    var body = VIEW === "program" ? programView() : VIEW === "registrations" ? regsView() : VIEW === "onsite" ? onsiteView() : VIEW === "setup" ? setupView() : overviewView();
+    var body;
+    if (VIEW === "program") body = programView();
+    else if (VIEW === "registrations") body = regsView();
+    else if (VIEW === "onsite") body = onsiteView();
+    else if (VIEW === "setup") body = SUB === "packages" ? packagesView() : SUB === "payments" ? paymentsView() : SUB === "contacts" ? contactsView() : setupView();
+    else body = overviewView();
     shell(body);
   }
 
@@ -1240,6 +1765,7 @@ html[dir="rtl"] td.act{text-align:left}
   function onClickAll(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { el.addEventListener("click", fn); }); }
 
   function wireScreen() {
+    wireSetup();
     if (VIEW === "program" && SUB === "sessions") {
       on("#f-day", "change", function (e) { F.day = e.target.value; F.page = 0; render(); });
       on("#f-hall", "change", function (e) { F.hall = e.target.value; F.page = 0; render(); });
