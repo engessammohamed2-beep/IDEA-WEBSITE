@@ -57,7 +57,7 @@ window.rgOpenPreview=function(){window.open('event.html?e='+encodeURIComponent(E
 window.rgNew=async function(){
   var slug='event-'+Date.now().toString(36);
   var fields=MED_TEMPLATE.slice();
-  var r=await sb.from('reg_events').insert({slug:slug,title_en:'New event',form_fields:fields}).select().single();
+  var r=await sb.from('reg_events').insert({slug:slug,title_en:'New event',form_fields:fields,published:true,registration_open:true}).select().single();
   if(r.error)return msg(r.error.message,true);
   EV=r.data;await loadRegAdmin();$('rg-select').value=r.data.id;pick();
 };
