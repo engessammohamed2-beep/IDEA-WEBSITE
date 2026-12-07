@@ -360,5 +360,45 @@ async function act(action){
 
 boot();
 </script>
+
+<script>
+(function(){
+  var W=null, SID=null;
+  function el(){ if(W&&document.body.contains(W))return W; W=document.createElement('div'); W.id='aqHost'; W.style.cssText='max-width:760px;margin:14px auto 60px;padding:0 12px'; document.body.appendChild(W); return W; }
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  async function sid(){ if(SID) return SID; var r=await sb.from('quiz_sessions').select('id').eq('slug',SLUG).limit(1); SID=(r.data&&r.data[0]&&r.data[0].id)||null; return SID; }
+  async function toggle(on){ var id=await sid(); if(!id) return; await sb.rpc('host_aq_enable',{p_session:id,p_token:TOKEN,p_on:on}); refresh(); }
+  async function act(id,status){ var s=await sid(); if(!s) return; await sb.rpc('host_aq_moderate',{p_session:s,p_token:TOKEN,p_aq:id,p_status:status}); refresh(); }
+  async function push(id){ var s=await sid(); if(!s) return; await sb.rpc('host_aq_push',{p_session:s,p_token:TOKEN,p_aq:id}); refresh(); }
+  function chip(st){ var c={pending:'#E8631E',approved:'#2f7d4f',hidden:'#7a7a7a'}[st]||'#555'; return '<span style="background:'+c+';color:#fff;border-radius:8px;padding:2px 8px;font-size:.72rem">'+st+'</span>'; }
+  function draw(st){
+    var box=el();
+    if(!st||st.error){ box.innerHTML=''; return; }
+    var qs=st.questions||[]; var on=!!st.aq_enabled;
+    var h='<div style="background:#16305c;border-radius:14px;padding:14px;color:#eaf1ff;font-size:.95rem">';
+    h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="font-size:1rem">أسئلة الجمهور</b>';
+    h+='<button id="aqTog" style="margin-inline-start:auto;background:'+(on?'#2f7d4f':'#7a7a7a')+';color:#fff;border:0;border-radius:9px;padding:7px 12px">'+(on?'مفعّل — اقفله':'مقفول — افتحه')+'</button></div>';
+    if(!on){ h+='<div style="opacity:.8">الجمهور مش شايف خانة الأسئلة. لما تفتحه هتظهر على موبايلات الحاضرين.</div>'; }
+    else if(!qs.length){ h+='<div style="opacity:.8">مفيش أسئلة لسه.</div>'; }
+    else{
+      h+=qs.map(function(q){
+        var who=q.anon?'بدون اسم':(q.author||'—'); var b='';
+        if(q.status!=='approved') b+='<button data-ap="'+esc(q.id)+'" style="background:#2f7d4f;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:.8rem">اعتماد</button> ';
+        if(q.status!=='hidden') b+='<button data-hd="'+esc(q.id)+'" style="background:#7a7a7a;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:.8rem">إخفاء</button> ';
+        b+='<button data-ps="'+esc(q.id)+'" style="background:#E8631E;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:.8rem">اعرضه على الشاشة</button>';
+        return '<div style="padding:9px 0;border-top:1px solid rgba(255,255,255,.12)"><div style="display:flex;gap:8px;align-items:center"><span style="opacity:.75;font-size:.8rem">'+esc(who)+'</span>'+chip(q.status)+'<span style="opacity:.75;font-size:.8rem">▲ '+q.votes+'</span></div><div style="margin:6px 0">'+esc(q.body)+'</div><div style="display:flex;gap:6px;flex-wrap:wrap">'+b+'</div></div>';
+      }).join('');
+    }
+    h+='</div>';
+    box.innerHTML=h;
+    var tg=box.querySelector('#aqTog'); if(tg) tg.onclick=function(){ toggle(!on); };
+    [].forEach.call(box.querySelectorAll('button[data-ap]'),function(x){x.onclick=function(){act(x.getAttribute('data-ap'),'approved');};});
+    [].forEach.call(box.querySelectorAll('button[data-hd]'),function(x){x.onclick=function(){act(x.getAttribute('data-hd'),'hidden');};});
+    [].forEach.call(box.querySelectorAll('button[data-ps]'),function(x){x.onclick=function(){push(x.getAttribute('data-ps'));};});
+  }
+  async function refresh(){ var s=await sid(); if(!s) return; var r=await sb.rpc('host_aq_list',{p_session:s,p_token:TOKEN}); draw(r.data); }
+  setTimeout(refresh,1500); setInterval(refresh,5000);
+})();
+</script>
 </body>
 </html>
