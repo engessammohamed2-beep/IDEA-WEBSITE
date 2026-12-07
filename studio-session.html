@@ -168,7 +168,7 @@ function renderQuestions(){
   h+='<textarea class="in" id="nq-opts" rows="3" placeholder="الاختيارات، كل اختيار في سطر"></textarea>';
   h+='<button class="btn dark" onclick="addQ()">+ سؤال جديد</button></div></div>';
   h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">';
-  h+='<a class="mini" href="quiz-admin.html">تقرير الجلسة</a><button class="mini" onclick="runoff()">تصويت فاصل</button><button class="mini" onclick="newCode()">كود دخول ٦ أرقام</button><button class="mini" onclick="setTab(\'report\')">تحميل Excel</button></div>';
+  h+='<button class="mini" onclick="setTab(\'report\')">تقرير الجلسة</button><button class="mini" onclick="runoff()">تصويت فاصل</button><button class="mini" onclick="newCode()">كود دخول ٦ أرقام</button><button class="mini" onclick="exportExcel()">تحميل Excel</button></div>';
   h+='</div>';
   document.getElementById('main').innerHTML=h;
 }
@@ -273,7 +273,7 @@ async function renderReport(){
   var ans=a.data||[];
   var byP={},corr={};
   ans.forEach(function(x){ byP[x.participant_id]=(byP[x.participant_id]||0)+1; if(x.is_correct) corr[x.participant_id]=(corr[x.participant_id]||0)+1; });
-  var out='<div class="card"><h3><span class="lbl">Report</span> التقرير <span style="margin-inline-start:auto;display:flex;gap:8px"><button class="mini" onclick="csv()">تحميل CSV</button><a class="mini" href="quiz-admin.html">Excel من الشاشة القديمة</a></span></h3>';
+  var out='<div class="card"><h3><span class="lbl">Report</span> التقرير <span style="margin-inline-start:auto;display:flex;gap:8px"><button class="mini" onclick="csv()">تحميل CSV</button><button class="mini" onclick="exportExcel()">تحميل Excel</button></span></h3>';
   if(!rows.length) out+='<div class="empty">مفيش مشاركين مسجلين في الجلسة دي.</div>';
   else{
     out+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr style="color:var(--muted);font-size:.78rem"><th style="text-align:start;padding:8px">الاسم</th><th style="padding:8px">إجابات</th><th style="padding:8px">صح</th></tr></thead><tbody>';
@@ -283,6 +283,35 @@ async function renderReport(){
   out+='</div>';
   document.getElementById('main').innerHTML=out;
   window._report={rows:rows,byP:byP,corr:corr};
+}
+async function exportExcel(){
+  var parts=(await sb.from('quiz_participants').select('*').eq('session_id',S.id)).data||[];
+  var answers=(await sb.from('quiz_answers').select('*').eq('session_id',S.id)).data||[];
+  var byP={};answers.forEach(function(a){(byP[a.participant_id]=byP[a.participant_id]||[]).push(a);});
+  var rows=parts.map(function(p){
+    var a=byP[p.id]||[],correct=a.filter(function(x){return x.is_correct;}).length;
+    return {'الاسم':p.name,'التليفون':p.phone,'التخصص':p.specialty,'الايميل':p.email,'عدد الإجابات الصح':correct,'عدد الأسئلة اللي جاوبها':a.length};
+  });
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'المشاركين');
+  var byQ={};answers.forEach(function(a){(byQ[a.question_id]=byQ[a.question_id]||[]).push(a);});
+  var qRows=QS.map(function(q,idx){
+    var qa=byQ[q.id]||[],total=qa.length;
+    var row={'م':idx+1,'السؤال':q.text,'النوع':TYPES[q.qtype]||q.qtype,'عدد الإجابات':total};
+    (q.options||[]).forEach(function(o){
+      var c=qa.filter(function(a){return String(a.answer_option_id||'').split(',').indexOf(o.id)>=0;}).length;
+      row[o.text||o.id]=total?(Math.round(c/total*100)+'% ('+c+')'):'0';
+    });
+    return row;
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(qRows),'الأسئلة');
+  var detail=answers.map(function(a){
+    var q=(QS.filter(function(x){return x.id===a.question_id;})[0]||{});
+    var p=(parts.filter(function(x){return x.id===a.participant_id;})[0]||{});
+    return {'المشارك':p.name||'','السؤال':q.text||'','الإجابة':a.answer_text||a.answer_option_id||'','صح':a.is_correct===null?'':(a.is_correct?'صح':'غلط'),'الوقت':a.created_at||''};
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(detail),'كل الإجابات');
+  XLSX.writeFile(wb,(S.title||'quiz')+'-results.xlsx');
 }
 function csv(){
   var r=window._report||{rows:[],byP:{},corr:{}};
@@ -337,5 +366,6 @@ async function dup(){
 }
 boot();
 </script>
+<script src="js/xlsx.full.min.js"></script>
 </body>
 </html>
