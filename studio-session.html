@@ -296,7 +296,7 @@ function renderSettings(){
   h+='<div style="display:grid;gap:10px;max-width:520px">';
   h+='<label>اسم الجلسة<input class="in" id="st-title" value="'+esc(S.title||'')+'"></label>';
   h+='<label>المحاضر<input class="in" id="st-doc" value="'+esc(S.doctor_name||'')+'"></label>';
-  h+='<div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">كود الدخول<input class="in" id="st-code" value="'+esc(S.code||'')+'" style="letter-spacing:3px;text-align:center"></label><button class="mini" onclick="document.getElementById(\'st-code\').value=newCodeVal()">كود جديد</button></div>';
+  h+='<div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">كود الدخول<input class="in" id="st-code" value="'+esc(S.code||'')+'" style="letter-spacing:3px;text-align:center"></label><button class="mini" onclick="newCode()">كود جديد</button></div>';
   h+='<label>الحالة<select class="in" id="st-status"><option value="draft"'+(S.status==='draft'?' selected':'')+'>مسودة</option><option value="live"'+(S.status==='live'?' selected':'')+'>شغالة</option><option value="ended"'+(S.status==='ended'?' selected':'')+'>خلصت</option></select></label>';
   h+='<button class="btn dark" onclick="saveSettings()">حفظ</button></div>';
   h+='<div style="margin-top:14px">';
