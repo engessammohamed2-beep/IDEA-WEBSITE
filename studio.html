@@ -225,7 +225,9 @@ function present(id){ var s=S.filter(function(x){return x.id===id;})[0]; if(!s) 
 async function dup(id){
   var src=S.filter(function(x){return x.id===id;})[0]; if(!src) return;
   var full=await sb.from('quiz_sessions').select('*').eq('id',id).single();
-  var d=full.data||{}; ['id','created_at','live_started_at','current_question_id','current_deadline'].forEach(function(k){delete d[k];});
+  var d=full.data||{}; ['id','created_at','live_started_at','current_question_id','current_deadline','host_token','host_token_2','current_aq_id'].forEach(function(k){delete d[k];});
+  d.host_token=Array.from(crypto.getRandomValues(new Uint8Array(8))).map(function(b){return ('0'+b.toString(16)).slice(-2);}).join('');
+  d.aq_enabled=false;
   d.title=(d.title||src.title||'جلسة')+' — نسخة'; d.slug=(src.slug||'session')+'-copy-'+Date.now(); d.status='draft'; d.code=genCode();
   var ins=await sb.from('quiz_sessions').insert(d).select('id,slug').single();
   if(ins.error){ alert('مش عارف أنسخ الجلسة'); return; }
