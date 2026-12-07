@@ -194,7 +194,7 @@ function render(st){
     LAST_QID=null;return;
   }
   var q=st.question;
-  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__qStart=Date.now();playSound();}
+  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__multiSel=[];window.__rank=null;window.__rankQ=null;window.__qStart=Date.now();playSound();}
   else if(st.reveal&&!LAST_REVEAL){playSound();}
   LAST_QID=q.id;LAST_REVEAL=st.reveal;
   renderQuestion(st,q);
@@ -299,7 +299,7 @@ function renderQuestion(st,q){
     }else if(st.reveal){html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';}
     else{
       html+='<div class="muted" style="margin-bottom:6px">'+T('multiHint')+'</div>';
-      html+=mopts.map(function(o,i){return '<label class="opt" style="display:block"><input type="checkbox" class="mchk" value="'+h(o.id)+'" style="margin-inline-end:10px">'+h(o.text)+'</label>';}).join('');
+      window.__multiSel=window.__multiSel||[];html+=mopts.map(function(o,i){return '<label class="opt" style="display:block"><input type="checkbox" class="mchk" value="'+h(o.id)+'"'+(window.__multiSel.indexOf(o.id)>=0?' checked':'')+' onchange="toggleMulti(this)" style="margin-inline-end:10px">'+h(o.text)+'</label>';}).join('');
       html+='<button class="btn" onclick="sendMulti()">'+T('sendBtn')+'</button>';
     }
   }else if(q.qtype==='ranking'){
@@ -307,7 +307,7 @@ function renderQuestion(st,q){
       html+='<div class="muted">'+T('yourAnswer')+'<b>'+String(st.my_answer.text||'').split(',').map(function(id){var o=(q.options||[]).filter(function(x){return x.id===id;})[0];return o?o.text:id;}).join(' › ')+'</b></div>';
     }else if(st.reveal){html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';}
     else{
-      window.__rank=(q.options||[]).slice();
+      if(!window.__rank||window.__rankQ!==q.id){window.__rank=(q.options||[]).slice();window.__rankQ=q.id;}
       html+='<div class="muted" style="margin-bottom:6px">'+T('rankHint')+'</div><div id="rankList"></div><button class="btn" style="margin-top:8px" onclick="sendRank()">'+T('rankSend')+'</button>';
     }
   }else{
@@ -368,6 +368,7 @@ window.moveRank=function(i,d){
   var j=i+d;if(!window.__rank||j<0||j>=window.__rank.length)return;
   var t=window.__rank[i];window.__rank[i]=window.__rank[j];window.__rank[j]=t;renderRank();
 };
+window.toggleMulti=function(el){window.__multiSel=window.__multiSel||[];var v=el.value;var i=window.__multiSel.indexOf(v);if(el.checked){if(i<0)window.__multiSel.push(v);}else{if(i>=0)window.__multiSel.splice(i,1);}};
 window.sendMulti=async function(){
   var ids=[].slice.call(document.querySelectorAll('.mchk')).filter(function(c){return c.checked;}).map(function(c){return c.value;});
   if(!ids.length)return;
