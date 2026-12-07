@@ -420,5 +420,68 @@ function renderEnded(st){
 
 boot();
 </script>
+
+<script>
+(function(){
+  var AQ=null, LAST={};
+  function el(){ if(AQ&&document.body.contains(AQ))return AQ; AQ=document.createElement('div'); AQ.id='aqWrap'; AQ.style.cssText='max-width:520px;margin:12px auto 44px;padding:0 10px;'; document.body.appendChild(AQ); return AQ; }
+  function L(){ return (window.SESSION&&SESSION.lang==='en')?1:0; }
+  function t(a,e){ return L()?e:a; }
+  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function draw(st){
+    var box=el();
+    if(!st||st.error||!st.questions){ box.innerHTML=''; return; }
+    var qs=st.questions||[];
+    var h='<div style="background:#16305c;border-radius:14px;padding:14px;color:#eaf1ff">';
+    h+='<div style="font-weight:700;margin-bottom:8px">'+t('اسأل سؤالك','Ask your question')+'</div>';
+    h+='<textarea id="aqText" maxlength="280" rows="2" dir="auto" placeholder="'+t('اكتب سؤالك هنا...','Type your question here...')+'" style="width:100%;box-sizing:border-box;border-radius:10px;border:0;padding:10px;font-size:1rem"></textarea>';
+    h+='<div style="display:flex;gap:8px;align-items:center;margin-top:8px">';
+    h+='<label style="font-size:.8rem;opacity:.85;display:flex;gap:6px;align-items:center"><input type="checkbox" id="aqAnon" '+(st.anon_forced?'disabled checked':'')+'> '+t('بدون اسم','Anonymous')+'</label>';
+    h+='<button id="aqSend" style="margin-inline-start:auto;background:#E8631E;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:.95rem">'+t('إرسال','Send')+'</button>';
+    h+='</div><div id="aqMsg" style="font-size:.8rem;margin-top:6px;opacity:.85"></div>';
+    if(qs.length){
+      h+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:10px">';
+      h+=qs.map(function(q){
+        var mine=q.mine?'<span style="font-size:.72rem;opacity:.7"> · '+t('سؤالك','yours')+'</span>':'';
+        var st2='';
+        if(q.mine&&q.status==='pending') st2='<div style="font-size:.72rem;opacity:.75;margin-top:2px">'+t('سؤالك في انتظار المراجعة','Your question is waiting for review')+'</div>';
+        if(q.mine&&q.status==='hidden') st2='<div style="font-size:.72rem;opacity:.75;margin-top:2px">'+t('سؤالك لم يتم اعتماده','Your question was not approved')+'</div>';
+        var vbtn=(q.status==='approved'&&!q.mine)?'<button data-aq="'+esc(q.id)+'" style="background:#2b4a86;color:#fff;border:0;border-radius:9px;padding:6px 10px;font-size:.8rem">▲ '+q.votes+'</button>':'<span style="font-size:.8rem;opacity:.7">▲ '+q.votes+'</span>';
+        return '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div style="flex:1"><div style="font-size:.95rem">'+esc(q.body)+mine+'</div>'+st2+'</div>'+vbtn+'</div>';
+      }).join('');
+      h+='</div>';
+    }
+    h+='</div>';
+    box.innerHTML=h;
+    var b=box.querySelector('#aqSend'); if(b) b.onclick=ask;
+    [].forEach.call(box.querySelectorAll('button[data-aq]'),function(x){ x.onclick=function(){ vote(x.getAttribute('data-aq')); }; });
+  }
+  async function ask(){
+    var ta=document.getElementById('aqText'), an=document.getElementById('aqAnon'), msg=document.getElementById('aqMsg');
+    var v=(ta&&ta.value||'').trim(); if(!v) return;
+    if(!window.SESSION||!SESSION.id||!window.sb){ return; }
+    var r=await sb.rpc('aq_submit',{p_session:SESSION.id,p_device:DEVICE,p_text:v,p_anon:!!(an&&an.checked)});
+    var d=r.data||{};
+    if(d.error==='blocked'){ if(msg)msg.textContent=t('الكلام ده مش مسموح، جرّب صيغة تانية','That wording is not allowed, please rephrase'); return; }
+    if(d.error==='too_short'){ if(msg)msg.textContent=t('اكتب سؤال أطول شوية','Please write a bit more'); return; }
+    if(d.error==='not_registered'){ if(msg)msg.textContent=t('سجّل اسمك الأول','Register first'); return; }
+    if(d.ok){ ta.value=''; if(msg)msg.textContent=t('تم إرسال سؤالك، هيظهر بعد المراجعة','Sent. It appears after review.'); refresh(); }
+    else if(msg){ msg.textContent=t('مش عارف أبعت دلوقتي، جرّب تاني','Could not send, try again'); }
+  }
+  async function vote(id){
+    if(!window.SESSION||!window.sb) return;
+    await sb.rpc('aq_upvote',{p_session:SESSION.id,p_device:DEVICE,p_aq:id});
+    refresh();
+  }
+  async function refresh(){
+    if(!window.SESSION||!SESSION.id||!window.sb) return;
+    if(window.FORM_SHOWN){ var b=el(); b.innerHTML=''; return; }
+    var r=await sb.rpc('aq_state',{p_session:SESSION.id,p_device:DEVICE});
+    draw(r.data);
+  }
+  setInterval(refresh,5000);
+  setTimeout(refresh,1200);
+})();
+</script>
 </body>
 </html>
