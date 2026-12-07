@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEA-EG · Live Q&A · الجلسة</title>
+<script src="js/supabase-js.umd.js"></script>
+<script src="js/supabase-init.js"></script>
+<style>
+:root{--navy:#1f2d47;--ink:#1c1c22;--cream:#f4efe6;--card:#fff;--orange:#E8631E;--muted:#6b7280;--line:#e8e1d6;--green:#2f7d4f;--soft:#f7f2e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.top{background:#1c1c22;color:#fff;display:flex;align-items:center;gap:12px;padding:12px 20px;position:sticky;top:0;z-index:20}
+.logo{background:#fff;color:#1c1c22;border-radius:10px;padding:6px 9px;font-weight:800}
+.crumb{margin-inline-start:auto;color:#b9b9c2;font-size:.85rem}
+.wrap{max-width:1150px;margin:0 auto;padding:18px}
+.head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.head h1{margin:0;font-size:1.7rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.8rem;color:#374151}
+.chip.live{background:#e7f3ec;border-color:#bfe0cd;color:#1f6b41}
+.chip.code{letter-spacing:2px;font-variant-numeric:tabular-nums}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-size:.92rem;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--orange);color:#fff;font-weight:700}
+.btn.ghost{background:#fff;border:1px solid var(--line)}
+.btn.dark{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{background:transparent;border:0;padding:12px 16px;cursor:pointer;font-family:inherit;font-size:.95rem;color:#4b5563;border-bottom:3px solid transparent;text-align:center}
+.tab small{display:block;color:#9ca3af;font-size:.68rem;margin-top:2px}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--orange)}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h3{margin:0 0 12px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.lbl{color:#9ca3af;font-size:.7rem;letter-spacing:.4px}
+.qrow{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
+.qrow.cur{border-color:var(--orange);background:#fdf3ec}
+.qrow .top2{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.n{width:26px;height:26px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:.82rem;font-weight:700}
+.qrow.cur .n{background:var(--orange);color:#fff}
+.tp{background:#eef2ff;color:#3730a3;border-radius:999px;padding:3px 10px;font-size:.72rem}
+.tp.draft{background:#f1f1f4;color:#4b5563}
+.qtext{font-weight:700;font-size:1.02rem;margin:4px 0}
+.meta{color:var(--muted);font-size:.8rem;display:flex;gap:14px;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:.82rem;cursor:pointer;font-family:inherit}
+.mini.orange{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:700}
+.mini.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.stat div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.72rem;color:var(--muted)}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.present{background:var(--navy);color:#fff;border-radius:16px;padding:16px}
+.present b{display:block;margin-bottom:6px}
+.present p{color:#b9c6de;font-size:.82rem;margin:0 0 12px}
+.setting{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.setting:last-child{border-bottom:0}
+.setting .en{color:#9ca3af;font-size:.72rem}
+.sw{width:44px;height:24px;border-radius:999px;background:#d7d2c8;position:relative;cursor:pointer;margin-inline-start:auto}
+.sw.on{background:var(--green)}
+.sw i{position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on i{inset-inline-start:23px}
+.in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:.92rem}
+.empty{color:var(--muted);text-align:center;padding:20px 0}
+.bar{height:10px;border-radius:6px;background:var(--orange);min-width:2px}
+.rowbar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:.86rem}
+.rowbar .t{min-width:120px}
+.rowbar .v{color:var(--muted);font-variant-numeric:tabular-nums;min-width:60px;text-align:end}
+.aq{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.aq .m{color:var(--muted);font-size:.78rem;display:flex;gap:10px;align-items:center;margin-bottom:4px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stat{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">IDEA-EG</div><b style="font-size:.95rem">Live Q&A</b><div class="crumb"><a href="studio.html">لوحة البداية</a> ‹ الجلسة</div></div>
+<div class="wrap" id="app"><div class="empty">بفتح...</div></div>
+<script>
+var sb=window.getSupabaseClient(), S=null, QS=[], AQL=[], TAB='questions', AUTH=false;
+var SLUG=new URLSearchParams(location.search).get('s')||'';
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(n){return (n==null?0:n).toLocaleString('en-US');}
+var TYPES={mcq:'اختيار من متعدد',poll:'تصويت',rating:'تقييم ١-٥',multi:'اختيار متعدد',ranking:'ترتيب',wordcloud:'سحابة كلمات',open:'سؤال مفتوح'};
+async function boot(){
+  var s=await sb.auth.getSession(); AUTH=!!s.data.session;
+  if(!AUTH){ document.getElementById('app').innerHTML='<div class="card" style="max-width:420px;margin:50px auto"><h3>تسجيل الدخول</h3><div style="display:grid;gap:10px"><input class="in" id="email" placeholder="الإيميل أو رقم المنسق"><input class="in" id="password" type="password" placeholder="الباسورد"><button class="btn primary" onclick="signIn()">دخول</button><div id="msg" style="color:#b91c1c;font-size:.85rem"></div></div></div>'; return; }
+  if(!SLUG){ var r=await sb.from('quiz_sessions').select('slug').order('created_at',{ascending:false}).limit(1); SLUG=(r.data&&r.data[0]&&r.data[0].slug)||''; }
+  load();
+}
+async function signIn(){
+  var v=document.getElementById('email').value.trim(), pw=document.getElementById('password').value;
+  var email=v.indexOf('@')>-1?v:'staff-'+v.replace(/\D/g,'')+'@staff.ideaeg.online';
+  var r=await sb.auth.signInWithPassword({email:email,password:pw});
+  if(r.error){ document.getElementById('msg').textContent='بيانات الدخول غلط'; return; }
+  boot();
+}
+async function load(){
+  var r=await sb.from('quiz_sessions').select('*').eq('slug',SLUG).limit(1);
+  S=(r.data||[])[0];
+  if(!S){ document.getElementById('app').innerHTML='<div class="card empty">مفيش جلسة بالاسم ده.</div>'; return; }
+  var q=await sb.from('quiz_questions').select('*').eq('session_id',S.id).order('sort_order');
+  QS=q.data||[];
+  var a=await sb.from('quiz_aq').select('id,body,status,anon,created_at,participant_id').eq('session_id',S.id).order('created_at',{ascending:false});
+  AQL=a.data||[];
+  var p=await sb.from('quiz_participants').select('id',{count:'exact',head:true}).eq('session_id',S.id);
+  S._parts=p.count||0;
+  if(S.current_question_id){ var an=await sb.from('quiz_answers').select('id',{count:'exact',head:true}).eq('question_id',S.current_question_id); S._ans=an.count||0; } else S._ans=0;
+  render();
+}
+function head(){
+  var st=S.status==='live'?'شغالة':(S.status==='ended'?'خلصت':'مسودة');
+  var h='<div class="head"><div><h1>'+esc(S.title||S.slug)+'</h1><div class="chips">'+
+    '<span class="chip live">● '+st+'</span>'+
+    (S.doctor_name?'<span class="chip">'+esc(S.doctor_name)+'</span>':'')+
+    '<span class="chip code">'+esc(S.code||'—')+'</span>'+
+    '<span class="chip">'+num(S._parts)+' مشارك</span>'+
+    '<span class="chip">'+num(QS.length)+' سؤال</span></div></div>'+
+    '<div style="margin-inline-start:auto;display:flex;gap:8px"><button class="btn ghost" onclick="dup()">نسخ الجلسة</button><button class="btn primary" onclick="present()">▶ اعرض</button></div></div>';
+  var tabs=[['questions','الأسئلة','Questions'],['aq','أسئلة الجمهور','Audience Q&A'],['results','النتائج','Results'],['report','التقرير','Report'],['settings','الإعدادات','Settings']];
+  h+='<div class="tabs">'+tabs.map(function(t){return '<button class="tab '+(TAB===t[0]?'on':'')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'<small>'+t[2]+'</small></button>';}).join('')+'</div>';
+  return h;
+}
+function setTab(t){ TAB=t; render(); }
+function render(){
+  document.getElementById('app').innerHTML=head()+'<div class="grid"><div id="main"></div><div id="side"></div></div>';
+  renderSide();
+  if(TAB==='questions') renderQuestions();
+  else if(TAB==='aq') renderAQ();
+  else if(TAB==='results') renderResults();
+  else if(TAB==='report') renderReport();
+  else renderSettings();
+}
+function renderSide(){
+  var h='<div class="card"><h3><span class="lbl">Live</span> التحكم المباشر</h3>';
+  h+='<div class="stat"><div><b>'+num(S._parts)+'</b><span>مشارك مسجل</span></div><div><b>'+num(S._ans)+'</b><span>جاوبوا الحالي</span></div><div><b>'+num(QS.length)+'</b><span>سؤال</span></div></div>';
+  h+='<div class="ctl"><button class="mini" onclick="ctl(\'prev\')">◀ اللي قبله</button><button class="mini dark" onclick="ctl(\'next\')">اللي بعده ▶</button>';
+  h+='<button class="mini" onclick="ctl(\'reveal\')">إظهار النتيجة</button><button class="mini" onclick="ctl(\'lock\')">'+(S.locked?'فتح التصويت':'قفل التصويت')+'</button></div>';
+  h+='</div>';
+  h+='<div class="card" style="margin-top:14px"><h3><span class="lbl">Audience</span> أسئلة الجمهور</h3>';
+  h+='<div class="setting"><div><div>'+(S.aq_enabled?'مفتوحة في الجلسة دي':'مقفولة في الجلسة دي')+'</div><div class="en">Audience Q&amp;A</div></div><div class="sw '+(S.aq_enabled?'on':'')+'" onclick="toggleAQ()"><i></i></div></div>';
+  var pend=AQL.filter(function(x){return x.status==='pending';}).length;
+  h+='<div class="setting"><div><div>'+pend+' سؤال مستني المراجعة</div><div class="en">Pending</div></div><a class="mini" onclick="setTab(\'aq\')">افتح</a></div>';
+  h+='</div>';
+  h+='<div class="present" style="margin-top:14px"><b>شاشة العرض</b><p>السؤال الحالي والنتيجة والسحابة على شاشة منفصلة عن لوحة التحكم.</p><button class="btn primary" style="width:100%" onclick="present()">▶ اعرض دلوقتي</button></div>';
+  document.getElementById('side').innerHTML=h;
+}
+function renderQuestions(){
+  var h='<div class="card"><h3><span class="lbl">Questions</span> الأسئلة <span style="margin-inline-start:auto;color:var(--muted);font-size:.85rem">'+QS.length+' سؤال</span></h3>';
+  if(!QS.length) h+='<div class="empty">مفيش أسئلة. ضيف أول سؤال من تحت.</div>';
+  h+=QS.map(function(q,i){
+    var cur=q.id===S.current_question_id;
+    var type=TYPES[q.qtype]||q.qtype;
+    var opts=(q.options||[]).length;
+    return '<div class="qrow '+(cur?'cur':'')+'"><div class="top2"><span class="n">'+(i+1)+'</span>'+(cur?'<span class="tp">السؤال الحالي</span>':'')+'<span class="tp draft">'+esc(type)+'</span></div>'+
+      '<div class="qtext">'+esc(q.text||'—')+'</div>'+
+      '<div class="meta"><span>العداد: '+num(q.timer_seconds)+' ثانية</span>'+(opts?'<span>'+opts+' اختيارات</span>':'')+'</div>'+
+      '<div class="acts">'+(cur?'':'<button class="mini orange" onclick="startQ(\''+q.id+'\')">ابدأ السؤال</button>')+
+      '<button class="mini" onclick="editQ(\''+q.id+'\')">تعديل النص</button>'+
+      '<button class="mini" onclick="moveQ(\''+q.id+'\','+(i-1)+')">▲</button><button class="mini" onclick="moveQ(\''+q.id+'\','+(i+1)+')">▼</button>'+
+      '<button class="mini" onclick="delQ(\''+q.id+'\')">حذف</button></div></div>';
+  }).join('');
+  h+='<div style="border:1px dashed var(--line);border-radius:14px;padding:14px;margin-top:8px">';
+  h+='<div style="display:grid;gap:8px"><input class="in" id="nq-text" placeholder="نص السؤال">';
+  h+='<div style="display:flex;gap:8px"><select class="in" id="nq-type"><option value="mcq">اختيار من متعدد</option><option value="poll">تصويت</option><option value="rating">تقييم ١-٥</option><option value="wordcloud">سحابة كلمات</option><option value="open">سؤال مفتوح</option><option value="multi">اختيار متعدد (أكتر من إجابة)</option><option value="ranking">ترتيب</option></select>';
+  h+='<input class="in" id="nq-timer" type="number" value="60" style="max-width:120px"></div>';
+  h+='<textarea class="in" id="nq-opts" rows="3" placeholder="الاختيارات، كل اختيار في سطر"></textarea>';
+  h+='<button class="btn dark" onclick="addQ()">+ سؤال جديد</button></div></div>';
+  h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">';
+  h+='<a class="mini" href="quiz-admin.html">تقرير الجلسة</a><button class="mini" onclick="runoff()">تصويت فاصل</button><button class="mini" onclick="newCode()">كود دخول ٦ أرقام</button><button class="mini" onclick="setTab(\'report\')">تحميل Excel</button></div>';
+  h+='</div>';
+  document.getElementById('main').innerHTML=h;
+}
+async function startQ(id){
+  var q=QS.filter(function(x){return x.id===id;})[0]; if(!q) return;
+  await sb.from('quiz_sessions').update({current_question_id:id,reveal:false,status:'live',current_deadline:new Date(Date.now()+(q.timer_seconds||60)*1000).toISOString()}).eq('id',S.id);
+  load();
+}
+async function ctl(a){
+  var ordered=QS.slice().sort(function(x,y){return x.sort_order-y.sort_order;});
+  var i=ordered.findIndex(function(q){return q.id===S.current_question_id;});
+  if(a==='next'){ var nx=ordered[i+1]; if(!nx){alert('مفيش سؤال بعد كده');return;} await sb.from('quiz_sessions').update({current_question_id:nx.id,reveal:false,status:'live',current_deadline:new Date(Date.now()+(nx.timer_seconds||60)*1000).toISOString()}).eq('id',S.id); }
+  else if(a==='prev'){ var pv=ordered[i-1]; if(!pv){alert('ده أول سؤال');return;} await sb.from('quiz_sessions').update({current_question_id:pv.id,reveal:false,current_deadline:new Date(Date.now()+(pv.timer_seconds||60)*1000).toISOString()}).eq('id',S.id); }
+  else if(a==='reveal'){ await sb.from('quiz_sessions').update({reveal:true}).eq('id',S.id); }
+  else if(a==='lock'){ await sb.from('quiz_sessions').update({locked:!S.locked}).eq('id',S.id); }
+  load();
+}
+async function editQ(id){
+  var q=QS.filter(function(x){return x.id===id;})[0]; if(!q) return;
+  var t=prompt('نص السؤال',q.text||''); if(t==null) return;
+  await sb.from('quiz_questions').update({text:t}).eq('id',id); load();
+}
+async function moveQ(id,to){
+  if(to<0||to>=QS.length) return;
+  var arr=QS.slice(); var from=arr.findIndex(function(q){return q.id===id;});
+  var item=arr.splice(from,1)[0]; arr.splice(to,0,item);
+  for(var i=0;i<arr.length;i++){ await sb.from('quiz_questions').update({sort_order:i}).eq('id',arr[i].id); }
+  load();
+}
+async function delQ(id){ if(!confirm('تحذف السؤال؟')) return; await sb.from('quiz_questions').delete().eq('id',id); load(); }
+async function addQ(){
+  var text=document.getElementById('nq-text').value.trim();
+  var type=document.getElementById('nq-type').value;
+  var timer=parseInt(document.getElementById('nq-timer').value,10)||60;
+  var raw=(document.getElementById('nq-opts').value||'').split('\n').map(function(x){return x.trim();}).filter(Boolean);
+  if(!text){ alert('اكتب نص السؤال'); return; }
+  var opts=[];
+  if(type==='rating') opts=[{id:'1',text:'1'},{id:'2',text:'2'},{id:'3',text:'3'},{id:'4',text:'4'},{id:'5',text:'5'}];
+  else if(type==='mcq'||type==='poll'||type==='multi'||type==='ranking'){
+    if(raw.length<2){ alert('لازم اختيارين على الأقل'); return; }
+    opts=raw.map(function(t,i){ return {id:String.fromCharCode(97+i),text:t}; });
+  }
+  var sort=QS.length?Math.max.apply(null,QS.map(function(q){return q.sort_order||0;}))+1:0;
+  var r=await sb.from('quiz_questions').insert({session_id:S.id,text:text,qtype:type,options:opts,timer_seconds:timer,sort_order:sort});
+  if(r.error){ alert('مش عارف أحفظ السؤال'); return; }
+  load();
+}
+async function toggleAQ(){ await sb.rpc('host_aq_enable',{p_session:S.id,p_token:S.host_token,p_on:!S.aq_enabled}); load(); }
+function renderAQ(){
+  var h='<div class="card"><h3><span class="lbl">Audience Q&amp;A</span> أسئلة الجمهور <span style="margin-inline-start:auto;font-size:.85rem;color:var(--muted)">'+AQL.length+'</span></h3>';
+  if(!S.aq_enabled) h+='<div class="empty">أسئلة الجمهور مقفولة في الجلسة دي. افتحها من الإعدادات أو من الكارت اللي جنب.</div>';
+  else if(!AQL.length) h+='<div class="empty">مفيش أسئلة من الجمهور لسه.</div>';
+  h+=AQL.map(function(a){
+    var st=a.status==='approved'?'مقبول':(a.status==='hidden'?'مخفي':'مستني');
+    return '<div class="aq"><div class="m"><span>'+esc(a.anon?'بدون اسم':'—')+'</span><span class="tp draft">'+st+'</span></div><div>'+esc(a.body)+'</div>'+
+    '<div class="acts"><button class="mini orange" onclick="modAQ(\''+a.id+'\',\'approved\')">اعتماد</button><button class="mini" onclick="modAQ(\''+a.id+'\',\'hidden\')">إخفاء</button><button class="mini dark" onclick="pushAQ(\''+a.id+'\')">اعرضه على الشاشة</button></div></div>';
+  }).join('');
+  h+='</div>';
+  document.getElementById('main').innerHTML=h;
+}
+async function modAQ(id,st){ await sb.rpc('host_aq_moderate',{p_session:S.id,p_token:S.host_token,p_aq:id,p_status:st}); load(); }
+async function pushAQ(id){ await sb.rpc('host_aq_push',{p_session:S.id,p_token:S.host_token,p_aq:id}); alert('اتعرض على الشاشة'); load(); }
+async function renderResults(){
+  document.getElementById('main').innerHTML='<div class="card"><h3><span class="lbl">Results</span> النتائج</h3><div class="empty">بجيب النتائج...</div></div>';
+  var r=await sb.rpc('host_q_stats',{p_session:S.id,p_token:S.host_token});
+  var d=r.data||{};
+  var h='<div class="card"><h3><span class="lbl">Results</span> النتائج</h3>';
+  if(!d.qtype){ h+='<div class="empty">مفيش سؤال حالي.</div>'; }
+  else{
+    h+='<div class="meta" style="margin-bottom:10px"><span>النوع: '+esc(TYPES[d.qtype]||d.qtype)+'</span><span>إجابات: '+num(d.total)+'</span>'+(d.avg!=null?'<span>المتوسط: '+d.avg+'</span>':'')+'</div>';
+    (d.options||[]).forEach(function(o){
+      var pct=d.total?Math.round((o.count||0)/d.total*100):0;
+      h+='<div class="rowbar"><span class="t">'+esc(o.text)+'</span><div class="bar" style="width:'+Math.max(pct,2)+'%"></div><span class="v">'+num(o.count)+' ('+pct+'%)</span></div>';
+    });
+  }
+  h+='</div>';
+  document.getElementById('main').innerHTML=h;
+}
+async function renderReport(){
+  document.getElementById('main').innerHTML='<div class="card"><h3><span class="lbl">Report</span> التقرير</h3><div class="empty">بنجهز البيانات...</div></div>';
+  var p=await sb.from('quiz_participants').select('id,name').eq('session_id',S.id).order('created_at');
+  var rows=p.data||[];
+  var a=await sb.from('quiz_answers').select('participant_id,question_id,is_correct,response_ms').eq('session_id',S.id);
+  var ans=a.data||[];
+  var byP={},corr={};
+  ans.forEach(function(x){ byP[x.participant_id]=(byP[x.participant_id]||0)+1; if(x.is_correct) corr[x.participant_id]=(corr[x.participant_id]||0)+1; });
+  var out='<div class="card"><h3><span class="lbl">Report</span> التقرير <span style="margin-inline-start:auto;display:flex;gap:8px"><button class="mini" onclick="csv()">تحميل CSV</button><a class="mini" href="quiz-admin.html">Excel من الشاشة القديمة</a></span></h3>';
+  if(!rows.length) out+='<div class="empty">مفيش مشاركين مسجلين في الجلسة دي.</div>';
+  else{
+    out+='<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:.9rem"><thead><tr style="color:var(--muted);font-size:.78rem"><th style="text-align:start;padding:8px">الاسم</th><th style="padding:8px">إجابات</th><th style="padding:8px">صح</th></tr></thead><tbody>';
+    rows.forEach(function(r){ out+='<tr style="border-top:1px solid var(--line)"><td style="padding:8px">'+esc(r.name||'—')+'</td><td style="padding:8px;text-align:center;font-variant-numeric:tabular-nums">'+num(byP[r.id]||0)+'</td><td style="padding:8px;text-align:center;font-variant-numeric:tabular-nums">'+num(corr[r.id]||0)+'</td></tr>'; });
+    out+='</tbody></table></div>';
+  }
+  out+='</div>';
+  document.getElementById('main').innerHTML=out;
+  window._report={rows:rows,byP:byP,corr:corr};
+}
+function csv(){
+  var r=window._report||{rows:[],byP:{},corr:{}};
+  var lines=['الاسم,إجابات,صح'];
+  r.rows.forEach(function(x){ lines.push('"'+(x.name||'').replace(/"/g,'""')+'",'+(r.byP[x.id]||0)+','+(r.corr[x.id]||0)); });
+  var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=(S.slug||'session')+'-report.csv'; a.click();
+}
+function renderSettings(){
+  var h='<div class="card"><h3><span class="lbl">Settings</span> الإعدادات</h3>';
+  h+='<div style="display:grid;gap:10px;max-width:520px">';
+  h+='<label>اسم الجلسة<input class="in" id="st-title" value="'+esc(S.title||'')+'"></label>';
+  h+='<label>المحاضر<input class="in" id="st-doc" value="'+esc(S.doctor_name||'')+'"></label>';
+  h+='<div style="display:flex;gap:8px;align-items:flex-end"><label style="flex:1">كود الدخول<input class="in" id="st-code" value="'+esc(S.code||'')+'" style="letter-spacing:3px;text-align:center"></label><button class="mini" onclick="document.getElementById(\'st-code\').value=newCodeVal()">كود جديد</button></div>';
+  h+='<label>الحالة<select class="in" id="st-status"><option value="draft"'+(S.status==='draft'?' selected':'')+'>مسودة</option><option value="live"'+(S.status==='live'?' selected':'')+'>شغالة</option><option value="ended"'+(S.status==='ended'?' selected':'')+'>خلصت</option></select></label>';
+  h+='<button class="btn dark" onclick="saveSettings()">حفظ</button></div>';
+  h+='<div style="margin-top:14px">';
+  h+='<div class="setting"><div><div>أسئلة الجمهور</div><div class="en">Audience Q&amp;A</div></div><div class="sw '+(S.aq_enabled?'on':'')+'" onclick="toggleAQ()"><i></i></div></div>';
+  h+='<div class="setting"><div><div>قفل التصويت</div><div class="en">Lock voting</div></div><div class="sw '+(S.locked?'on':'')+'" onclick="ctl(\'lock\')"><i></i></div></div>';
+  h+='<div class="setting"><div><div>الكلمات الممنوعة</div><div class="en">Blocked words</div></div><a class="mini" href="studio.html">من لوحة البداية</a></div>';
+  h+='<div class="setting"><div><div>الصور والصوت والفرق</div><div class="en">Advanced</div></div><a class="mini" href="quiz-admin.html">الشاشة القديمة</a></div>';
+  h+='</div></div>';
+  document.getElementById('main').innerHTML=h;
+}
+async function saveSettings(){
+  await sb.from('quiz_sessions').update({title:document.getElementById('st-title').value.trim(),doctor_name:document.getElementById('st-doc').value.trim(),code:document.getElementById('st-code').value.trim(),status:document.getElementById('st-status').value}).eq('id',S.id);
+  load();
+}
+function newCodeVal(){ return String(Math.floor(100000+Math.random()*900000)); }
+async function newCode(){ var c=newCodeVal(); await sb.from('quiz_sessions').update({code:c}).eq('id',S.id); alert('الكود الجديد: '+c); load(); }
+async function runoff(){
+  var cur=QS.filter(function(q){return q.id===S.current_question_id;})[0];
+  if(!cur||!(cur.options||[]).length){ alert('محتاج سؤال حالي فيه اختيارات'); return; }
+  var a=await sb.from('quiz_answers').select('answer_option_id').eq('question_id',cur.id);
+  var c={}; (a.data||[]).forEach(function(x){ if(x.answer_option_id) c[x.answer_option_id]=(c[x.answer_option_id]||0)+1; });
+  var top=(cur.options||[]).slice().sort(function(x,y){return (c[y.id]||0)-(c[x.id]||0);}).slice(0,2);
+  if(top.length<2){ alert('مفيش نتايج كفاية'); return; }
+  var sort=QS.length?Math.max.apply(null,QS.map(function(q){return q.sort_order||0;}))+1:0;
+  await sb.from('quiz_questions').insert({session_id:S.id,text:'تصويت فاصل: '+(cur.text||''),qtype:'mcq',options:top,timer_seconds:60,sort_order:sort});
+  load();
+}
+function present(){ window.open('quiz-host.html?s='+encodeURIComponent(S.slug)+'&t='+(S.host_token||''),'_blank'); }
+async function dup(){
+  var full=await sb.from('quiz_sessions').select('*').eq('id',S.id).single();
+  var d=full.data||{}; ['id','created_at','live_started_at','current_question_id','current_deadline'].forEach(function(k){delete d[k];});
+  d.title=(d.title||S.title||'جلسة')+' — نسخة'; d.slug=(S.slug||'session')+'-copy-'+Date.now(); d.status='draft'; d.code=newCodeVal();
+  var ins=await sb.from('quiz_sessions').insert(d).select('id,slug').single();
+  if(ins.error){ alert('مش عارف أنسخ'); return; }
+  var rows=QS.map(function(q){ var c=Object.assign({},q); delete c.id; c.session_id=ins.data.id; return c; });
+  if(rows.length) await sb.from('quiz_questions').insert(rows);
+  location.href='studio-session.html?s='+encodeURIComponent(ins.data.slug);
+}
+boot();
+</script>
+</body>
+</html>
