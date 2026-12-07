@@ -194,9 +194,10 @@ function render(st){
     LAST_QID=null;return;
   }
   var q=st.question;
-  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__multiSel=[];window.__rank=null;window.__rankQ=null;window.__qStart=Date.now();playSound();}
+  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__draft='';window.__multiSel=[];window.__rank=null;window.__rankQ=null;window.__qStart=Date.now();playSound();}
   else if(st.reveal&&!LAST_REVEAL){playSound();}
   LAST_QID=q.id;LAST_REVEAL=st.reveal;
+  if(document.activeElement&&document.activeElement.id==='openAns'){return;}
   renderQuestion(st,q);
 }
 
@@ -289,7 +290,7 @@ function renderQuestion(st,q){
     }else if(st.reveal){
       html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';
     }else{
-      html+='<textarea class="in" id="openAns" '+(isWC?'maxlength="60" rows="2" dir="auto"':'')+' placeholder="'+T(isWC?'wcPlaceholder':'openPlaceholder')+'"></textarea><button class="btn" onclick="'+(isWC?'sendWordCloud()':'sendOpen()')+'">'+T('sendBtn')+'</button>';
+      html+='<textarea class="in" id="openAns" oninput="window.__draft=this.value" '+(isWC?'maxlength="60" rows="2" dir="auto"':'')+' placeholder="'+T(isWC?'wcPlaceholder':'openPlaceholder')+'">'+(window.__draft?h(window.__draft):'')+'</textarea><button class="btn" onclick="'+(isWC?'sendWordCloud()':'sendOpen()')+'">'+T('sendBtn')+'</button>';
     }
   }else if(q.qtype==='multi'){
     var mopts=q.options||[];
