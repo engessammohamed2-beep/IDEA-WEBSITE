@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDEA-EG · Live Q&A</title>
+<script src="js/supabase-js.umd.js"></script>
+<script src="js/supabase-init.js"></script>
+<style>
+:root{--navy:#1f2d47;--navy2:#22314f;--ink:#1c1c22;--cream:#f4efe6;--card:#ffffff;--orange:#E8631E;--muted:#6b7280;--line:#e8e1d6;--green:#2f7d4f;--soft:#f7f2e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.top{background:#1c1c22;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 22px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{background:#fff;color:#1c1c22;border-radius:10px;padding:6px 9px;font-weight:800;letter-spacing:.5px}
+.brand small{display:block;color:#b9b9c2;font-size:.72rem;margin-top:2px}
+.search{margin-inline-start:auto;display:flex;align-items:center;gap:8px;background:#2a2a31;border-radius:12px;padding:9px 14px;min-width:280px}
+.search input{background:transparent;border:0;color:#fff;outline:none;width:100%;font-size:.95rem}
+.avatar{width:38px;height:38px;border-radius:50%;background:#E8631E;display:grid;place-items:center;font-weight:700;color:#fff}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 18px 40px}
+.h1{display:flex;align-items:flex-start;gap:14px;margin:6px 0 18px}
+.h1 h1{margin:0;font-size:1.9rem}
+.h1 p{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-size:.95rem;cursor:pointer;font-family:inherit}
+.btn.primary{background:var(--orange);color:#fff;font-weight:700}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.dark{background:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.hero{background:var(--navy);color:#fff;border-radius:20px;padding:22px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset-inline-start:-60px;bottom:-70px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 12px;font-size:.78rem}
+.pill.live{background:#2f7d4f;color:#fff}
+.pill.demo{background:rgba(255,255,255,.12);color:#e8eefc}
+.hero h2{margin:14px 0 4px;font-size:1.6rem}
+.hero .sub{color:#b9c6de;font-size:.9rem}
+.hero .row{display:flex;align-items:flex-end;gap:18px;margin-top:18px;flex-wrap:wrap}
+.stats{display:flex;gap:26px;margin-inline-start:auto}
+.stat{text-align:center}
+.stat b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:#b9c6de}
+.code{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:10px 16px;text-align:center;min-width:190px}
+.code b{display:block;font-size:1.5rem;letter-spacing:3px;font-variant-numeric:tabular-nums}
+.code span{font-size:.75rem;color:#b9c6de}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px;align-items:start}
+.card h3{margin:0 0 12px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.lbl{color:#9ca3af;font-size:.72rem;font-weight:600;letter-spacing:.4px}
+.row{display:flex;align-items:center;gap:10px}
+.sess{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px;background:#fff}
+.sess.active{border-color:#E8631E;background:#fdf3ec}
+.sess .t{font-weight:700}
+.sess .m{color:var(--muted);font-size:.82rem;margin-top:4px}
+.sess .acts{margin-inline-start:auto;display:flex;gap:8px}
+.mini{border-radius:10px;padding:9px 14px;font-size:.85rem;border:1px solid var(--line);background:#fff;cursor:pointer}
+.mini.orange{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:700}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tpl{border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;cursor:pointer;background:#fff}
+.tpl b{display:block;margin-bottom:4px}
+.tpl span{color:var(--muted);font-size:.8rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.82rem;display:flex;gap:6px;align-items:center}
+.chip button{border:0;background:transparent;color:#b91c1c;cursor:pointer;font-size:1rem;line-height:1}
+.setting{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.setting:last-child{border-bottom:0}
+.setting .en{color:#9ca3af;font-size:.72rem}
+.setting .v{margin-inline-start:auto;color:var(--muted);font-size:.85rem}
+.sw{width:44px;height:24px;border-radius:999px;background:#d7d2c8;position:relative;margin-inline-start:auto;cursor:pointer}
+.sw.on{background:var(--green)}
+.sw i{position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on i{inset-inline-start:23px}
+.step{display:flex;gap:10px;align-items:center;padding:8px 0}
+.step i{width:26px;height:26px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--orange)}
+.in{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;font-family:inherit;font-size:.95rem;background:#fff}
+.foot{margin-top:26px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;gap:14px;color:var(--muted);font-size:.82rem}
+.login{max-width:420px;margin:60px auto}
+.empty{color:var(--muted);text-align:center;padding:22px 0}
+@media(max-width:860px){.grid{grid-template-columns:1fr}.search{min-width:0}.stats{margin-inline-start:0;gap:16px}.hero .row{gap:12px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><div class="logo">IDEA-EG</div><div><b style="font-size:.95rem">Live Q&A</b><small>لوحة التحكم</small></div></div>
+  <div class="search"><input id="q" placeholder="دور على جلسة أو سؤال..."><span style="color:#8a8a94">⌕</span></div>
+  <div class="avatar" id="av">ك</div>
+</div>
+<div class="wrap">
+  <div class="h1">
+    <div>
+      <h1>الأسئلة المباشرة</h1>
+      <p>لوحة البداية — كل الجلسات في مكان واحد</p>
+    </div>
+    <button class="btn primary" style="margin-inline-start:auto" onclick="document.getElementById('ns-title').focus()">+ جلسة جديدة</button>
+  </div>
+  <div id="app"></div>
+  <div class="foot"><b style="color:var(--ink)">IDEA-EG · Live Q&A</b><span>الأسئلة والتصويت في مكان واحد — نفس البيانات اللي على الموقع.</span></div>
+</div>
+<script>
+var sb=window.getSupabaseClient(), S=[], AQ=[], Q={};
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(n){return (n==null?0:n).toLocaleString('en-US');}
+async function boot(){
+  var s=await sb.auth.getSession();
+  if(!s.data.session){ renderLogin(); return; }
+  load();
+}
+function renderLogin(){
+  document.getElementById('app').innerHTML='<div class="card login"><h3>تسجيل الدخول</h3><div style="display:grid;gap:10px"><input class="in" id="email" placeholder="الإيميل أو رقم المنسق"><input class="in" id="password" type="password" placeholder="الباسورد"><button class="btn primary" onclick="signIn()">دخول</button><div id="msg" style="color:#b91c1c;font-size:.85rem"></div></div></div>';
+}
+async function signIn(){
+  var v=document.getElementById('email').value.trim(), pw=document.getElementById('password').value;
+  var email=v.indexOf('@')>-1?v:'staff-'+v.replace(/\D/g,'')+'@staff.ideaeg.online';
+  var r=await sb.auth.signInWithPassword({email:email,password:pw});
+  if(r.error){ document.getElementById('msg').textContent='بيانات الدخول غلط'; return; }
+  boot();
+}
+async function load(){
+  var r=await sb.from('quiz_sessions').select('id,slug,title,doctor_name,status,code,created_at,locked,current_question_id,aq_enabled,host_token').order('created_at',{ascending:false});
+  S=r.data||[];
+  for(var i=0;i<S.length;i++){
+    var s=S[i];
+    var parts=await sb.from('quiz_participants').select('id',{count:'exact',head:true}).eq('session_id',s.id);
+    var qs=await sb.from('quiz_questions').select('id',{count:'exact',head:true}).eq('session_id',s.id);
+    s._parts=parts.count||0; s._qs=qs.count||0; s._ans=0; s._pend=0;
+    if(s.current_question_id){
+      var a=await sb.from('quiz_answers').select('id',{count:'exact',head:true}).eq('question_id',s.current_question_id);
+      s._ans=a.count||0;
+    }
+    var p=await sb.from('quiz_aq').select('id',{count:'exact',head:true}).eq('session_id',s.id).eq('status','pending');
+    s._pend=p.count||0;
+  }
+  var w=await sb.from('quiz_banned_words').select('word').order('word');
+  AQ=(w.data||[]).map(function(x){return x.word;});
+  render();
+}
+function running(){ return S.filter(function(s){return s.status==='live';})[0]||S[0]; }
+function render(){
+  var run=running();
+  var h='';
+  if(run){
+    h+='<div class="hero"><div class="row"><span class="pill live">● شغالة الآن</span>'+(run.status!=='live'?'<span class="pill demo">مسودة</span>':'')+'</div>';
+    h+='<h2>'+esc(run.title||run.slug)+'</h2><div class="sub">'+(run.doctor_name?esc(run.doctor_name):'بدون محاضر')+'</div>';
+    h+='<div class="row"><button class="btn primary" onclick="present(\''+run.id+'\')">▶ اعرض</button>';
+    h+='<div class="code"><b>'+esc(run.code||'—')+'</b><span>كود الدخول · ideaeg.online/quiz</span></div>';
+    h+='<div class="stats">';
+    h+='<div class="stat"><b>'+num(run._parts)+'</b><span>مشارك مسجل</span></div>';
+    h+='<div class="stat"><b>'+num(run._ans)+'</b><span>جاوبوا على السؤال الحالي</span></div>';
+    h+='<div class="stat"><b>'+num(run._pend)+'</b><span>أسئلة مستنية المراجعة</span></div>';
+    h+='<div class="stat"><b>'+num(run._qs)+'</b><span>سؤال في الجلسة</span></div>';
+    h+='</div></div></div>';
+  } else {
+    h+='<div class="card empty">مفيش جلسات لسه — اعمل جلسة جديدة من تحت.</div>';
+  }
+  h+='<div class="grid">';
+  /* right column */
+  h+='<div>';
+  h+='<div class="card"><h3><span class="lbl">Sessions</span> جلساتك</h3><div id="sessList"></div></div>';
+  h+='<div class="card" style="margin-top:18px"><h3><span class="lbl">Templates</span> مكتبة القوالب</h3><div class="tpls">';
+  h+='<div class="tpl" onclick="fromTemplate(\'rating\')"><b>تقييم الجلسة</b><span>تقييم (١ له ٥)</span></div>';
+  h+='<div class="tpl" onclick="fromTemplate(\'poll\')"><b>تصويت على متحدث</b><span>اختيار من متعدد</span></div>';
+  h+='<div class="tpl" onclick="fromTemplate(\'wordcloud\')"><b>سحابة كلمات</b><span>كلمة من كل مشارك</span></div>';
+  h+='<div class="tpl" onclick="fromTemplate(\'image\')"><b>سؤال على صورة</b><span>سؤال + صورة</span></div>';
+  h+='</div></div>';
+  h+='</div>';
+  /* left column */
+  h+='<div>';
+  h+='<div class="card"><h3><span class="lbl">Settings</span> الإعدادات</h3>';
+  h+='<div class="setting"><div><div>الكلمات الممنوعة</div><div class="en">Blocked words</div></div><div class="v">'+AQ.length+' كلمة</div></div>';
+  h+='<div class="setting"><div><div>لغة الصفحة</div><div class="en">Language</div></div><div class="v">عربي / English</div></div>';
+  h+='<div class="setting"><div><div>بيانات المشاركين والحقول</div><div class="en">Registration fields</div></div><a class="v" href="quiz-admin.html">افتح</a></div>';
+  h+='<div class="setting"><div><div>أسئلة الجمهور</div><div class="en">Audience Q&A</div></div><div class="v">مقفولة افتراضيًا</div></div>';
+  h+='</div>';
+  h+='<div class="card" style="margin-top:18px"><h3><span class="lbl">New</span> جلسة جديدة في شاشة واحدة</h3>';
+  h+='<div class="step"><i>1</i><input class="in" id="ns-title" placeholder="اسم الجلسة"></div>';
+  h+='<div class="step"><i>2</i><div class="row" style="flex:1"><input class="in" id="ns-code" placeholder="كود الدخول" value="'+genCode()+'" style="letter-spacing:3px;text-align:center"><button class="mini" onclick="document.getElementById(\'ns-code\').value=genCode()">جديد</button></div></div>';
+  h+='<div class="step"><i>3</i><select class="in" id="ns-first"><option value="">أول سؤال (اختياري)</option><option value="mcq">اختيار من متعدد</option><option value="rating">تقييم ١-٥</option><option value="wordcloud">سحابة كلمات</option><option value="multi">اختيار متعدد</option><option value="ranking">ترتيب</option></select></div>';
+  h+='<button class="btn dark" style="width:100%;margin-top:10px" onclick="createSession()">اعمل الجلسة</button>';
+  h+='</div>';
+  h+='<div class="card" style="margin-top:18px"><h3><span class="lbl">Blocked</span> الكلمات الممنوعة</h3>';
+  h+='<div class="row"><input class="in" id="bw" placeholder="كلمة تمنعها على الشاشة"><button class="mini orange" onclick="addWord()">أضف</button></div>';
+  h+='<div class="chips" id="chips"></div>';
+  h+='<div class="en" style="margin-top:10px">الكلام اللي فيه كلمة منهم بيترفض على صفحة المشارك.</div>';
+  h+='</div>';
+  h+='</div>';
+  h+='</div>';
+  document.getElementById('app').innerHTML=h;
+  renderSessions();
+  renderChips();
+  document.getElementById('q').oninput=renderSessions;
+}
+function renderSessions(){
+  var q=(document.getElementById('q').value||'').trim().toLowerCase();
+  var list=S.filter(function(s){ return !q || (s.title||'').toLowerCase().indexOf(q)>-1 || (s.slug||'').toLowerCase().indexOf(q)>-1 || (s.code||'').indexOf(q)>-1; });
+  var box=document.getElementById('sessList'); if(!box) return;
+  if(!list.length){ box.innerHTML='<div class="empty">مفيش نتايج للبحث ده.</div>'; return; }
+  box.innerHTML=list.map(function(s){
+    var st=s.status==='live'?'شغالة':(s.status==='ended'?'خلصت':'مسودة');
+    var cls=s.status==='live'?'sess active':'sess';
+    return '<div class="'+cls+'"><div><div class="t">'+esc(s.title||s.slug)+'</div><div class="m">'+st+' · '+num(s._parts)+' مشارك · '+num(s._qs)+' سؤال'+(s.code?' · كود '+esc(s.code):'')+'</div></div>'+
+      '<div class="acts"><button class="mini" onclick="dup(\''+s.id+'\')">نسخ</button>'+
+      (s.status==='live'?'<button class="mini orange" onclick="present(\''+s.id+'\')">اعرض</button>':'<button class="mini" onclick="present(\''+s.id+'\')">اعرض</button>')+
+      '<a class="mini" href="studio-session.html?s='+encodeURIComponent(s.slug)+'">افتح</a></div></div>';
+  }).join('');
+}
+function renderChips(){
+  var box=document.getElementById('chips'); if(!box) return;
+  if(!AQ.length){ box.innerHTML='<div class="empty" style="padding:8px 0">مفيش كلمات ممنوعة لسه.</div>'; return; }
+  box.innerHTML=AQ.slice(0,40).map(function(w){ return '<span class="chip">'+esc(w)+'<button onclick="delWord(\''+esc(w).replace(/'/g,"\\'")+'\')">×</button></span>'; }).join('')+(AQ.length>40?'<span class="chip">+'+(AQ.length-40)+'</span>':'');
+}
+function genCode(){ return String(Math.floor(100000+Math.random()*900000)); }
+function present(id){ var s=S.filter(function(x){return x.id===id;})[0]; if(!s) return; window.open('quiz-host.html?s='+encodeURIComponent(s.slug)+'&t='+(s.host_token||''),'_blank'); }
+async function dup(id){
+  var src=S.filter(function(x){return x.id===id;})[0]; if(!src) return;
+  var full=await sb.from('quiz_sessions').select('*').eq('id',id).single();
+  var d=full.data||{}; ['id','created_at','live_started_at','current_question_id','current_deadline'].forEach(function(k){delete d[k];});
+  d.title=(d.title||src.title||'جلسة')+' — نسخة'; d.slug=(src.slug||'session')+'-copy-'+Date.now(); d.status='draft'; d.code=genCode();
+  var ins=await sb.from('quiz_sessions').insert(d).select('id,slug').single();
+  if(ins.error){ alert('مش عارف أنسخ الجلسة'); return; }
+  var qq=await sb.from('quiz_questions').select('*').eq('session_id',id).order('sort_order');
+  var rows=(qq.data||[]).map(function(q){ var c=Object.assign({},q); delete c.id; delete c.created_at; c.session_id=ins.data.id; return c; });
+  if(rows.length) await sb.from('quiz_questions').insert(rows);
+  await load();
+}
+async function createSession(){
+  var title=document.getElementById('ns-title').value.trim();
+  var code=document.getElementById('ns-code').value.trim();
+  var first=document.getElementById('ns-first').value;
+  if(!title){ alert('اكتب اسم الجلسة الأول'); return; }
+  var slug=(title+'-'+Date.now()).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  var ins=await sb.from('quiz_sessions').insert({title:title,slug:slug,code:code||genCode(),status:'draft',lang:'ar'}).select('id').single();
+  if(ins.error){ alert('مش عارف أعمل الجلسة: '+(ins.error.message||'')); return; }
+  if(first){ await addFirst(ins.data.id,first); }
+  await load();
+}
+async function addFirst(sid,type){
+  var opts=[], text='سؤال جديد';
+  if(type==='mcq'||type==='poll'){ opts=[{id:'a',text:'اختيار ١'},{id:'b',text:'اختيار ٢'},{id:'c',text:'اختيار ٣'}]; text='سؤال جديد'; }
+  if(type==='rating'){ opts=[{id:'1',text:'1'},{id:'2',text:'2'},{id:'3',text:'3'},{id:'4',text:'4'},{id:'5',text:'5'}]; text='قيّم الجلسة'; }
+  if(type==='wordcloud'){ text='كلمة واحدة تصف الجلسة'; }
+  if(type==='multi'){ opts=[{id:'a',text:'اختيار ١'},{id:'b',text:'اختيار ٢'},{id:'c',text:'اختيار ٣'}]; text='اختار كل اللي ينفع'; }
+  if(type==='ranking'){ opts=[{id:'x',text:'عنصر ١'},{id:'y',text:'عنصر ٢'},{id:'z',text:'عنصر ٣'}]; text='رتّب العناصر'; }
+  await sb.from('quiz_questions').insert({session_id:sid,text:text,qtype:type,options:opts,timer_seconds:60,sort_order:0});
+}
+async function fromTemplate(kind){
+  var map={rating:'تقييم الجلسة',poll:'تصويت على متحدث',wordcloud:'سحابة كلمات',image:'سؤال على صورة'};
+  var title=prompt('اسم الجلسة؟', map[kind]||'جلسة جديدة'); if(!title) return;
+  var slug=(title+'-'+Date.now()).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  var ins=await sb.from('quiz_sessions').insert({title:title,slug:slug,code:genCode(),status:'draft',lang:'ar'}).select('id').single();
+  if(ins.error){ alert('مش عارف أعمل الجلسة'); return; }
+  var t= kind==='poll'?'mcq':(kind==='image'?'mcq':kind);
+  await addFirst(ins.data.id,t);
+  await load();
+}
+async function addWord(){
+  var v=document.getElementById('bw').value.trim(); if(!v) return;
+  var r=await sb.from('quiz_banned_words').insert({word:v});
+  if(r.error){ alert('مش عارف تضيف الكلمة'); return; }
+  document.getElementById('bw').value=''; await load();
+}
+async function delWord(w){
+  await sb.from('quiz_banned_words').delete().eq('word',w);
+  await load();
+}
+boot();
+</script>
+</body>
+</html>
