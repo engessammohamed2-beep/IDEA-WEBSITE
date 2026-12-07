@@ -375,6 +375,7 @@ window.sendMulti=async function(){
   if(!ids.length)return;
   ANSWERED_LOCAL=true;
   var r=await sb.rpc('submit_quiz_answer_ext',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:ids.join(','),p_text:null,p_ms:0});
+  if(r.data&&r.data.error==='locked'){alert(T('locked'));ANSWERED_LOCAL=false;return;}
   if(r.data&&r.data.error==='locked'){$('app').innerHTML='<div class="card center">'+T('locked')+'</div>';return;}
   tick();
 };
@@ -389,6 +390,7 @@ window.pickOpt=async function(id){
   if(ANSWERED_LOCAL)return;ANSWERED_LOCAL=true;PICK=id;
   var t0=window.__qStart||Date.now();
   var r=await sb.rpc('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:id,p_text:null,p_ms:Date.now()-t0});
+  if(r.data&&r.data.error==='locked'){alert(T('locked'));ANSWERED_LOCAL=false;PICK=null;tick();return;}
   tick();
 };
 window.sendWordCloud=async function(){
@@ -402,6 +404,7 @@ window.sendWordCloud=async function(){
 window.sendOpen=async function(){
   var v=($('openAns')||{}).value||'';if(!v.trim())return;
   var r=await sb.rpc('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:null,p_text:v.trim(),p_ms:0});
+  if(r.data&&r.data.error==='locked'){alert(T('locked'));ANSWERED_LOCAL=false;return;}
   tick();
 };
 
