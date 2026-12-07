@@ -277,6 +277,10 @@
         </div>
         <div id="run-current" style="margin-top:16px"></div>
 
+        <h3 style="margin-top:22px">أسرع ٥ إجابات صح على السؤال الحالي ⏱️</h3>
+        <p class="lead" style="font-size:.88rem">الوقت من لحظة ظهور السؤال لحد ما المشارك جاوب صح. لو فيه تعادل في عدد الإجابات الصح، الأسرع هو اللي فوق.</p>
+        <div id="fastest-box" style="margin-bottom:6px"></div>
+
         <h3 style="margin-top:22px">عجلة الحظ 🎡</h3>
         <p class="lead" style="font-size:.88rem">بتختار عشوائي من كل اللي جاوبوا كل الأسئلة صح 100%.</p>
         <div class="row" style="align-items:flex-end;gap:10px">
@@ -300,7 +304,7 @@
         </div>
 
         <h3 style="margin-top:22px">الترتيب المباشر (أعلى ٥) 📊</h3>
-        <p class="lead" style="font-size:.88rem">شاشة بتتحدث لوحدها كل شوية، تقدر تعرضها للحضور بملء الشاشة أثناء المسابقة.</p>
+        <p class="lead" style="font-size:.88rem">عدد الإجابات الصح، ولو فيه تعادل الأسرع في المتوسط هو اللي فوق. شاشة بتتحدث لوحدها كل شوية، تقدر تعرضها للحضور بملء الشاشة أثناء المسابقة.</p>
         <div class="wheel-stage" id="tickerStage">
           <div id="ticker-box" style="width:100%;max-width:420px"></div>
           <div class="row wheel-controls" style="margin-top:14px;justify-content:center">
@@ -731,7 +735,7 @@ async function restartSession(){
   await sb.from('quiz_answers').delete().eq('session_id',SESS.id);
   await sb.from('quiz_sessions').update({current_question_id:null,reveal:false,current_deadline:null,status:'live'}).eq('id',SESS.id);
   var r=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();SESS=r.data;
-  _autoFiredFor=null;
+  _autoFiredFor=null;_rankCache=null;TICKER_KEY=null;PODIUM_KEY=null;FASTEST_KEY=null;TEAM_LB_KEY=null;
   updateStatusButtons();loadQuestions();runTick();
   $('sess-msg').textContent='✓ اتعملت إعادة من الأول';
 }
@@ -744,9 +748,9 @@ async function runTick(){
   var total=(await sb.from('quiz_participants').select('id',{count:'exact',head:true}).eq('session_id',SESS.id)).count||0;
   $('st-total').textContent=total;
   if($('qr-count'))$('qr-count').textContent=total?('مسجلين دلوقتي: '+total):'';
-  loadPodium();loadTeamLeaderboard();loadTicker();
+  loadPodium();loadTeamLeaderboard();loadTicker();loadFastest();
 
-  if(!SESS.current_question_id){$('run-current').innerHTML='<div style="color:var(--ink-soft)">مفيش سؤال شغال دلوقتي — دوس "السؤال اللي بعده"</div>';$('st-answered').textContent=0;renderPerfect();return;}
+  if(!SESS.current_question_id){$('run-current').innerHTML='<div style="color:var(--ink-soft)">مفيش سؤال شغال دلوقتي — دوس "السؤال اللي بعده"</div>';$('st-answered').textContent=0;renderPerfect();loadFastest();return;}
   var q=(await sb.from('quiz_questions').select('*').eq('id',SESS.current_question_id).single()).data;
   var answers=(await sb.from('quiz_answers').select('answer_option_id,is_correct').eq('question_id',q.id)).data||[];
   $('st-answered').textContent=answers.length;
@@ -783,8 +787,7 @@ async function renderPerfect(){
   var gradedIds={};QUESTIONS.forEach(function(q){if(q.qtype!=='open'&&q.qtype!=='poll')gradedIds[q.id]=true;});
   var qCount=Object.keys(gradedIds).length;
   if(!qCount){$('st-perfect').textContent=0;window._perfectIds=[];refreshWheelPreview();return;}
-  var r=await sb.from('quiz_answers').select('participant_id,question_id,is_correct').eq('session_id',SESS.id);
-  var rows=(r.data||[]).filter(function(a){return gradedIds[a.question_id];});
+  var rows=(await fetchAllRows('quiz_answers','participant_id,question_id,is_correct','created_at')).filter(function(a){return gradedIds[a.question_id];});
   var byP={};
   rows.forEach(function(a){byP[a.participant_id]=byP[a.participant_id]||{c:0,t:0};byP[a.participant_id].t++;if(a.is_correct)byP[a.participant_id].c++;});
   var perfect=Object.keys(byP).filter(function(p){return byP[p].t===qCount&&byP[p].c===qCount;});
@@ -795,39 +798,99 @@ async function renderPerfect(){
 
 /* ---------- Live top-5 ticker (continuously updating, no click needed) ---------- */
 var TICKER_KEY=null;
+var _rankCache=null;
+/* Supabase/PostgREST caps a single select at 1000 rows. With 150 participants x 50 questions
+   the answers table holds ~7500 rows, so every board MUST page or it silently ranks a partial set. */
+async function fetchAllRows(table,cols,orderCol){
+  var out=[],step=1000,off=0;
+  while(true){
+    var q=sb.from(table).select(cols).eq('session_id',SESS.id);
+    if(orderCol)q=q.order(orderCol);
+    var r=await q.range(off,off+step-1);
+    if(r.error)break;
+    var rows=r.data||[];
+    out=out.concat(rows);
+    if(rows.length<step)break;
+    off+=step;
+  }
+  return out;
+}
+async function getRankData(){
+  var now=Date.now();
+  if(_rankCache && _rankCache.sid===SESS.id && now-_rankCache.at<2500) return _rankCache.data;
+  /* cheap probe: only re-read the whole answer table when its row count actually changed,
+     so an open board on a 7,500-answer session is not re-downloading it every 3 seconds */
+  var c=await sb.from('quiz_answers').select('id',{count:'exact',head:true}).eq('session_id',SESS.id);
+  var cnt=(c&&typeof c.count==='number')?c.count:-1;
+  if(_rankCache && _rankCache.sid===SESS.id && cnt>=0 && _rankCache.count===cnt && _rankCache.data){
+    _rankCache.at=now; return _rankCache.data;
+  }
+  var parts=await fetchAllRows('quiz_participants','id,name','id');
+  var nameById={};parts.forEach(function(p){nameById[p.id]=p.name;});
+  var answers=await fetchAllRows('quiz_answers','participant_id,question_id,is_correct,response_ms','created_at');
+  var agg={},byQ={};
+  answers.forEach(function(a){
+    (byQ[a.question_id]=byQ[a.question_id]||[]).push(a);
+    var p=agg[a.participant_id]||(agg[a.participant_id]={id:a.participant_id,name:nameById[a.participant_id]||'—',score:0,ms:0,timed:0});
+    if(a.is_correct){p.score++;var m=Number(a.response_ms)||0;if(m>0){p.ms+=m;p.timed++;}}
+  });
+  var ranked=Object.keys(agg).map(function(k){var p=agg[k];p.avg=p.timed?Math.round(p.ms/p.timed):null;return p;})
+    .sort(function(a,b){
+      if(b.score!==a.score) return b.score-a.score;
+      var av=(a.avg==null?1e9:a.avg), bv=(b.avg==null?1e9:b.avg);
+      if(av!==bv) return av-bv;
+      return String(a.name).localeCompare(String(b.name));
+    });
+  var d={ranked:ranked,byQ:byQ,nameById:nameById};
+  _rankCache={sid:SESS.id,at:Date.now(),count:cnt,data:d};
+  return d;
+}
+function fmtSpeed(ms){return (ms/1000).toFixed(1)+' ث';}
+
 async function loadTicker(){
   var box=$('ticker-box');if(!box||!SESS)return;
-  var parts=(await sb.from('quiz_participants').select('id,name').eq('session_id',SESS.id)).data||[];
-  var nameById={};parts.forEach(function(p){nameById[p.id]=p.name;});
-  var answers=(await sb.from('quiz_answers').select('participant_id,is_correct').eq('session_id',SESS.id)).data||[];
-  var score={};answers.forEach(function(a){if(a.is_correct)score[a.participant_id]=(score[a.participant_id]||0)+1;});
-  var ranked=Object.keys(score).map(function(pid){return {name:nameById[pid]||'—',score:score[pid]};})
-    .sort(function(a,b){return b.score-a.score;}).slice(0,5);
-  var key=ranked.map(function(r){return r.name+':'+r.score;}).join(',');
+  var d=await getRankData();
+  var ranked=d.ranked.filter(function(p){return p.score>0;}).slice(0,5);
+  var key=ranked.map(function(r){return r.id+':'+r.score+':'+r.avg;}).join(',');
   if(key===TICKER_KEY)return;
   TICKER_KEY=key;
   box.innerHTML=ranked.length?ranked.map(function(p,i){
-    return '<div class="ticker-row"><span>'+(i+1)+'. '+h(p.name)+'</span><span>'+p.score+'</span></div>';
+    return '<div class="ticker-row"><span>'+(i+1)+'. '+h(p.name)+'</span><span>'+p.score+
+      (p.avg!=null?'<small style="display:block;font-size:.62em;opacity:.75">⏱ '+fmtSpeed(p.avg)+' متوسط</small>':'')+'</span></div>';
   }).join(''):'<div class="muted" style="text-align:center">لسه مفيش نتايج</div>';
+}
+
+var FASTEST_KEY=null;
+async function loadFastest(){
+  var box=$('fastest-box');if(!box||!SESS)return;
+  if(!SESS.current_question_id){box.innerHTML='<div class="muted">مفيش سؤال شغال دلوقتي</div>';FASTEST_KEY=null;return;}
+  var d=await getRankData();
+  var rows=(d.byQ[SESS.current_question_id]||[]).filter(function(a){return a.is_correct&&Number(a.response_ms)>0;})
+    .sort(function(a,b){return a.response_ms-b.response_ms;}).slice(0,5);
+  var key=SESS.current_question_id+':'+rows.map(function(r){return r.participant_id+':'+r.response_ms;}).join(',');
+  if(key===FASTEST_KEY)return;
+  FASTEST_KEY=key;
+  var medals=['🥇','🥈','🥉','4','5'];
+  box.innerHTML=rows.length?rows.map(function(r,i){
+    return '<div class="qcard" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px">'+
+      '<span>'+medals[i]+' '+h(d.nameById[r.participant_id]||'—')+'</span><b>⏱ '+fmtSpeed(r.response_ms)+'</b></div>';
+  }).join(''):'<div class="muted">لسه محدش جاوب صح على السؤال ده</div>';
 }
 
 /* ---------- Podium (top 3 individual scorers) ---------- */
 var PODIUM_KEY=null;
 async function loadPodium(){
   var box=$('podium-box');if(!box||!SESS)return;
-  var parts=(await sb.from('quiz_participants').select('id,name').eq('session_id',SESS.id)).data||[];
-  var nameById={};parts.forEach(function(p){nameById[p.id]=p.name;});
-  var answers=(await sb.from('quiz_answers').select('participant_id,is_correct').eq('session_id',SESS.id)).data||[];
-  var score={};answers.forEach(function(a){if(a.is_correct)score[a.participant_id]=(score[a.participant_id]||0)+1;});
-  var ranked=Object.keys(score).map(function(pid){return {name:nameById[pid]||'—',score:score[pid]};})
-    .sort(function(a,b){return b.score-a.score;}).slice(0,3);
-  var key=ranked.map(function(r){return r.name+':'+r.score;}).join(',');
+  var d=await getRankData();
+  var ranked=d.ranked.filter(function(p){return p.score>0;}).slice(0,3);
+  var key=ranked.map(function(r){return r.id+':'+r.score+':'+r.avg;}).join(',');
   if(key===PODIUM_KEY)return;
   PODIUM_KEY=key;
   var medals=['🥇','🥈','🥉'];
   box.innerHTML=ranked.length?ranked.map(function(p,i){
     return '<div class="qcard" style="display:flex;justify-content:space-between;align-items:center">'+
-      '<span style="font-size:1.25rem">'+medals[i]+' '+h(p.name)+'</span><b>'+p.score+'</b></div>';
+      '<span style="font-size:1.25rem">'+medals[i]+' '+h(p.name)+'</span>'+
+      '<b>'+p.score+(p.avg!=null?' <small style="font-weight:400;font-size:.7em;opacity:.7">⏱ '+fmtSpeed(p.avg)+'</small>':'')+'</b></div>';
   }).join(''):'<div class="muted">لسه مفيش نتايج</div>';
 }
 
@@ -835,11 +898,11 @@ async function loadPodium(){
 var TEAM_LB_KEY=null;
 async function loadTeamLeaderboard(){
   var box=$('team-leaderboard-box');if(!box||!SESS)return;
-  var teams=(await sb.from('quiz_teams').select('id,name,slug').eq('session_id',SESS.id)).data||[];
+  var teams=await fetchAllRows('quiz_teams','id,name,slug','created_at');
   if(!teams.length){box.innerHTML='<div class="muted">لسه مفيش فرق — اعملهم من تبويب "الفرق"</div>';TEAM_LB_KEY=null;return;}
-  var parts=(await sb.from('quiz_participants').select('id,team_id').eq('session_id',SESS.id)).data||[];
+  var parts=await fetchAllRows('quiz_participants','id,team_id','id');
   var partTeam={};parts.forEach(function(p){if(p.team_id)partTeam[p.id]=p.team_id;});
-  var answers=(await sb.from('quiz_answers').select('participant_id,is_correct').eq('session_id',SESS.id)).data||[];
+  var answers=await fetchAllRows('quiz_answers','participant_id,is_correct','created_at');
   var teamScore={};teams.forEach(function(t){teamScore[t.id]=0;});
   answers.forEach(function(a){
     var tid=partTeam[a.participant_id];
@@ -1010,14 +1073,17 @@ async function spinWheel(){
 }
 
 async function exportExcel(){
-  var parts=(await sb.from('quiz_participants').select('*').eq('session_id',SESS.id)).data||[];
-  var answers=(await sb.from('quiz_answers').select('*').eq('session_id',SESS.id)).data||[];
-  var teams=(await sb.from('quiz_teams').select('id,name').eq('session_id',SESS.id)).data||[];
+  var parts=await fetchAllRows('quiz_participants','*','id');
+  var answers=await fetchAllRows('quiz_answers','*','created_at');
+  var teams=await fetchAllRows('quiz_teams','id,name','created_at');
   var teamName={};teams.forEach(function(t){teamName[t.id]=t.name;});
   var byP={};answers.forEach(function(a){(byP[a.participant_id]=byP[a.participant_id]||[]).push(a);});
   var rows=parts.map(function(p){
     var a=byP[p.id]||[],correct=a.filter(function(x){return x.is_correct;}).length;
-    return {الاسم:p.name,التليفون:p.phone,التخصص:p.specialty,الايميل:p.email,الفريق:(p.team_id?(teamName[p.team_id]||''):''),'عدد الإجابات الصح':correct,'عدد الأسئلة اللي جاوبها':a.length};
+    var timed=a.filter(function(x){return x.is_correct&&Number(x.response_ms)>0;});
+    var totalMs=timed.reduce(function(s,x){return s+Number(x.response_ms);},0);
+    var avgMs=timed.length?Math.round(totalMs/timed.length):null;
+    return {الاسم:p.name,التليفون:p.phone,التخصص:p.specialty,الايميل:p.email,الفريق:(p.team_id?(teamName[p.team_id]||''):''),'عدد الإجابات الصح':correct,'عدد الأسئلة اللي جاوبها':a.length,'إجمالي وقت الإجابات الصح (ث)':timed.length?(totalMs/1000).toFixed(1):'','متوسط وقت الإجابة الصح (ث)':avgMs==null?'':(avgMs/1000).toFixed(1)};
   });
   var ws=XLSX.utils.json_to_sheet(rows);
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'النتائج');
