@@ -430,7 +430,7 @@ boot();
   function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function draw(st){
     var box=el();
-    if(!st||st.error||!st.questions){ box.innerHTML=''; return; }
+    if(!st||st.error||!st.enabled||!st.questions){ box.innerHTML=''; return; }
     var qs=st.questions||[];
     var h='<div style="background:#16305c;border-radius:14px;padding:14px;color:#eaf1ff">';
     h+='<div style="font-weight:700;margin-bottom:8px">'+t('اسأل سؤالك','Ask your question')+'</div>';
