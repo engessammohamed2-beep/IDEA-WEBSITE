@@ -80,15 +80,6 @@ var I18N={
   answersWord:{ar:' إجابة',en:' answers'},
   timeUpNoAnswer:{ar:'قفل الوقت ولسه ما جاوبتش.',en:"Time's up and you didn't answer."},
   openPlaceholder:{ar:'اكتب إجابتك هنا',en:'Type your answer here'},
-  wcPlaceholder:{ar:'اكتب كلمة أو كلمتين بس',en:'Type one word or two'},
-  wcYourWord:{ar:'كلمتك: ',en:'Your word: '},
-  wcOnScreen:{ar:'✓ كلمتك ظهرت على الشاشة',en:'✓ Your word is on the screen'},
-  blocked:{ar:'الكلام ده مش مسموح، جرّب صيغة تانية',en:'That wording is not allowed, please rephrase'},
-  locked:{ar:'التصويت مقفول على السؤال ده',en:'Voting is closed for this question'},
-  multiHint:{ar:'تقدر تختار أكتر من إجابة',en:'You can pick more than one'},
-  rankHint:{ar:'رتّب من الأهم للأقل',en:'Rank from most to least important'},
-  ratingHint:{ar:'قيّم من ١ لـ٥',en:'Rate from 1 to 5'},
-  rankSend:{ar:'إرسال الترتيب',en:'Send ranking'},
   sendBtn:{ar:'إرسال',en:'Send'},
   waitingResult:{ar:'تم إرسال إجابتك، استنى النتيجة...',en:'Your answer was submitted, waiting for the result...'},
   correctBadge:{ar:'✓ إجابة صح',en:'✓ Correct answer'},
@@ -109,7 +100,7 @@ function applyLangDir(){
 }
 
 var sb=window.getSupabaseClient();
-var SLUG=qp('s')||'';var CODE=qp('c')||'';
+var SLUG=qp('s')||'';
 var TEAM_SLUG=qp('team')||'';
 var SESSION=null, DEVICE=null, LAST_QID=null, LAST_REVEAL=null, POLL=null, ANSWERED_LOCAL=false, PICK=null, COUNTDOWN=null, FORM_SHOWN=false, TEAM_NAME=null;
 
@@ -153,10 +144,6 @@ function getDevice(sid){
 }
 
 async function boot(){
-  if(!SLUG&&CODE){
-    var rc=await sb.rpc('quiz_by_code',{p_code:CODE});
-    if(rc.data&&rc.data.slug){SLUG=rc.data.slug;}
-  }
   if(!SLUG){$('app').innerHTML='<div class="card center">'+T('noLink')+'</div>';return;}
   var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang,registration_minutes,live_started_at,bg_image_url,bg_opacity').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
@@ -194,10 +181,9 @@ function render(st){
     LAST_QID=null;return;
   }
   var q=st.question;
-  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__draft='';window.__multiSel=[];window.__rank=null;window.__rankQ=null;window.__qStart=Date.now();playSound();}
+  if(q.id!==LAST_QID){ANSWERED_LOCAL=!!st.my_answer;PICK=st.my_answer?st.my_answer.option_id:null;window.__qStart=Date.now();playSound();}
   else if(st.reveal&&!LAST_REVEAL){playSound();}
   LAST_QID=q.id;LAST_REVEAL=st.reveal;
-  if(document.activeElement&&document.activeElement.id==='openAns'){return;}
   renderQuestion(st,q);
 }
 
@@ -281,42 +267,21 @@ function renderQuestion(st,q){
   html+='<div class="q-text">'+h(q.text)+'</div>';
   html+=mediaHtml(q);
 
-  if(q.qtype==='open'||q.qtype==='wordcloud'){
-    var isWC=(q.qtype==='wordcloud');
+  if(q.qtype==='open'){
     if(st.my_answer){
-      html+='<div class="muted">'+(isWC?T('wcYourWord'):T('yourAnswer'))+'<b>'+h(st.my_answer.text||'')+'</b></div>';
-      if(isWC)html+='<div class="muted" style="margin-top:6px">'+T('wcOnScreen')+'</div>';
-      else if(st.reveal)html+='<div class="muted" style="margin-top:6px">'+T('sentAnswers')+(q.total_answers||0)+T('answersWord')+'</div>';
+      html+='<div class="muted">'+T('yourAnswer')+'<b>'+h(st.my_answer.text||'')+'</b></div>';
+      if(st.reveal)html+='<div class="muted" style="margin-top:6px">'+T('sentAnswers')+(q.total_answers||0)+T('answersWord')+'</div>';
     }else if(st.reveal){
       html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';
     }else{
-      html+='<textarea class="in" id="openAns" oninput="window.__draft=this.value" '+(isWC?'maxlength="60" rows="2" dir="auto"':'')+' placeholder="'+T(isWC?'wcPlaceholder':'openPlaceholder')+'">'+(window.__draft?h(window.__draft):'')+'</textarea><button class="btn" onclick="'+(isWC?'sendWordCloud()':'sendOpen()')+'">'+T('sendBtn')+'</button>';
-    }
-  }else if(q.qtype==='multi'){
-    var mopts=q.options||[];
-    if(st.my_answer){
-      var mine=String(st.my_answer.option_id||'').split(',');
-      html+='<div class="muted">'+T('yourAnswer')+'<b>'+mine.map(function(id){var o=mopts.filter(function(x){return x.id===id;})[0];return o?o.text:id;}).join(' · ')+'</b></div>';
-    }else if(st.reveal){html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';}
-    else{
-      html+='<div class="muted" style="margin-bottom:6px">'+T('multiHint')+'</div>';
-      window.__multiSel=window.__multiSel||[];html+=mopts.map(function(o,i){return '<label class="opt" style="display:block"><input type="checkbox" class="mchk" value="'+h(o.id)+'"'+(window.__multiSel.indexOf(o.id)>=0?' checked':'')+' onchange="toggleMulti(this)" style="margin-inline-end:10px">'+h(o.text)+'</label>';}).join('');
-      html+='<button class="btn" onclick="sendMulti()">'+T('sendBtn')+'</button>';
-    }
-  }else if(q.qtype==='ranking'){
-    if(st.my_answer){
-      html+='<div class="muted">'+T('yourAnswer')+'<b>'+String(st.my_answer.text||'').split(',').map(function(id){var o=(q.options||[]).filter(function(x){return x.id===id;})[0];return o?o.text:id;}).join(' › ')+'</b></div>';
-    }else if(st.reveal){html+='<div class="muted">'+T('timeUpNoAnswer')+'</div>';}
-    else{
-      if(!window.__rank||window.__rankQ!==q.id){window.__rank=(q.options||[]).slice();window.__rankQ=q.id;}
-      html+='<div class="muted" style="margin-bottom:6px">'+T('rankHint')+'</div><div id="rankList"></div><button class="btn" style="margin-top:8px" onclick="sendRank()">'+T('rankSend')+'</button>';
+      html+='<textarea class="in" id="openAns" placeholder="'+T('openPlaceholder')+'"></textarea><button class="btn" onclick="sendOpen()">'+T('sendBtn')+'</button>';
     }
   }else{
     var opts=shuffledOptions(q.options||[],q.id);
     html+=opts.map(function(o){
       var cls='opt';
       if(st.reveal){
-        if(q.qtype==='poll'||q.qtype==='rating'){
+        if(q.qtype==='poll'){
           if(PICK===o.id)cls+=' picked';
         }else if(o.id===q.correct_option_id)cls+=' correct';
         else if(PICK===o.id)cls+=' wrong';
@@ -340,7 +305,6 @@ function renderQuestion(st,q){
   }
   html+='</div>';
   $('app').innerHTML=html;
-  if(q.qtype==='ranking'&&!st.my_answer&&!st.reveal)renderRank();
 
   if(deadline&&!st.reveal&&showTimer){
     if(COUNTDOWN)clearInterval(COUNTDOWN);
@@ -356,55 +320,15 @@ function renderQuestion(st,q){
   }
 }
 
-function renderRank(){
-  var box=$('rankList');if(!box||!window.__rank)return;
-  box.innerHTML=window.__rank.map(function(o,i){
-    return '<div class="opt" style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
-      '<span>'+(i+1)+'. '+h(o.text)+'</span>'+
-      '<span><button class="btn" style="width:auto;padding:6px 12px" onclick="moveRank('+i+',-1)">▲</button> '+
-      '<button class="btn" style="width:auto;padding:6px 12px" onclick="moveRank('+i+',1)">▼</button></span></div>';
-  }).join('');
-}
-window.moveRank=function(i,d){
-  var j=i+d;if(!window.__rank||j<0||j>=window.__rank.length)return;
-  var t=window.__rank[i];window.__rank[i]=window.__rank[j];window.__rank[j]=t;renderRank();
-};
-window.toggleMulti=function(el){window.__multiSel=window.__multiSel||[];var v=el.value;var i=window.__multiSel.indexOf(v);if(el.checked){if(i<0)window.__multiSel.push(v);}else{if(i>=0)window.__multiSel.splice(i,1);}};
-window.sendMulti=async function(){
-  var ids=[].slice.call(document.querySelectorAll('.mchk')).filter(function(c){return c.checked;}).map(function(c){return c.value;});
-  if(!ids.length)return;
-  ANSWERED_LOCAL=true;
-  var r=await sb.rpc('submit_quiz_answer_ext',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:ids.join(','),p_text:null,p_ms:0});
-  if(r.data&&r.data.error==='locked'){alert(T('locked'));ANSWERED_LOCAL=false;return;}
-  if(r.data&&r.data.error==='locked'){$('app').innerHTML='<div class="card center">'+T('locked')+'</div>';return;}
-  tick();
-};
-window.sendRank=async function(){
-  if(!window.__rank)return;
-  ANSWERED_LOCAL=true;
-  var r=await sb.rpc('submit_quiz_answer_ext',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:null,p_text:window.__rank.map(function(o){return o.id;}).join(','),p_ms:0});
-  if(r.data&&r.data.error==='locked'){$('app').innerHTML='<div class="card center">'+T('locked')+'</div>';return;}
-  tick();
-};
 window.pickOpt=async function(id){
   if(ANSWERED_LOCAL)return;ANSWERED_LOCAL=true;PICK=id;
   var t0=window.__qStart||Date.now();
   var r=await sb.rpc('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:id,p_text:null,p_ms:Date.now()-t0});
-  if(r.data&&r.data.error==='locked'){alert(T('locked'));ANSWERED_LOCAL=false;PICK=null;tick();return;}
-  tick();
-};
-window.sendWordCloud=async function(){
-  var v=($('openAns')||{}).value||'';if(!v.trim())return;
-  ANSWERED_LOCAL=true;
-  var r=await sb.rpc('submit_quiz_word_cloud',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_text:v.trim(),p_ms:0});
-  if(r.data&&r.data.error==='blocked'){alert(T('blocked'));ANSWERED_LOCAL=false;return;}
-  if(r.data&&r.data.error==='locked'){alert(T('locked'));return;}
   tick();
 };
 window.sendOpen=async function(){
   var v=($('openAns')||{}).value||'';if(!v.trim())return;
   var r=await sb.rpc('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:null,p_text:v.trim(),p_ms:0});
-  if(r.data&&r.data.error==='locked'){alert(T('locked'));ANSWERED_LOCAL=false;return;}
   tick();
 };
 
@@ -419,69 +343,6 @@ function renderEnded(st){
 }
 
 boot();
-</script>
-
-<script>
-(function(){
-  var AQ=null, LAST={};
-  function el(){ if(AQ&&document.body.contains(AQ))return AQ; AQ=document.createElement('div'); AQ.id='aqWrap'; AQ.style.cssText='max-width:520px;margin:12px auto 44px;padding:0 10px;'; document.body.appendChild(AQ); return AQ; }
-  function L(){ return (window.SESSION&&SESSION.lang==='en')?1:0; }
-  function t(a,e){ return L()?e:a; }
-  function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-  function draw(st){
-    var box=el();
-    if(!st||st.error||!st.enabled||!st.questions){ box.innerHTML=''; return; }
-    var qs=st.questions||[];
-    var h='<div style="background:#16305c;border-radius:14px;padding:14px;color:#eaf1ff">';
-    h+='<div style="font-weight:700;margin-bottom:8px">'+t('اسأل سؤالك','Ask your question')+'</div>';
-    h+='<textarea id="aqText" maxlength="280" rows="2" dir="auto" placeholder="'+t('اكتب سؤالك هنا...','Type your question here...')+'" style="width:100%;box-sizing:border-box;border-radius:10px;border:0;padding:10px;font-size:1rem"></textarea>';
-    h+='<div style="display:flex;gap:8px;align-items:center;margin-top:8px">';
-    h+='<label style="font-size:.8rem;opacity:.85;display:flex;gap:6px;align-items:center"><input type="checkbox" id="aqAnon" '+(st.anon_forced?'disabled checked':'')+'> '+t('بدون اسم','Anonymous')+'</label>';
-    h+='<button id="aqSend" style="margin-inline-start:auto;background:#E8631E;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:.95rem">'+t('إرسال','Send')+'</button>';
-    h+='</div><div id="aqMsg" style="font-size:.8rem;margin-top:6px;opacity:.85"></div>';
-    if(qs.length){
-      h+='<div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.15);padding-top:10px">';
-      h+=qs.map(function(q){
-        var mine=q.mine?'<span style="font-size:.72rem;opacity:.7"> · '+t('سؤالك','yours')+'</span>':'';
-        var st2='';
-        if(q.mine&&q.status==='pending') st2='<div style="font-size:.72rem;opacity:.75;margin-top:2px">'+t('سؤالك في انتظار المراجعة','Your question is waiting for review')+'</div>';
-        if(q.mine&&q.status==='hidden') st2='<div style="font-size:.72rem;opacity:.75;margin-top:2px">'+t('سؤالك لم يتم اعتماده','Your question was not approved')+'</div>';
-        var vbtn=(q.status==='approved'&&!q.mine)?'<button data-aq="'+esc(q.id)+'" style="background:#2b4a86;color:#fff;border:0;border-radius:9px;padding:6px 10px;font-size:.8rem">▲ '+q.votes+'</button>':'<span style="font-size:.8rem;opacity:.7">▲ '+q.votes+'</span>';
-        return '<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div style="flex:1"><div style="font-size:.95rem">'+esc(q.body)+mine+'</div>'+st2+'</div>'+vbtn+'</div>';
-      }).join('');
-      h+='</div>';
-    }
-    h+='</div>';
-    box.innerHTML=h;
-    var b=box.querySelector('#aqSend'); if(b) b.onclick=ask;
-    [].forEach.call(box.querySelectorAll('button[data-aq]'),function(x){ x.onclick=function(){ vote(x.getAttribute('data-aq')); }; });
-  }
-  async function ask(){
-    var ta=document.getElementById('aqText'), an=document.getElementById('aqAnon'), msg=document.getElementById('aqMsg');
-    var v=(ta&&ta.value||'').trim(); if(!v) return;
-    if(!window.SESSION||!SESSION.id||!window.sb){ return; }
-    var r=await sb.rpc('aq_submit',{p_session:SESSION.id,p_device:DEVICE,p_text:v,p_anon:!!(an&&an.checked)});
-    var d=r.data||{};
-    if(d.error==='blocked'){ if(msg)msg.textContent=t('الكلام ده مش مسموح، جرّب صيغة تانية','That wording is not allowed, please rephrase'); return; }
-    if(d.error==='too_short'){ if(msg)msg.textContent=t('اكتب سؤال أطول شوية','Please write a bit more'); return; }
-    if(d.error==='not_registered'){ if(msg)msg.textContent=t('سجّل اسمك الأول','Register first'); return; }
-    if(d.ok){ ta.value=''; if(msg)msg.textContent=t('تم إرسال سؤالك، هيظهر بعد المراجعة','Sent. It appears after review.'); refresh(); }
-    else if(msg){ msg.textContent=t('مش عارف أبعت دلوقتي، جرّب تاني','Could not send, try again'); }
-  }
-  async function vote(id){
-    if(!window.SESSION||!window.sb) return;
-    await sb.rpc('aq_upvote',{p_session:SESSION.id,p_device:DEVICE,p_aq:id});
-    refresh();
-  }
-  async function refresh(){
-    if(!window.SESSION||!SESSION.id||!window.sb) return;
-    if(window.FORM_SHOWN){ var b=el(); b.innerHTML=''; return; }
-    var r=await sb.rpc('aq_state',{p_session:SESSION.id,p_device:DEVICE});
-    draw(r.data);
-  }
-  setInterval(refresh,5000);
-  setTimeout(refresh,1200);
-})();
 </script>
 </body>
 </html>
