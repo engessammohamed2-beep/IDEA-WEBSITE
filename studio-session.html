@@ -144,6 +144,8 @@ function renderSide(){
   h+='<div class="present" style="margin-top:14px"><b>شاشة العرض</b><p>السؤال الحالي والنتيجة والسحابة على شاشة منفصلة عن لوحة التحكم.</p><button class="btn primary" style="width:100%" onclick="present()">▶ اعرض دلوقتي</button></div>';
   document.getElementById('side').innerHTML=h;
 }
+function tickCd(){var e=document.getElementById('cdCur');if(!e||!S||!S.current_deadline)return;var d=new Date(S.current_deadline).getTime()-Date.now();if(d<0)d=0;var m=Math.floor(d/60000),sc=Math.floor(d%60000/1000);e.textContent=m>0?(m+':'+String(sc).padStart(2,'0')):(sc+' ث');}
+setInterval(tickCd,1000);
 function renderQuestions(){
   var h='<div class="card"><h3><span class="lbl">Questions</span> الأسئلة <span style="margin-inline-start:auto;color:var(--muted);font-size:.85rem">'+QS.length+' سؤال</span></h3>';
   if(!QS.length) h+='<div class="empty">مفيش أسئلة. ضيف أول سؤال من تحت.</div>';
@@ -153,7 +155,7 @@ function renderQuestions(){
     var opts=(q.options||[]).length;
     return '<div class="qrow '+(cur?'cur':'')+'"><div class="top2"><span class="n">'+(i+1)+'</span>'+(cur?'<span class="tp">السؤال الحالي</span>':'')+'<span class="tp draft">'+esc(type)+'</span></div>'+
       '<div class="qtext">'+esc(q.text||'—')+'</div>'+
-      '<div class="meta"><span>العداد: '+num(q.timer_seconds)+' ثانية</span>'+(opts?'<span>'+opts+' اختيارات</span>':'')+'</div>'+
+      '<div class="meta">'+(cur?'<span>متبقي: <b id="cdCur">—</b></span><span>جاوبو: '+num(S._ans)+'</span>':'<span>العداد: '+num(q.timer_seconds)+' ثانية</span>')+(opts?'<span>'+opts+' اختيارات</span>':'')+'</div>'+
       '<div class="acts">'+(cur?'':'<button class="mini orange" onclick="startQ(\''+q.id+'\')">ابدأ السؤال</button>')+
       '<button class="mini" onclick="editQ(\''+q.id+'\')">تعديل النص</button>'+
       '<button class="mini" onclick="moveQ(\''+q.id+'\','+(i-1)+')">▲</button><button class="mini" onclick="moveQ(\''+q.id+'\','+(i+1)+')">▼</button>'+
