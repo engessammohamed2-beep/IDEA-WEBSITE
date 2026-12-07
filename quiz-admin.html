@@ -735,7 +735,7 @@ async function restartSession(){
   await sb.from('quiz_answers').delete().eq('session_id',SESS.id);
   await sb.from('quiz_sessions').update({current_question_id:null,reveal:false,current_deadline:null,status:'live'}).eq('id',SESS.id);
   var r=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();SESS=r.data;
-  _autoFiredFor=null;_rankCache=null;TICKER_KEY=null;PODIUM_KEY=null;FASTEST_KEY=null;TEAM_LB_KEY=null;
+  _autoFiredFor=null;_rank=null;TICKER_KEY=null;PODIUM_KEY=null;FASTEST_KEY=null;TEAM_LB_KEY=null;
   updateStatusButtons();loadQuestions();runTick();
   $('sess-msg').textContent='✓ اتعملت إعادة من الأول';
 }
@@ -787,9 +787,15 @@ async function renderPerfect(){
   var gradedIds={};QUESTIONS.forEach(function(q){if(q.qtype!=='open'&&q.qtype!=='poll')gradedIds[q.id]=true;});
   var qCount=Object.keys(gradedIds).length;
   if(!qCount){$('st-perfect').textContent=0;window._perfectIds=[];refreshWheelPreview();return;}
-  var rows=(await fetchAllRows('quiz_answers','participant_id,question_id,is_correct','created_at')).filter(function(a){return gradedIds[a.question_id];});
+  var d=await getRankData();
   var byP={};
-  rows.forEach(function(a){byP[a.participant_id]=byP[a.participant_id]||{c:0,t:0};byP[a.participant_id].t++;if(a.is_correct)byP[a.participant_id].c++;});
+  Object.keys(d.byQ).forEach(function(qid){
+    if(!gradedIds[qid])return;
+    d.byQ[qid].forEach(function(a){
+      var o=byP[a.participant_id]=byP[a.participant_id]||{c:0,t:0};
+      o.t++;if(a.is_correct)o.c++;
+    });
+  });
   var perfect=Object.keys(byP).filter(function(p){return byP[p].t===qCount&&byP[p].c===qCount;});
   $('st-perfect').textContent=perfect.length;
   window._perfectIds=perfect;
@@ -798,52 +804,100 @@ async function renderPerfect(){
 
 /* ---------- Live top-5 ticker (continuously updating, no click needed) ---------- */
 var TICKER_KEY=null;
-var _rankCache=null;
-/* Supabase/PostgREST caps a single select at 1000 rows. With 150 participants x 50 questions
-   the answers table holds ~7500 rows, so every board MUST page or it silently ranks a partial set. */
-async function fetchAllRows(table,cols,orderCol){
-  var out=[],step=1000,off=0;
-  while(true){
-    var q=sb.from(table).select(cols).eq('session_id',SESS.id);
+/* ---------- Speed-aware ranking ----------
+   One shared data layer feeds the leaderboard, podium, fastest-five, the perfect counter
+   and the Excel export. Two facts shape it:
+   - PostgREST returns at most 1000 rows per select, so every read must page or it silently
+     ranks a partial slice (that bug under-reported this session's leaders as 6/5/5/5/5).
+   - A 1000-row page takes a few seconds here, so the board reads the answer table once,
+     keeps it, and afterwards pulls only answers newer than the last one it has. */
+var ANS_COLS='participant_id,question_id,is_correct,response_ms,answer_option_id,created_at';
+var _rank=null;
+
+function rankAll(st){
+  return Object.keys(st.agg).map(function(k){
+    var p=st.agg[k];
+    return {id:p.id,name:st.nameById[p.id]||'—',score:p.score,answered:p.answered,ms:p.ms,timed:p.timed,
+            avg:p.timed?Math.round(p.ms/p.timed):null};
+  }).sort(function(a,b){
+    if(b.score!==a.score) return b.score-a.score;
+    var av=(a.avg==null?1e9:a.avg), bv=(b.avg==null?1e9:b.avg);
+    if(av!==bv) return av-bv;
+    return String(a.name).localeCompare(String(b.name));
+  });
+}
+function mergeAnswer(st,a){
+  (st.byQ[a.question_id]=st.byQ[a.question_id]||[]).push(a);
+  var p=st.agg[a.participant_id]||(st.agg[a.participant_id]={id:a.participant_id,score:0,answered:0,ms:0,timed:0});
+  p.answered++;
+  if(a.is_correct){p.score++;var m=Number(a.response_ms)||0;if(m>0){p.ms+=m;p.timed++;}}
+  if(a.created_at&&(!st.cursor||a.created_at>st.cursor))st.cursor=a.created_at;
+}
+function buildState(parts,answers){
+  var st={parts:parts,nameById:{},teamById:{},agg:{},byQ:{},cursor:null};
+  parts.forEach(function(p){st.nameById[p.id]=p.name;st.teamById[p.id]=p.team_id||null;});
+  answers.forEach(function(a){mergeAnswer(st,a);});
+  st.ranked=rankAll(st);
+  return st;
+}
+async function fetchPaged(table,cols,orderCol){
+  var h=await sb.from(table).select('id',{count:'exact',head:true}).eq('session_id',SESS.id);
+  var total=(h&&typeof h.count==='number')?h.count:0;
+  if(!total)return [];
+  var step=1000,reqs=[],off,q;
+  for(off=0;off<total;off+=step){
+    q=sb.from(table).select(cols).eq('session_id',SESS.id);
     if(orderCol)q=q.order(orderCol);
-    var r=await q.range(off,off+step-1);
+    reqs.push(q.range(off,Math.min(off+step-1,total-1)));
+  }
+  var res=await Promise.all(reqs),out=[];
+  res.forEach(function(r){if(!r.error&&r.data)out=out.concat(r.data);});
+  return out;
+}
+async function fetchNewAnswers(cursor){
+  var out=[],off=0;
+  while(true){
+    var q=sb.from('quiz_answers').select(ANS_COLS).eq('session_id',SESS.id);
+    if(cursor)q=q.gt('created_at',cursor);
+    q=q.order('created_at').range(off,off+999);
+    var r=await q;
     if(r.error)break;
-    var rows=r.data||[];
-    out=out.concat(rows);
-    if(rows.length<step)break;
-    off+=step;
+    var rows=r.data||[];out=out.concat(rows);
+    if(rows.length<1000)break;
+    off+=1000;
   }
   return out;
 }
-async function getRankData(){
+async function getRankData(force){
   var now=Date.now();
-  if(_rankCache && _rankCache.sid===SESS.id && now-_rankCache.at<2500) return _rankCache.data;
-  /* cheap probe: only re-read the whole answer table when its row count actually changed,
-     so an open board on a 7,500-answer session is not re-downloading it every 3 seconds */
-  var c=await sb.from('quiz_answers').select('id',{count:'exact',head:true}).eq('session_id',SESS.id);
-  var cnt=(c&&typeof c.count==='number')?c.count:-1;
-  if(_rankCache && _rankCache.sid===SESS.id && cnt>=0 && _rankCache.count===cnt && _rankCache.data){
-    _rankCache.at=now; return _rankCache.data;
+  if(!force&&_rank&&_rank.sid===SESS.id&&now-_rank.at<2500)return _rank.data;
+  if(!_rank||_rank.sid!==SESS.id){
+    var parts=await fetchPaged('quiz_participants','id,name,team_id','id');
+    var answers=await fetchPaged('quiz_answers',ANS_COLS,'created_at');
+    _rank={sid:SESS.id,at:now,partsAt:now,data:buildState(parts,answers)};
+    return _rank.data;
   }
-  var parts=await fetchAllRows('quiz_participants','id,name','id');
-  var nameById={};parts.forEach(function(p){nameById[p.id]=p.name;});
-  var answers=await fetchAllRows('quiz_answers','participant_id,question_id,is_correct,response_ms','created_at');
-  var agg={},byQ={};
-  answers.forEach(function(a){
-    (byQ[a.question_id]=byQ[a.question_id]||[]).push(a);
-    var p=agg[a.participant_id]||(agg[a.participant_id]={id:a.participant_id,name:nameById[a.participant_id]||'—',score:0,ms:0,timed:0});
-    if(a.is_correct){p.score++;var m=Number(a.response_ms)||0;if(m>0){p.ms+=m;p.timed++;}}
-  });
-  var ranked=Object.keys(agg).map(function(k){var p=agg[k];p.avg=p.timed?Math.round(p.ms/p.timed):null;return p;})
-    .sort(function(a,b){
-      if(b.score!==a.score) return b.score-a.score;
-      var av=(a.avg==null?1e9:a.avg), bv=(b.avg==null?1e9:b.avg);
-      if(av!==bv) return av-bv;
-      return String(a.name).localeCompare(String(b.name));
-    });
-  var d={ranked:ranked,byQ:byQ,nameById:nameById};
-  _rankCache={sid:SESS.id,at:Date.now(),count:cnt,data:d};
-  return d;
+  /* one tiny probe: newest answer timestamp decides whether anything needs pulling */
+  var probe=await sb.from('quiz_answers').select('created_at').eq('session_id',SESS.id).order('created_at',{ascending:false}).limit(1);
+  var latest=(probe&&!probe.error&&probe.data&&probe.data[0])?probe.data[0].created_at:null;
+  if(!latest&&_rank.data.cursor){
+    var p0=await fetchPaged('quiz_participants','id,name,team_id','id');
+    _rank={sid:SESS.id,at:now,partsAt:now,data:buildState(p0,[])};
+    return _rank.data;
+  }
+  if(latest&&(!_rank.data.cursor||latest>_rank.data.cursor)){
+    var fresh=await fetchNewAnswers(_rank.data.cursor);
+    if(fresh.length){fresh.forEach(function(a){mergeAnswer(_rank.data,a);});_rank.data.ranked=rankAll(_rank.data);}
+  }
+  if(now-(_rank.partsAt||0)>20000){
+    var parts2=await fetchPaged('quiz_participants','id,name,team_id','id');
+    _rank.data.parts=parts2;
+    parts2.forEach(function(p){_rank.data.nameById[p.id]=p.name;_rank.data.teamById[p.id]=p.team_id||null;});
+    _rank.partsAt=now;
+    _rank.data.ranked=rankAll(_rank.data);
+  }
+  _rank.at=now;
+  return _rank.data;
 }
 function fmtSpeed(ms){return (ms/1000).toFixed(1)+' ث';}
 
@@ -898,15 +952,13 @@ async function loadPodium(){
 var TEAM_LB_KEY=null;
 async function loadTeamLeaderboard(){
   var box=$('team-leaderboard-box');if(!box||!SESS)return;
-  var teams=await fetchAllRows('quiz_teams','id,name,slug','created_at');
+  var teams=(await sb.from('quiz_teams').select('id,name,slug').eq('session_id',SESS.id)).data||[];
   if(!teams.length){box.innerHTML='<div class="muted">لسه مفيش فرق — اعملهم من تبويب "الفرق"</div>';TEAM_LB_KEY=null;return;}
-  var parts=await fetchAllRows('quiz_participants','id,team_id','id');
-  var partTeam={};parts.forEach(function(p){if(p.team_id)partTeam[p.id]=p.team_id;});
-  var answers=await fetchAllRows('quiz_answers','participant_id,is_correct','created_at');
+  var d=await getRankData();
   var teamScore={};teams.forEach(function(t){teamScore[t.id]=0;});
-  answers.forEach(function(a){
-    var tid=partTeam[a.participant_id];
-    if(tid&&a.is_correct&&teamScore.hasOwnProperty(tid))teamScore[tid]++;
+  d.ranked.forEach(function(p){
+    var tid=d.teamById[p.id];
+    if(tid&&teamScore.hasOwnProperty(tid))teamScore[tid]+=p.score;
   });
   var ranked=teams.map(function(t){return {name:t.name||t.slug,score:teamScore[t.id]||0};}).sort(function(a,b){return b.score-a.score;});
   var key=ranked.map(function(r){return r.name+':'+r.score;}).join(',');
@@ -1073,26 +1125,22 @@ async function spinWheel(){
 }
 
 async function exportExcel(){
-  var parts=await fetchAllRows('quiz_participants','*','id');
-  var answers=await fetchAllRows('quiz_answers','*','created_at');
-  var teams=await fetchAllRows('quiz_teams','id,name','created_at');
+  var parts=await fetchPaged('quiz_participants','id,name,phone,specialty,email,team_id','id');
+  var teams=(await sb.from('quiz_teams').select('id,name').eq('session_id',SESS.id)).data||[];
+  var d=await getRankData(true);
   var teamName={};teams.forEach(function(t){teamName[t.id]=t.name;});
-  var byP={};answers.forEach(function(a){(byP[a.participant_id]=byP[a.participant_id]||[]).push(a);});
+  var byId={};d.ranked.forEach(function(r){byId[r.id]=r;});
   var rows=parts.map(function(p){
-    var a=byP[p.id]||[],correct=a.filter(function(x){return x.is_correct;}).length;
-    var timed=a.filter(function(x){return x.is_correct&&Number(x.response_ms)>0;});
-    var totalMs=timed.reduce(function(s,x){return s+Number(x.response_ms);},0);
-    var avgMs=timed.length?Math.round(totalMs/timed.length):null;
-    return {الاسم:p.name,التليفون:p.phone,التخصص:p.specialty,الايميل:p.email,الفريق:(p.team_id?(teamName[p.team_id]||''):''),'عدد الإجابات الصح':correct,'عدد الأسئلة اللي جاوبها':a.length,'إجمالي وقت الإجابات الصح (ث)':timed.length?(totalMs/1000).toFixed(1):'','متوسط وقت الإجابة الصح (ث)':avgMs==null?'':(avgMs/1000).toFixed(1)};
+    var s=byId[p.id]||{score:0,answered:0,ms:0,timed:0,avg:null};
+    return {الاسم:p.name,التليفون:p.phone,التخصص:p.specialty,الايميل:p.email,الفريق:(p.team_id?(teamName[p.team_id]||''):''),'عدد الإجابات الصح':s.score,'عدد الأسئلة اللي جاوبها':s.answered,'إجمالي وقت الإجابات الصح (ث)':s.timed?(s.ms/1000).toFixed(1):'','متوسط وقت الإجابة الصح (ث)':s.avg==null?'':(s.avg/1000).toFixed(1)};
   });
   var ws=XLSX.utils.json_to_sheet(rows);
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'النتائج');
 
   var pollQs=(QUESTIONS||[]).filter(function(q){return q.qtype==='poll';});
   if(pollQs.length){
-    var byQ={};answers.forEach(function(a){(byQ[a.question_id]=byQ[a.question_id]||[]).push(a);});
     var pollRows=pollQs.map(function(q,idx){
-      var qa=byQ[q.id]||[],total=qa.length;
+      var qa=d.byQ[q.id]||[],total=qa.length;
       var row={'م':idx+1,'نص السؤال':q.text};
       (q.options||[]).forEach(function(o){
         var c=qa.filter(function(a){return a.answer_option_id===o.id;}).length;
