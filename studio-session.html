@@ -233,17 +233,35 @@ async function modAQ(id,st){ await sb.rpc('host_aq_moderate',{p_session:S.id,p_t
 async function pushAQ(id){ await sb.rpc('host_aq_push',{p_session:S.id,p_token:S.host_token,p_aq:id}); alert('اتعرض على الشاشة'); load(); }
 async function renderResults(){
   document.getElementById('main').innerHTML='<div class="card"><h3><span class="lbl">Results</span> النتائج</h3><div class="empty">بجيب النتائج...</div></div>';
-  var r=await sb.rpc('host_q_stats',{p_session:S.id,p_token:S.host_token});
-  var d=r.data||{};
-  var h='<div class="card"><h3><span class="lbl">Results</span> النتائج</h3>';
-  if(!d.qtype){ h+='<div class="empty">مفيش سؤال حالي.</div>'; }
-  else{
-    h+='<div class="meta" style="margin-bottom:10px"><span>النوع: '+esc(TYPES[d.qtype]||d.qtype)+'</span><span>إجابات: '+num(d.total)+'</span>'+(d.avg!=null?'<span>المتوسط: '+d.avg+'</span>':'')+'</div>';
-    (d.options||[]).forEach(function(o){
-      var pct=d.total?Math.round((o.count||0)/d.total*100):0;
-      h+='<div class="rowbar"><span class="t">'+esc(o.text)+'</span><div class="bar" style="width:'+Math.max(pct,2)+'%"></div><span class="v">'+num(o.count)+' ('+pct+'%)</span></div>';
-    });
-  }
+  var a=(await sb.from('quiz_answers').select('question_id,participant_id,answer_option_id,answer_text,is_correct').eq('session_id',S.id)).data||[];
+  var byQ={}; a.forEach(function(x){(byQ[x.question_id]=byQ[x.question_id]||[]).push(x);});
+  var h='<div class="card"><h3><span class="lbl">Results</span> النتائج <span style="margin-inline-start:auto;color:var(--muted);font-size:.85rem">'+num(QS.length)+' سؤال · '+num(a.length)+' إجابة</span></h3>';
+  if(!QS.length) h+='<div class="empty">مفيش أسئلة في الجلسة دي.</div>';
+  QS.forEach(function(q,i){
+    var rows=byQ[q.id]||[], n=rows.length, isCur=q.id===S.current_question_id;
+    h+='<div class="qrow'+(isCur?' cur':'')+'"><div class="top2"><span class="n">'+(i+1)+'</span>'+(isCur?'<span class="tp">السؤال الحالي</span>':'')+'<span class="tp draft">'+esc(TYPES[q.qtype]||q.qtype)+'</span><span style="margin-inline-start:auto;color:var(--muted);font-size:.8rem">'+num(n)+' إجابة</span></div>';
+    h+='<div class="qtext">'+esc(q.text||'—')+'</div>';
+    if(!n){ h+='<div class="empty" style="margin:6px 0">مفيش إجابات لسه.</div>'; }
+    else if(q.qtype==='wordcloud'||q.qtype==='open'){
+      var c={}; rows.forEach(function(x){var t=(x.answer_text||'').trim(); if(t) c[t]=(c[t]||0)+1;});
+      var arr=Object.keys(c).map(function(k){return {t:k,n:c[k]};}).sort(function(x,y){return y.n-x.n;});
+      h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'+arr.slice(0,40).map(function(w){return '<span class="tp">'+esc(w.t)+(w.n>1?' · '+w.n:'')+'</span>';}).join('')+'</div>';
+    }
+    else if(q.qtype==='ranking'){
+      var pos={},cnt=0; rows.forEach(function(x){var ids=String(x.answer_text||'').split(',');if(ids.length){cnt++;ids.forEach(function(id,j){pos[id]=(pos[id]||0)+(j+1);});}});
+      h+=(q.options||[]).map(function(o){var avg=cnt?((pos[o.id]||0)/cnt):0;var pct=cnt?Math.round((1-(avg-1)/Math.max((q.options||[]).length-1,1))*100):0;return '<div class="rowbar"><span class="t">'+esc(o.text||o.id)+'</span><div class="bar" style="width:'+Math.max(pct,2)+'%"></div><span class="v">'+(cnt?avg.toFixed(2):'-')+'</span></div>';}).join('');
+    }
+    else if(q.qtype==='multi'){
+      var m={}; rows.forEach(function(x){String(x.answer_option_id||'').split(',').forEach(function(id){if(id)m[id]=(m[id]||0)+1;});});
+      h+=(q.options||[]).map(function(o){var k=m[o.id]||0;var pct=n?Math.round(k/n*100):0;return '<div class="rowbar"><span class="t">'+esc(o.text||o.id)+'</span><div class="bar" style="width:'+Math.max(pct,2)+'%"></div><span class="v">'+num(k)+' ('+pct+'%)</span></div>';}).join('');
+    }
+    else {
+      var c2={}; rows.forEach(function(x){c2[x.answer_option_id]=(c2[x.answer_option_id]||0)+1;});
+      h+=(q.options||[]).map(function(o){var k=c2[o.id]||0;var pct=n?Math.round(k/n*100):0;return '<div class="rowbar"><span class="t">'+esc(o.text||o.id)+'</span><div class="bar" style="width:'+Math.max(pct,2)+'%"></div><span class="v">'+num(k)+' ('+pct+'%)</span></div>';}).join('');
+      if(q.qtype==='rating'&&n){var sm=0;rows.forEach(function(x){sm+=parseInt(String(x.answer_option_id).replace('r',''),10)||0;});h+='<div class="meta"><span>المتوسط: '+(sm/n).toFixed(2)+'</span></div>';}
+    }
+    h+='</div>';
+  });
   h+='</div>';
   document.getElementById('main').innerHTML=h;
 }
