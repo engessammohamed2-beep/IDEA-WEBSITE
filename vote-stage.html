@@ -25,7 +25,9 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 .body{flex:1;display:flex;gap:2.5vw;align-items:stretch;margin-top:2.4vh;min-height:0}
 .bars{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.4vh;min-width:0}
 .bar{margin:0}
-.blabel{display:flex;justify-content:space-between;align-items:baseline;font-size:2.6vh;font-weight:700;margin-bottom:.8vh}
+.blabel{display:flex;justify-content:space-between;align-items:baseline;font-size:2.6vh;font-weight:700;margin-bottom:.8vh;gap:1.4vh}
+.blabel .opt-name{display:flex;align-items:center;gap:1.4vh;min-width:0}
+.blabel .opt-name img{height:5.4vh;width:auto;max-width:16vh;object-fit:cover;border-radius:1vh;background:#0a1628;flex:0 0 auto}
 .blabel .n{opacity:.55;font-size:2vh;font-weight:500}
 .btrack{background:rgba(255,255,255,.09);border-radius:99px;height:6vh;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .bfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#E8631E,#FFA24B);transition:width .8s cubic-bezier(.22,.8,.3,1)}
@@ -54,16 +56,29 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 .tcard.big{font-size:2.5vh;border-color:rgba(255,194,75,.45);background:rgba(255,194,75,.10)}
 .tcard .c{color:#FFC24B;font-weight:800;margin-inline-start:.6vh}
 .hidden-note{font-size:2vh;opacity:.5;margin-top:1.4vh}
+.bg{position:fixed;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none;transition:opacity .4s ease;display:none}
+.stage{position:relative;z-index:1}
+.himg{height:6.4vh;max-width:34vw;object-fit:contain;display:block;margin-bottom:1.2vh}
+.client{display:flex;flex-direction:column;align-items:center;gap:.4vh}
+.clogo{height:5.6vh;max-width:16vw;object-fit:contain}
+.cname{font-size:1.3vh;opacity:.65;letter-spacing:.06em}
+.fimg{height:4.6vh;max-width:22vw;object-fit:contain;opacity:.9}
 </style>
 </head>
 <body>
+<div class="bg" id="bgLayer"></div>
 <div class="stage">
   <div class="top">
     <div>
+      <img id="sHImg" class="himg" style="display:none" alt="">
       <h1 id="sTitle">—</h1>
       <div class="sub" id="sSub"></div>
     </div>
     <div style="display:flex;align-items:center;gap:2vw">
+      <div class="client" id="sClientBox" style="display:none">
+        <img id="sCLogo" class="clogo" alt="">
+        <span id="sCName" class="cname"></span>
+      </div>
       <div class="counter" id="counter"></div>
       <div class="live" id="liveTag"><span class="dot"></span><span id="liveTxt">مباشر</span></div>
     </div>
@@ -71,7 +86,10 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
   <div id="main" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
   <div class="bottom">
     <div class="ops" id="ops"></div>
-    <div id="footNote">IDEA-EG · نظام التصويت المباشر</div>
+    <div style="display:flex;align-items:center;gap:1.6vw">
+      <img id="sFImg" class="fimg" style="display:none" alt="">
+      <div id="footNote">IDEA-EG · نظام التصويت المباشر</div>
+    </div>
   </div>
 </div>
 
@@ -84,7 +102,54 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 var $=function(i){return document.getElementById(i);};
 var h=VQ.h;
 var SLUG=VQ.qp('s')||'', TOKEN=VQ.qp('t')||'';
-var ST=null, IV=null, LAST_POLL='__none__';
+var ST=null, IV=null, LAST_POLL='__none__', L='ar';
+
+/* كل نص على شاشة العرض بيجي من هنا — اللغة بتتحدد من إعدادات جلسة التصويت */
+var DICT={
+  ar:{
+    live:'مباشر', closedTag:'مقفول',
+    counter:'<b>{v}</b> من <b>{t}</b> صوّتوا',
+    scan:'امسح الكود وصوّت من موبايلك',
+    hidden:'النتيجة مخفية لحد ما المنظم يظهرها',
+    waiting:'استنى، مفيش تصويت مفتوح دلوقتي',
+    waitingSub:'أول ما المنظم يفتح تصويت، السؤال هيظهر هنا',
+    noSession:'مفيش جلسة تصويت باللينك ده',
+    noLink:'اللينك ناقص',
+    forbidden:'اللينك ده مش مفعّل — خده من لوحة التحكم',
+    ratings:'تقييم',
+    posts:'مشاركة',
+    textsHidden:'النصوص هتظهر لما المنظم يظهر النتيجة',
+    opClose:'⏸ اقفل التصويت', opOpen:'▶ افتح التصويت',
+    opReveal:'👁 اظهر النتيجة', opHide:'🙈 اخفي النتيجة',
+    opFs:'⛶ ملء الشاشة', opRefresh:'↻ تحديث',
+    footer:'IDEA-EG · نظام التصويت المباشر'
+  },
+  en:{
+    live:'LIVE', closedTag:'CLOSED',
+    counter:'<b>{v}</b> of <b>{t}</b> voted',
+    scan:'Scan the code and vote from your phone',
+    hidden:'Results stay hidden until the organiser reveals them',
+    waiting:'Waiting — no poll is open yet',
+    waitingSub:'The question appears here as soon as the organiser opens one',
+    noSession:'No voting session at this link',
+    noLink:'The link is incomplete',
+    forbidden:'This link is not active — copy it from the admin panel',
+    ratings:'ratings',
+    posts:'responses',
+    textsHidden:'Answers appear when the organiser reveals the results',
+    opClose:'⏸ Close poll', opOpen:'▶ Open poll',
+    opReveal:'👁 Show results', opHide:'🙈 Hide results',
+    opFs:'⛶ Fullscreen', opRefresh:'↻ Refresh',
+    footer:'IDEA-EG · Live voting'
+  }
+};
+function T(k){var d=DICT[L]||DICT.ar;return d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k);}
+function setLang(s){
+  L=(s&&s.lang==='en')?'en':'ar';
+  document.documentElement.lang=L;
+  document.documentElement.dir=(L==='en')?'ltr':'rtl';
+  var f=$('footNote'); if(f) f.textContent=T('footer');
+}
 
 function joinUrl(s){
   var base=location.href.split('?')[0].replace(/vote-stage\.html$/,'vote.html');
@@ -100,11 +165,11 @@ function opsHtml(){
   if(!ST||!ST.poll) return '';
   var p=ST.poll;
   var b=[];
-  if(p.status==='live') b.push('<button onclick="ctl(\'close\')">⏸ اقفل التصويت</button>');
-  else b.push('<button onclick="ctl(\'open\')">▶ افتح التصويت</button>');
-  b.push('<button onclick="ctl(\'reveal\')">'+(p.reveal?'🙈 اخفي النتيجة':'👁 اظهر النتيجة')+'</button>');
-  b.push('<button onclick="fs()">⛶ ملء الشاشة</button>');
-  b.push('<button onclick="location.reload()">↻ تحديث</button>');
+  if(p.status==='live') b.push('<button onclick="ctl(\'close\')">'+T('opClose')+'</button>');
+  else b.push('<button onclick="ctl(\'open\')">'+T('opOpen')+'</button>');
+  b.push('<button onclick="ctl(\'reveal\')">'+(p.reveal?T('opHide'):T('opReveal'))+'</button>');
+  b.push('<button onclick="fs()">'+T('opFs')+'</button>');
+  b.push('<button onclick="location.reload()">'+T('opRefresh')+'</button>');
   return b.join('');
 }
 
@@ -122,24 +187,60 @@ window.ctl=async function(a){
   tick();
 };
 
+function optNameHtml(o){
+  var img=o.image_url?'<img src="'+h(o.image_url)+'" alt="">':'';
+  return '<span class="opt-name">'+img+'<span>'+h(o.text)+'</span></span>';
+}
+
+/* هوية الجلسة: هيدر، فوتر، خلفية بشفافية متغيرة، ولوجو العميل */
+function applyBranding(s){
+  var b=(s&&s.branding)||{};
+  var bg=$('bgLayer');
+  if(bg){
+    if(b.bg_image_url){
+      bg.style.backgroundImage='url("'+String(b.bg_image_url).replace(/["()]/g,'')+'")';
+      var op=(b.bg_opacity==null?100:parseInt(b.bg_opacity,10));
+      if(isNaN(op)) op=100;
+      op=Math.max(0,Math.min(100,op));
+      bg.style.opacity=String(op/100);
+      bg.style.display='block';
+    }else{
+      bg.style.display='none';
+    }
+  }
+  var hi=$('sHImg');
+  if(hi){ if(b.header_image_url){ hi.src=b.header_image_url; hi.style.display='block'; } else { hi.style.display='none'; } }
+  var cb=$('sClientBox'), cl=$('sCLogo'), cn=$('sCName');
+  var hasLogo=!!b.client_logo_url, hasName=!!String(b.client_name||'').trim();
+  if(cb){
+    cb.style.display=(hasLogo||hasName)?'flex':'none';
+    if(cl){ if(hasLogo){ cl.src=b.client_logo_url; cl.style.display='block'; } else { cl.style.display='none'; } }
+    if(cn){ cn.textContent=hasName?b.client_name:''; cn.style.display=hasName?'block':'none'; }
+  }
+  var fi=$('sFImg');
+  if(fi){ if(b.footer_image_url){ fi.src=b.footer_image_url; fi.style.display='block'; } else { fi.style.display='none'; } }
+}
+
 function render(st){
   if(!st||st.error){
-    $('main').innerHTML='<div class="center"><div class="wait">مفيش جلسة تصويت باللينك ده</div></div>';
+    $('main').innerHTML='<div class="center"><div class="wait">'+T('noSession')+'</div></div>';
     return;
   }
   var s=st.session;
+  setLang(s);
+  applyBranding(s);
   document.documentElement.style.setProperty('--accent',s.theme_color||'#E8631E');
   $('sTitle').textContent=s.title||'';
   $('sSub').textContent=s.subtitle||'';
   var p=st.poll;
-  $('counter').innerHTML='<b>'+(st.voted_count||0)+'</b> من <b>'+(st.total_participants||0)+'</b> صوّتوا';
+  $('counter').innerHTML=T('counter').replace('{v}',st.voted_count||0).replace('{t}',st.total_participants||0);
   $('liveTag').style.display=p?'flex':'none';
-  if(p) $('liveTxt').textContent=(p.status==='live'&&p.is_live)?'مباشر':'مقفول';
+  if(p) $('liveTxt').textContent=(p.status==='live'&&p.is_live)?T('live'):T('closedTag');
   $('ops').innerHTML=opsHtml();
 
   var html='';
   if(!p){
-    html='<div class="center"><div class="wait">استنى، مفيش تصويت مفتوح دلوقتي<div class="sub">أول ما المنظم يفتح تصويت، السؤال هيظهر هنا</div></div></div>';
+    html='<div class="center"><div class="wait">'+T('waiting')+'<div class="sub">'+T('waitingSub')+'</div></div></div>';
     $('main').innerHTML=html;
     renderQr(s);
     return;
@@ -156,13 +257,13 @@ function render(st){
     (p.options||[]).forEach(function(o){
       var ro=(r?r.options.filter(function(x){return x.option_id===o.id;})[0]:null)||{count:0,pct:0};
       var lead=(show&&ro.count>0&&ro.count===max)?' lead':'';
-      html+='<div class="bar"><div class="blabel"><span>'+h(o.text)+'</span><span class="pct">'+(show?ro.pct+'%':'—')+' <span class="n">('+(show?ro.count:0)+')</span></span></div>'+
+      html+='<div class="bar"><div class="blabel">'+optNameHtml(o)+'<span class="pct">'+(show?ro.pct+'%':'—')+' <span class="n">('+(show?ro.count:0)+')</span></span></div>'+
         '<div class="btrack"><div class="bfill'+lead+'" style="width:'+(show?ro.pct:0)+'%"></div></div></div>';
     });
     html+='</div>';
     html+=qrHtml(s);
     html+='</div>';
-    if(!show) html+='<div class="hidden-note">النتيجة مخفية لحد ما المنظم يظهرها</div>';
+    if(!show) html+='<div class="hidden-note">'+T('hidden')+'</div>';
   }else if(p.ptype==='rating'){
     html+='<div class="body"><div class="bars">';
     for(var i=5;i>=1;i--){
@@ -173,7 +274,7 @@ function render(st){
     var stars=show&&r?Math.round(r.avg):0;
     html+='<div class="avgcol"><div class="avg" dir="ltr">'+(show?(r?r.avg:0):'—')+'<small> / 5</small></div>'+
       '<div class="starsrow">'+'★'.repeat(stars)+'<span style="opacity:.22">'+'★'.repeat(5-stars)+'</span></div>'+
-      '<div class="avgsub">'+(r?r.total:0)+' تقييم</div></div>';
+      '<div class="avgsub">'+(r?r.total:0)+' '+T('ratings')+'</div></div>';
     html+=qrHtml(s);
     html+='</div>';
   }else{
@@ -183,7 +284,7 @@ function render(st){
         html+='<div class="tcard'+(t.count>=4?' big':'')+'">'+h(t.text)+(t.count>1?'<span class="c">×'+t.count+'</span>':'')+'</div>';
       });
     }else{
-      html+='<div class="wait">'+(r?r.total:0)+' مشاركة<div class="sub">النصوص هتظهر لما المنظم يظهر النتيجة</div></div>';
+      html+='<div class="wait">'+(r?r.total:0)+' '+T('posts')+'<div class="sub">'+T('textsHidden')+'</div></div>';
     }
     html+='</div>';
     html+=qrHtml(s);
@@ -194,7 +295,7 @@ function render(st){
 }
 
 function qrHtml(s){
-  return '<div class="qrbox"><img id="qrImg" alt="QR"><div class="cap">امسح الكود وصوّت من موبايلك</div>'+
+  return '<div class="qrbox"><img id="qrImg" alt="QR"><div class="cap">'+T('scan')+'</div>'+
     '<div class="code">'+h(s.code||'')+'</div><div class="url">'+h(shortUrl(s))+'</div></div>';
 }
 function renderQr(s){
@@ -207,13 +308,14 @@ async function tick(){
   var st=await VQ.api.hostState(SLUG,TOKEN);
   ST=st;
   if(!st||st.error){
-    if(st&&st.error==='forbidden'){ $('main').innerHTML='<div class="center"><div class="wait">اللينك ده مش مفعّل — خده من لوحة التحكم</div></div>'; return; }
+    if(st&&st.error==='forbidden'){ $('main').innerHTML='<div class="center"><div class="wait">'+T('forbidden')+'</div></div>'; return; }
   }
   render(st);
 }
 
 async function boot(){
-  if(!SLUG){$('main').innerHTML='<div class="center"><div class="wait">اللينك ناقص</div></div>';return;}
+  setLang(null);
+  if(!SLUG){$('main').innerHTML='<div class="center"><div class="wait">'+T('noLink')+'</div></div>';return;}
   tick();
   IV=setInterval(tick,2500);
 }
