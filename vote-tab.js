@@ -185,6 +185,12 @@
       + '        <button class="mini-btn primary" id="v-allres-btn" style="width:100%;font-size:.95rem;padding:10px" onclick="vToggleAllResults()">👁 اعرض النتيجة الإجمالية</button>'
       + '        <div id="v-allres" style="margin-top:10px"></div>'
       + '      </div>'
+      + '      <div class="v-card" style="margin-top:0;margin-bottom:10px">'
+      + '        <b style="font-size:.95rem">شاشة العرض</b>'
+      + '        <div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 8px">تشغّل الشاشة الكبيرة على النتيجة الإجمالية لكل التصويتات، أو ترجّعها للتصويت الحالي</div>'
+      + '        <button class="mini-btn primary" id="v-stage-all-btn" style="width:100%;font-size:.95rem;padding:10px" onclick="vToggleStageAll()">📺 اعرض الإجمالي على شاشة العرض</button>'
+      + '        <div id="v-stage-all-msg" style="margin-top:8px;font-size:.84rem;color:var(--ink-soft)"></div>'
+      + '      </div>'
       + '      <div class="v-stats">'
       + '        <div class="s"><b id="v-st-total">0</b>مشارك دخل</div>'
       + '        <div class="s"><b id="v-st-voted">0</b>صوّتوا في التصويت الحالي</div>'
@@ -659,6 +665,7 @@
     if ($('v-stage-url')) $('v-stage-url').textContent = su;
     if ($('v-join-code')) $('v-join-code').textContent = VSESS.code || '—';
     try { if ($('v-join-qr') && window.qrDataUrl) $('v-join-qr').src = window.qrDataUrl(ju, 260); } catch (e) {}
+    try { vSyncStageAll(); } catch (e) {}
   }
 
   /* نسخ موثوق على الموبايل: clipboard API، وبعدها execCommand، وبعدها نعرض اللينك ينسخه بإيده */
@@ -1155,6 +1162,51 @@
   window.vBuildTemplateWb = vBuildTemplateWb;
   window.vNewTitleFocus = vNewTitleFocus;
   window.vToggleAllResults = vToggleAllResults;
+  window.vToggleStageAll = vToggleStageAll;
+  window.vSyncStageAll = vSyncStageAll;
+  // ---------------- stage screen: switch between the live poll and the aggregate results
+  function vStageAllLabel(mode) {
+    var b = $('v-stage-all-btn'); if (!b) return;
+    b.textContent = (mode === 'all') ? '↩️ رجّع التصويت الحالي على شاشة العرض' : '📺 اعرض الإجمالي على شاشة العرض';
+  }
+  function vSyncStageAll() {
+    if (!VSESS) return;
+    vStageAllLabel(VSESS.stage_mode || 'poll');
+    var msg = $('v-stage-all-msg');
+    if (msg) msg.innerHTML = (VSESS.stage_mode === 'all')
+      ? 'شاشة العرض دلوقتي على النتيجة الإجمالية.'
+      : '';
+  }
+  async function vToggleStageAll() {
+    var btn = $('v-stage-all-btn'), msg = $('v-stage-all-msg');
+    if (!VSESS) return;
+    var cur = VSESS.stage_mode || 'poll';
+    var next = (cur === 'all') ? 'poll' : 'all';
+    if (btn) { btn.disabled = true; btn.textContent = 'بحوّل…'; }
+    var r;
+    try {
+      var sb = window.getSupabaseClient();
+      var res = await sb.rpc('vote_admin_set_stage', { p_session: VSESS.id, p_mode: next });
+      if (res && res.error) r = { error: res.error.message || 'rpc' };
+      else { r = res && res.data ? res.data : {}; if (r.error) r = { error: r.error }; }
+    } catch (e) { r = { error: 'network' }; }
+    if (btn) btn.disabled = false;
+    if (!r || r.error) {
+      vStageAllLabel(cur);
+      if (msg) msg.innerHTML = '<span style="color:#A32D2D">مش قادر أغيّر شاشة العرض دلوقتي. جرّب تاني.</span>';
+      return;
+    }
+    VSESS.stage_mode = r.stage_mode || next;
+    vStageAllLabel(VSESS.stage_mode);
+    if (msg) {
+      msg.innerHTML = (VSESS.stage_mode === 'all')
+        ? 'الشاشة دلوقتي بتعرض النتيجة الإجمالية لكل التصويتات. '
+          + '<button class="mini-btn" style="margin-top:6px" onclick="vOpenStage()">🖥 افتح شاشة العرض</button>'
+        : 'الشاشة رجعت تعرض التصويت الحالي. '
+          + '<button class="mini-btn" style="margin-top:6px" onclick="vOpenStage()">🖥 افتح شاشة العرض</button>';
+    }
+  }
+
   window.vDeleteSession = vDeleteSession;
 
   function boot() {
