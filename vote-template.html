@@ -30,13 +30,19 @@
   <p class="lead">نزّل الملف، اكتب الأسئلة فيه، وبعدها ارفعه في لوحة التحكم من تاب «التصويتات» ← «استيراد تصويتات من ملف إكسل».</p>
 
   <div class="card" style="border:2px solid #E8631E">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <span style="font-weight:700">لغة القالب / Template language:</span>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="tlang" value="ar" checked onchange="setLang('ar')"> <b>عربي</b></label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="radio" name="tlang" value="en" onchange="setLang('en')"> <b>English</b></label>
+    </div>
     <button class="btn" id="dl" type="button" style="padding:14px 22px;font-size:1rem">⬇ نزّل القالب (.xlsx) — Download template</button>
     <p class="note" id="dlmsg" style="margin:12px 0 0">اسم الملف: <code>IDEA-vote-template.xlsx</code> — نزّله، املأه، وبعدها ارفعه من لوحة التحكم: تاب «التصويتات» ← الزرار البرتقالي «ارفع ملف الإكسل من هنا».</p>
     <p class="note" dir="ltr" style="text-align:left">Download the file, fill it in, then upload it in the admin panel: open the «التصويتات» tab and press the orange «ارفع ملف الإكسل من هنا» button.</p>
   </div>
 
   <div class="card">
-    <h2 style="font-size:1.05rem;margin:0 0 10px">شكل الملف — الصف الأول عناوين الأعمدة بالحرف</h2>
+    <h2 style="font-size:1.05rem;margin:0 0 6px">شكل الملف — الصف الأول عناوين الأعمدة بالحرف</h2>
+    <p class="note" dir="ltr" style="text-align:left;margin:0 0 10px">English template headers, same order: <code>Question</code> · <code>Type</code> (choice / rating / text) · <code>Question image</code> · <code>Closes after (seconds)</code> · <code>Option 1…8</code> · <code>Option image 1…8</code></p>
     <table>
       <tr><th>العمود</th><th>العنوان</th><th>إجباري؟</th><th>إيه اللي يتكتب فيه</th></tr>
       <tr><td>1</td><td>السؤال</td><td>أيوه</td><td>نص السؤال زي ما هيظهر على الشاشة</td></tr>
@@ -74,34 +80,61 @@
 
 <script src="js/xlsx.full.min.js"></script>
 <script>
-var HEAD = ['السؤال','النوع','صورة السؤال','يقفل بعد (ثانية)'];
-for (var i = 1; i <= 8; i++) HEAD.push('الاختيار ' + i);
-for (var j = 1; j <= 8; j++) HEAD.push('صورة الاختيار ' + j);
+var HEAD_AR = ['السؤال','النوع','صورة السؤال','يقفل بعد (ثانية)'];
+for (var i = 1; i <= 8; i++) HEAD_AR.push('الاختيار ' + i);
+for (var j = 1; j <= 8; j++) HEAD_AR.push('صورة الاختيار ' + j);
 
-var ROWS = [
-  HEAD,
-  ['أفضل بوستر في المؤتمر؟', 'اختيار', '', '60', 'أحمد سامي', 'منى عبد الرحمن', 'كريم فؤاد', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-  ['قيّم الجلسة الافتتاحية', 'تقييم', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
-  ['إيه الموضوع اللي تحب نشوفه السنة الجاية؟', 'نص', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']
+var HEAD_EN = ['Question','Type','Question image','Closes after (seconds)'];
+for (var k = 1; k <= 8; k++) HEAD_EN.push('Option ' + k);
+for (var m2 = 1; m2 <= 8; m2++) HEAD_EN.push('Option image ' + m2);
+
+var ROWS_AR = [
+  ['أفضل بوستر في المؤتمر؟', 'اختيار', '', '60', 'أحمد سامي', 'منى عبد الرحمن', 'كريم فؤاد'],
+  ['قيّم الجلسة الافتتاحية', 'تقييم', '', ''],
+  ['إيه الموضوع اللي تحب نشوفه السنة الجاية؟', 'نص', '', '']
+];
+var ROWS_EN = [
+  ['Best poster at the conference?', 'choice', '', '60', 'Ahmed Sami', 'Mona Abdelrahman', 'Karim Fouad'],
+  ['Rate the opening session', 'rating', '', ''],
+  ['Which topic would you like next year?', 'text', '', '']
 ];
 
-function buildTemplate() {
-  var ws = XLSX.utils.aoa_to_sheet(ROWS);
-  ws['!cols'] = HEAD.map(function (hdr, i) { return { wch: i === 0 ? 42 : (i === 1 ? 10 : (i === 3 ? 16 : 18)) }; });
+var TLANG = 'ar';
+
+function buildTemplate(lang) {
+  var en = lang === 'en';
+  var head = en ? HEAD_EN : HEAD_AR;
+  var rows = [head].concat(en ? ROWS_EN : ROWS_AR);
+  var ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = head.map(function (hdr, i) { return { wch: i === 0 ? 42 : (i === 1 ? 12 : (i === 3 ? 24 : 18)) }; });
   ws['!freeze'] = { xSplit: 0, ySplit: 1 };
   var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'الأسئلة');
+  XLSX.utils.book_append_sheet(wb, ws, en ? 'Questions' : 'الأسئلة');
   return wb;
 }
 
+function setLang(l) {
+  TLANG = (l === 'en') ? 'en' : 'ar';
+  var b = document.getElementById('dl');
+  if (b) b.textContent = TLANG === 'en' ? '⬇ Download the template (.xlsx)' : '⬇ نزّل القالب (.xlsx) — Download template';
+  var m = document.getElementById('dlmsg');
+  if (m) {
+    m.className = 'note';
+    m.textContent = TLANG === 'en'
+      ? 'File name: IDEA-vote-template-EN.xlsx — same columns, same order, English headers.'
+      : 'اسم الملف: IDEA-vote-template.xlsx — نفس الأعمدة بنفس الترتيب.';
+  }
+}
+
 function download() {
+  var en = TLANG === 'en';
   try {
-    XLSX.writeFile(buildTemplate(), 'IDEA-vote-template.xlsx');
+    XLSX.writeFile(buildTemplate(TLANG), en ? 'IDEA-vote-template-EN.xlsx' : 'IDEA-vote-template.xlsx');
     var m = document.getElementById('dlmsg');
-    if (m) { m.className = 'note ok'; m.textContent = 'الملف اتنزّل ✓ — املأه وارفعه من لوحة التحكم.'; }
+    if (m) { m.className = 'note ok'; m.textContent = en ? 'Downloaded ✓ — fill it in and upload it from the admin panel.' : 'الملف اتنزّل ✓ — املأه وارفعه من لوحة التحكم.'; }
   } catch (e) {
-    var m2 = document.getElementById('dlmsg');
-    if (m2) { m2.className = 'note'; m2.textContent = 'المتصفح منع التنزيل التلقائي — اضغط الزر اللي فوق.'; }
+    var m3 = document.getElementById('dlmsg');
+    if (m3) { m3.className = 'note'; m3.textContent = 'المتصفح منع التنزيل — اضغط الزر اللي فوق.'; }
   }
 }
 
