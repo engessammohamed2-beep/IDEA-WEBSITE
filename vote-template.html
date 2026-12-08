@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>قالب تصويتات IDEA-EG</title>
+<style>
+  :root{--accent:#E8631E;--ink:#1d1d1b;--soft:#6b6b66;--line:#e4e4df}
+  *{box-sizing:border-box}
+  body{margin:0;background:#faf9f6;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:860px;margin:0 auto;padding:34px 20px 60px}
+  h1{font-size:1.5rem;margin:0 0 6px}
+  .lead{color:var(--soft);font-size:.95rem;margin:0 0 22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:12px 20px;font-size:1rem;font-family:inherit;cursor:pointer;font-weight:700}
+  .btn:active{transform:translateY(1px)}
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:right;vertical-align:top}
+  th{background:#f3f2ee;font-weight:700}
+  code{background:#f3f2ee;padding:1px 5px;border-radius:4px;font-family:'Courier New',monospace;direction:ltr;display:inline-block}
+  .note{font-size:.86rem;color:var(--soft)}
+  ul{margin:8px 0;padding-inline-start:20px}
+  .ok{color:#166534}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>قالب تصويتات IDEA-EG</h1>
+  <p class="lead">نزّل الملف، اكتب الأسئلة فيه، وبعدها ارفعه في لوحة التحكم من تاب «التصويتات» ← «استيراد تصويتات من ملف إكسل».</p>
+
+  <div class="card">
+    <button class="btn" id="dl">⬇ نزّل القالب (.xlsx)</button>
+    <p class="note" id="dlmsg" style="margin:10px 0 0">الملف بينزل لوحده كمان بعد ثانية. اسم الملف: <code>IDEA-vote-template.xlsx</code></p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem;margin:0 0 10px">شكل الملف — الصف الأول عناوين الأعمدة بالحرف</h2>
+    <table>
+      <tr><th>العمود</th><th>العنوان</th><th>إجباري؟</th><th>إيه اللي يتكتب فيه</th></tr>
+      <tr><td>1</td><td>السؤال</td><td>أيوه</td><td>نص السؤال زي ما هيظهر على الشاشة</td></tr>
+      <tr><td>2</td><td>النوع</td><td>أيوه</td><td><code>اختيار</code> أو <code>تقييم</code> أو <code>نص</code></td></tr>
+      <tr><td>3</td><td>صورة السؤال</td><td>لا</td><td>لينك صورة بيبدأ بـ http — تسيبها فاضية لو مفيش</td></tr>
+      <tr><td>4</td><td>يقفل بعد (ثانية)</td><td>لا</td><td>رقم صحيح، أو فاضية = من غير قفل تلقائي</td></tr>
+      <tr><td>5-12</td><td>الاختيار 1 … الاختيار 8</td><td>لنوع «اختيار» بس</td><td>نص الاختيار — لازم اختيارين على الأقل</td></tr>
+      <tr><td>13-20</td><td>صورة الاختيار 1 … 8</td><td>لا</td><td>لينك صورة للاختيار اللي في نفس الرقم</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem;margin:0 0 10px">قواعد لازم تلتزم بيها</h2>
+    <ul>
+      <li>متغيّرش عناوين الأعمدة ولا ترتيبها — لو اتغيّرت البرنامج بيرفض الملف ويقولك أنهي عمود.</li>
+      <li>كل صف تحت العناوين = تصويت واحد. الصفوف الفاضية بتتخطى.</li>
+      <li>«تقييم» و«نص» مبياخدوش اختيارات: سيب أعمدة الاختيارات فاضية.</li>
+      <li>«اختيار» محتاج اختيارين على الأقل، والحد الأقصى ٨.</li>
+      <li>الصور بلينكات بس (http/https)، مش ملفات مرفوعة.</li>
+      <li>الحد الأقصى ٥٠ سؤال في الملف الواحد.</li>
+      <li>لو فيه أي غلط، مفيش أي تصويت هيتضاف، وهتشوف رسالة بالصف والغلط بالظبط.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.05rem;margin:0 0 10px">مثال جاهز</h2>
+    <table>
+      <tr><th>السؤال</th><th>النوع</th><th>صورة السؤال</th><th>يقفل بعد (ثانية)</th><th>الاختيار 1</th><th>الاختيار 2</th><th>الاختيار 3</th></tr>
+      <tr><td>أفضل بوستر في المؤتمر؟</td><td>اختيار</td><td></td><td>60</td><td>أحمد سامي</td><td>منى عبد الرحمن</td><td>كريم فؤاد</td></tr>
+      <tr><td>قيّم الجلسة الافتتاحية</td><td>تقييم</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>إيه الموضوع اللي تحب نشوفه السنة الجاية؟</td><td>نص</td><td></td><td></td><td></td><td></td><td></td></tr>
+    </table>
+  </div>
+</div>
+
+<script src="js/xlsx.full.min.js"></script>
+<script>
+var HEAD = ['السؤال','النوع','صورة السؤال','يقفل بعد (ثانية)'];
+for (var i = 1; i <= 8; i++) HEAD.push('الاختيار ' + i);
+for (var j = 1; j <= 8; j++) HEAD.push('صورة الاختيار ' + j);
+
+var ROWS = [
+  HEAD,
+  ['أفضل بوستر في المؤتمر؟', 'اختيار', '', '60', 'أحمد سامي', 'منى عبد الرحمن', 'كريم فؤاد', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+  ['قيّم الجلسة الافتتاحية', 'تقييم', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+  ['إيه الموضوع اللي تحب نشوفه السنة الجاية؟', 'نص', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']
+];
+
+function buildTemplate() {
+  var ws = XLSX.utils.aoa_to_sheet(ROWS);
+  ws['!cols'] = HEAD.map(function (hdr, i) { return { wch: i === 0 ? 42 : (i === 1 ? 10 : (i === 3 ? 16 : 18)) }; });
+  ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'الأسئلة');
+  return wb;
+}
+
+function download() {
+  try {
+    XLSX.writeFile(buildTemplate(), 'IDEA-vote-template.xlsx');
+    var m = document.getElementById('dlmsg');
+    if (m) { m.className = 'note ok'; m.textContent = 'الملف اتنزّل ✓ — املأه وارفعه من لوحة التحكم.'; }
+  } catch (e) {
+    var m2 = document.getElementById('dlmsg');
+    if (m2) { m2.className = 'note'; m2.textContent = 'المتصفح منع التنزيل التلقائي — اضغط الزر اللي فوق.'; }
+  }
+}
+
+document.getElementById('dl').addEventListener('click', download);
+setTimeout(download, 700);
+</script>
+</body>
+</html>
