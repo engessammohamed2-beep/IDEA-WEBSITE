@@ -531,6 +531,12 @@
       dbSave(db);
       return { ok: true };
     },
+    adminResults: async function (sessionId) {
+      return { session: { id: sessionId }, participants: 0, ballots: 0, polls: [] };
+    },
+    adminDeleteSession: async function (sessionId) {
+      return { ok: true };
+    },
     adminExportRows: async function (sessionId) {
       var db = dbLoad();
       var polls = db.polls.filter(function (p) { return p.session_id === sessionId; });
@@ -600,6 +606,12 @@
     },
     adminExportRows: async function (sessionId) {
       return unwrap(await sb().rpc('vote_admin_export', { p_session: sessionId }));
+    },
+    adminResults: async function (sessionId) {
+      return unwrap(await sb().rpc('vote_admin_results', { p_session: sessionId }));
+    },
+    adminDeleteSession: async function (sessionId) {
+      return unwrap(await sb().rpc('vote_admin_delete_session', { p_session: sessionId }));
     }
   };
 
