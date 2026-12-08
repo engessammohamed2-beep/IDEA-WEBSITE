@@ -23,6 +23,9 @@ textarea.in{resize:vertical;min-height:90px}
 .q-text{font-size:1.2rem;font-weight:700;margin-bottom:12px;line-height:1.5;white-space:pre-line}
 .q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:360px;object-fit:contain;background:#0a1628}
 .opt{display:block;width:100%;text-align:start;background:#14305f;border:2px solid transparent;color:#fff;border-radius:12px;padding:15px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
+.opt.has-img{padding:10px;text-align:center}
+.opt-img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:9px;background:#0a1628}
+.opt-txt{display:block;padding:0 6px 2px}
 .opt.picked{border-color:var(--accent);background:#2a4f8f}
 .opt:disabled{cursor:default;opacity:.95}
 .bar-wrap{margin:8px 0}
@@ -38,13 +41,30 @@ textarea.in{resize:vertical;min-height:90px}
 .code-chip{display:inline-block;background:#14305f;border-radius:20px;padding:4px 14px;font-size:.82rem;margin-bottom:10px}
 .demo-tag{background:#B84A12;color:#fff;font-size:.72rem;text-align:center;padding:4px}
 .big-avg{font-size:2.6rem;font-weight:800;text-align:center;color:var(--accent);line-height:1.1}
+.bg{position:fixed;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none;transition:opacity .4s ease;display:none}
+.wrap{position:relative;z-index:1}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.header-img{max-height:54px;max-width:62%;object-fit:contain}
+.client{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:end}
+.client-logo{max-height:42px;max-width:130px;object-fit:contain}
+.client-name{font-size:.7rem;opacity:.7;letter-spacing:.04em}
+.footer-img{display:block;margin:20px auto 0;max-height:54px;max-width:82%;object-fit:contain;opacity:.95}
 </style>
 </head>
 <body>
+<div class="bg" id="bgLayer"></div>
 <div class="demo-tag" id="demoTag" style="display:none">وضع المعاينة — داتا تجريبية</div>
 <div class="wrap" style="padding-top:26px">
+  <div class="brandrow">
+    <img id="headerImg" class="header-img" style="display:none" alt="">
+    <div class="client" id="clientBox" style="display:none">
+      <img id="clientLogo" class="client-logo" alt="">
+      <span id="clientName" class="client-name"></span>
+    </div>
+  </div>
   <div class="logo" id="logoLine">IDEA-EG · تصويت مباشر</div>
   <div id="app"><div class="center muted" style="padding:40px 0">جاري التحميل...</div></div>
+  <img id="footerImg" class="footer-img" style="display:none" alt="">
 </div>
 
 <script src="js/qrcode-lib.js"></script>
@@ -57,40 +77,140 @@ var $=function(i){return document.getElementById(i);};
 var h=VQ.h, esc=VQ.h;
 var SLUG=VQ.qp('s')||VQ.qp('code')||'';
 var DEVICE=null, ST=null, POLL_IV=null, PICK=null, RATING=0, SENDING=false, FORM_SHOWN=false, LAST_POLL='__none__';
+var L='ar';
 
-var TXT={
-  loading:'جاري التحميل...',
-  noLink:'مفيش لينك تصويت صحيح. امسح الـ QR Code تاني.',
-  notFound:'التصويت ده مش موجود أو اتقفل.',
-  joinTitle:'ادخل على التصويت',
-  nameLabel:'اسمك',
-  phoneLabel:'رقم الموبايل المسجل في المؤتمر',
-  joinBtn:'دخول',
-  needName:'اكتب اسمك الأول',
-  needPhone:'اكتب رقم الموبايل المسجل',
-  notCheckedIn:'الرقم ده مش مسجل أو مش متأكد من حضوره. كلم المنظمين.',
-  waiting:'استنى، مفيش تصويت مفتوح دلوقتي',
-  waitingSub:'أول ما المنظم يفتح تصويت، هيظهر هنا لوحده',
-  yourVote:'صوتك اتسجل ✓',
-  votedSub:'استنى النتيجة على الشاشة',
-  already:'انت صوّتت في التصويت ده',
-  send:'إرسال التصويت',
-  writeHere:'اكتب هنا',
-  rate1to5:'قيّم من 1 لـ 5',
-  closed:'التصويت ده اتقفل',
-  results:'النتيجة',
-  votes:'صوت',
-  err:'حصل خطأ، جرب تاني',
-  thanks:'شكرًا لمشاركتك'
+/* كل نص في الصفحة بيجي من هنا — اللغة بتتحدد من إعدادات جلسة التصويت */
+var DICT={
+  ar:{
+    loading:'جاري التحميل...',
+    noLink:'مفيش لينك تصويت صحيح. امسح الـ QR Code تاني.',
+    notFound:'التصويت ده مش موجود أو اتقفل.',
+    joinTitle:'ادخل على التصويت',
+    nameLabel:'اسمك',
+    phoneLabel:'رقم الموبايل المسجل في المؤتمر',
+    joinBtn:'دخول',
+    needName:'اكتب اسمك الأول',
+    needPhone:'اكتب رقم الموبايل المسجل',
+    notCheckedIn:'الرقم ده مش مسجل أو مش متأكد من حضوره. كلم المنظمين.',
+    anonNote:'التصويت مجهول — مش محتاج بيانات',
+    waiting:'استنى، مفيش تصويت مفتوح دلوقتي',
+    waitingSub:'أول ما المنظم يفتح تصويت، هيظهر هنا لوحده',
+    yourVote:'صوتك اتسجل ✓',
+    votedSub:'استنى النتيجة على الشاشة',
+    already:'انت صوّتت في التصويت ده',
+    send:'إرسال التصويت',
+    writeHere:'اكتب هنا',
+    rate1to5:'قيّم من 1 لـ 5',
+    closed:'التصويت ده اتقفل',
+    results:'النتيجة',
+    votes:'صوت',
+    err:'حصل خطأ، جرب تاني',
+    thanks:'شكرًا لمشاركتك',
+    pickFirst:'اختار إجابة الأول',
+    pickRating:'اختار تقييم من 1 لـ 5',
+    yourWords:'كلامك:',
+    codeTitle:'ادخل كود التصويت',
+    codeSub:'الكود بيظهر على شاشة العرض (٤ أرقام)',
+    codeBtn:'دخول',
+    needCode:'اكتب الكود',
+    defTitle:'تصويت مباشر',
+    defHeader:'IDEA-EG · تصويت مباشر',
+    demoTag:'وضع المعاينة — داتا تجريبية'
+  },
+  en:{
+    loading:'Loading...',
+    noLink:'No valid voting link. Scan the QR code again.',
+    notFound:'This vote does not exist or has been closed.',
+    joinTitle:'Join the vote',
+    nameLabel:'Your name',
+    phoneLabel:'The mobile number you registered with',
+    joinBtn:'Enter',
+    needName:'Enter your name first',
+    needPhone:'Enter your registered mobile number',
+    notCheckedIn:'This number is not registered, or attendance is not confirmed. Please see the organisers.',
+    anonNote:'Anonymous vote — no details needed',
+    waiting:'No poll is open yet',
+    waitingSub:'It will appear here as soon as the organiser opens one',
+    yourVote:'Your vote is in ✓',
+    votedSub:'Watch the results on the display screen',
+    already:'You already voted in this poll',
+    send:'Send vote',
+    writeHere:'Write here',
+    rate1to5:'Rate from 1 to 5',
+    closed:'This poll is closed',
+    results:'Results',
+    votes:'votes',
+    err:'Something went wrong, try again',
+    thanks:'Thanks for taking part',
+    pickFirst:'Pick an answer first',
+    pickRating:'Pick a rating from 1 to 5',
+    yourWords:'Your answer:',
+    codeTitle:'Enter the voting code',
+    codeSub:'The code is on the display screen (4 digits)',
+    codeBtn:'Enter',
+    needCode:'Enter the code',
+    defTitle:'Live voting',
+    defHeader:'IDEA-EG · Live voting',
+    demoTag:'Preview mode — sample data'
+  }
 };
+function T(k){var d=DICT[L]||DICT.ar;return d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k);}
+function setLang(s){
+  L=(s&&s.lang==='en')?'en':'ar';
+  document.documentElement.lang=L;
+  document.documentElement.dir=(L==='en')?'ltr':'rtl';
+  var dt=$('demoTag'); if(dt) dt.textContent=T('demoTag');
+}
+
+function optImgHtml(o){
+  if(!o||!o.image_url) return '';
+  return '<img class="opt-img" src="'+esc(o.image_url)+'" alt="">';
+}
+
+/* هوية الجلسة: صورة الهيدر، الفوتر، خلفية بشفافية متغيرة، ولوجو العميل */
+function applyBranding(s){
+  var b=(s&&s.branding)||{};
+  var bg=$('bgLayer');
+  if(bg){
+    if(b.bg_image_url){
+      bg.style.backgroundImage='url("'+String(b.bg_image_url).replace(/["()]/g,'')+'")';
+      var op=(b.bg_opacity==null?100:parseInt(b.bg_opacity,10));
+      if(isNaN(op)) op=100;
+      op=Math.max(0,Math.min(100,op));
+      bg.style.opacity=String(op/100);
+      bg.style.display='block';
+    }else{
+      bg.style.display='none';
+    }
+  }
+  var hi=$('headerImg'), ll=$('logoLine');
+  if(hi){
+    if(b.header_image_url){ hi.src=b.header_image_url; hi.style.display='block'; if(ll) ll.style.display='none'; }
+    else { hi.style.display='none'; if(ll) ll.style.display='block'; }
+  }
+  var cb=$('clientBox'), cl=$('clientLogo'), cn=$('clientName');
+  var hasLogo=!!b.client_logo_url, hasName=!!String(b.client_name||'').trim();
+  if(cb){
+    cb.style.display=(hasLogo||hasName)?'flex':'none';
+    if(cl){ if(hasLogo){ cl.src=b.client_logo_url; cl.style.display='block'; } else { cl.style.display='none'; } }
+    if(cn){ cn.textContent=hasName?b.client_name:''; cn.style.display=hasName?'block':'none'; }
+  }
+  var fi=$('footerImg');
+  if(fi){
+    if(b.footer_image_url){ fi.src=b.footer_image_url; fi.style.display='block'; }
+    else { fi.style.display='none'; }
+  }
+}
 
 function render(st){
-  if(!st||st.error){$('app').innerHTML='<div class="card center">'+TXT.notFound+'</div>';return;}
+  if(!st||st.error){$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
   var s=st.session;
+  setLang(s);
+  applyBranding(s);
   document.documentElement.style.setProperty('--accent',s.theme_color||'#E8631E');
-  document.title=s.title||'تصويت مباشر';
+  document.title=s.title||T('defTitle');
   var logo=$('logoLine');
-  if(logo) logo.textContent=(s.header_text==null?'IDEA-EG · تصويت مباشر':s.header_text)||'IDEA-EG · تصويت مباشر';
+  if(logo) logo.textContent=(s.header_text==null?T('defHeader'):s.header_text)||T('defHeader');
 
   if(!st.participant){
     if(!FORM_SHOWN){renderJoin(s);FORM_SHOWN=true;}
@@ -100,7 +220,7 @@ function render(st){
   var p=st.poll;
   if(!p){
     LAST_POLL='__none__';
-    $('app').innerHTML='<div class="card center"><div style="font-size:1.6rem">⏳</div><h1>'+TXT.waiting+'</h1><div class="muted">'+TXT.waitingSub+'</div></div>';
+    $('app').innerHTML='<div class="card center"><div style="font-size:1.6rem">⏳</div><h1>'+T('waiting')+'</h1><div class="muted">'+T('waitingSub')+'</div></div>';
     return;
   }
   var fresh = p.id!==LAST_POLL;
@@ -113,32 +233,31 @@ function render(st){
 
   if(p.ptype==='mcq'){
     (p.options||[]).forEach(function(o){
-      var cls='opt'+(PICK===o.id?' picked':'');
+      var cls='opt'+(o.image_url?' has-img':'')+(PICK===o.id?' picked':'');
       var dis=(st.my_ballot||!p.is_live)?' disabled':'';
-      html+='<button class="'+cls+'" data-oid="'+esc(o.id)+'"'+dis+' onclick="pickOpt(this.getAttribute(\'data-oid\'))">'+esc(o.text)+'</button>';
+      html+='<button class="'+cls+'" data-oid="'+esc(o.id)+'"'+dis+' onclick="pickOpt(this.getAttribute(\'data-oid\'))">'
+        +optImgHtml(o)+'<span class="opt-txt">'+esc(o.text)+'</span></button>';
     });
   }else if(p.ptype==='rating'){
-    html+='<div class="muted center">'+TXT.rate1to5+'</div><div class="stars" id="stars">';
+    html+='<div class="muted center">'+T('rate1to5')+'</div><div class="stars" id="stars">';
     for(var i=1;i<=5;i++){
       html+='<button class="star'+(RATING>=i?' on':'')+'" data-v="'+i+'" onclick="setRate('+i+')"'+(st.my_ballot?' disabled':'')+'>★</button>';
     }
     html+='</div>';
   }else{
     if(st.my_ballot){
-      html+='<div class="card" style="background:#14305f;margin:0"><div class="muted" style="margin-bottom:4px">كلامك:</div>'+esc(st.my_ballot.text||'')+'</div>';
+      html+='<div class="card" style="background:#14305f;margin:0"><div class="muted" style="margin-bottom:4px">'+T('yourWords')+'</div>'+esc(st.my_ballot.text||'')+'</div>';
     }else{
-      html+='<textarea class="in" id="openAns" placeholder="'+TXT.writeHere+'"></textarea>';
+      html+='<textarea class="in" id="openAns" placeholder="'+T('writeHere')+'"></textarea>';
     }
   }
 
   if(st.my_ballot){
-    html+='<div class="badge-ok">'+TXT.yourVote+'<div class="muted" style="font-weight:400;color:#dff5e6">'+TXT.votedSub+'</div></div>';
+    html+='<div class="badge-ok">'+T('yourVote')+'<div class="muted" style="font-weight:400;color:#dff5e6">'+T('votedSub')+'</div></div>';
   }else if(!p.is_live){
-    html+='<div class="muted center" style="margin-top:10px">'+TXT.closed+'</div>';
-  }else if(p.ptype!=='text'){
-    html+='<button class="btn" id="sendBtn" style="margin-top:8px" onclick="send()">'+TXT.send+'</button>';
+    html+='<div class="muted center" style="margin-top:10px">'+T('closed')+'</div>';
   }else{
-    html+='<button class="btn" id="sendBtn" style="margin-top:8px" onclick="send()">'+TXT.send+'</button>';
+    html+='<button class="btn" id="sendBtn" style="margin-top:8px" onclick="send()">'+T('send')+'</button>';
   }
   html+='<div class="err" id="errBox"></div>';
 
@@ -149,7 +268,7 @@ function render(st){
 
 function resultsHtml(r){
   if(!r) return '';
-  var out='<div style="margin-top:16px;border-top:1px solid #2a4f8f;padding-top:12px"><div class="muted" style="margin-bottom:8px">'+TXT.results+' — '+r.total+' '+TXT.votes+'</div>';
+  var out='<div style="margin-top:16px;border-top:1px solid #2a4f8f;padding-top:12px"><div class="muted" style="margin-bottom:8px">'+T('results')+' — '+r.total+' '+T('votes')+'</div>';
   if(r.kind==='mcq'){
     r.options.forEach(function(o){
       out+='<div class="bar-wrap"><div class="bar-label"><span>'+esc(o.text)+'</span><span>'+o.pct+'% ('+o.count+')</span></div><div class="bar-track"><div class="bar-fill" style="width:'+o.pct+'%"></div></div></div>';
@@ -172,22 +291,22 @@ function renderJoin(s){
   var named=s.named, restricted=s.access==='checkedin';
   var html='<div class="card">';
   if(s.title) html+='<div class="code-chip">'+esc(s.title)+'</div>';
-  html+='<h1>'+TXT.joinTitle+'</h1>';
-  if(named) html+='<label class="muted">'+TXT.nameLabel+'</label><input class="in" id="f_name" dir="rtl">';
-  if(restricted) html+='<label class="muted">'+TXT.phoneLabel+'</label><input class="in" id="f_phone" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx">';
-  if(!named && !restricted) html+='<div class="muted" style="margin:10px 0">التصويت مجهول — مش محتاج بيانات</div>';
-  html+='<button class="btn" style="margin-top:14px" onclick="join()">'+TXT.joinBtn+'</button><div class="err" id="errBox"></div></div>';
+  html+='<h1>'+T('joinTitle')+'</h1>';
+  if(named) html+='<label class="muted">'+T('nameLabel')+'</label><input class="in" id="f_name" dir="auto">';
+  if(restricted) html+='<label class="muted">'+T('phoneLabel')+'</label><input class="in" id="f_phone" dir="ltr" inputmode="numeric" placeholder="01xxxxxxxxx">';
+  if(!named && !restricted) html+='<div class="muted" style="margin:10px 0">'+T('anonNote')+'</div>';
+  html+='<button class="btn" style="margin-top:14px" onclick="join()">'+T('joinBtn')+'</button><div class="err" id="errBox"></div></div>';
   $('app').innerHTML=html;
 }
 
 window.join=async function(){
   var name=($('f_name')||{}).value||'';
   var phone=($('f_phone')||{}).value||'';
-  if(ST&&ST.session.named&&!name.trim()){$('errBox').textContent=TXT.needName;return;}
-  if(ST&&ST.session.access==='checkedin'&&!phone.trim()){$('errBox').textContent=TXT.needPhone;return;}
+  if(ST&&ST.session.named&&!name.trim()){$('errBox').textContent=T('needName');return;}
+  if(ST&&ST.session.access==='checkedin'&&!phone.trim()){$('errBox').textContent=T('needPhone');return;}
   var r=await VQ.api.register(SLUG,DEVICE,name.trim(),phone.trim());
   if(r.error){
-    $('errBox').textContent=(r.error==='not_checked_in')?TXT.notCheckedIn:TXT.err;
+    $('errBox').textContent=(r.error==='not_checked_in')?T('notCheckedIn'):T('err');
     return;
   }
   FORM_SHOWN=false;
@@ -210,14 +329,14 @@ window.send=async function(){
   if(SENDING)return;
   var payload={};
   if(ST.poll.ptype==='mcq'){
-    if(!PICK){$('errBox').textContent='اختار إجابة الأول';return;}
+    if(!PICK){$('errBox').textContent=T('pickFirst');return;}
     payload.option_id=PICK;
   }else if(ST.poll.ptype==='rating'){
-    if(!RATING){$('errBox').textContent='اختار تقييم من 1 لـ 5';return;}
+    if(!RATING){$('errBox').textContent=T('pickRating');return;}
     payload.rating=RATING;
   }else{
     var t=($('openAns')||{}).value||'';
-    if(!t.trim()){$('errBox').textContent=TXT.writeHere;return;}
+    if(!t.trim()){$('errBox').textContent=T('writeHere');return;}
     payload.text=t.trim();
   }
   SENDING=true;
@@ -225,8 +344,8 @@ window.send=async function(){
   var r=await VQ.api.submit(SLUG,DEVICE,ST.poll.id,payload);
   SENDING=false;
   if(r.error){
-    if(btn){btn.disabled=false;btn.textContent=TXT.send;}
-    $('errBox').textContent=(r.error==='already_voted')?TXT.already:TXT.err;
+    if(btn){btn.disabled=false;btn.textContent=T('send');}
+    $('errBox').textContent=(r.error==='already_voted')?T('already'):T('err');
     return;
   }
   tick();
@@ -239,24 +358,26 @@ async function tick(){
 }
 
 function renderCodeEntry(){
-  $('app').innerHTML='<div class="card"><h1>ادخل كود التصويت</h1>'+
-    '<div class="muted" style="margin-bottom:8px">الكود بيظهر على شاشة العرض (٤ أرقام)</div>'+
+  $('app').innerHTML='<div class="card"><h1>'+T('codeTitle')+'</h1>'+
+    '<div class="muted" style="margin-bottom:8px">'+T('codeSub')+'</div>'+
     '<input class="in" id="f_code" dir="ltr" inputmode="numeric" maxlength="6" placeholder="0000" style="text-align:center;font-size:1.6rem;letter-spacing:.4rem">'+
-    '<button class="btn" style="margin-top:10px" onclick="useCode()">دخول</button>'+
+    '<button class="btn" style="margin-top:10px" onclick="useCode()">'+T('codeBtn')+'</button>'+
     '<div class="err" id="errBox"></div></div>';
 }
 window.useCode=function(){
   var c=(($('f_code')||{}).value||'').trim();
-  if(!c){$('errBox').textContent='اكتب الكود';return;}
+  if(!c){$('errBox').textContent=T('needCode');return;}
   location.href=location.pathname+'?s='+encodeURIComponent(c)+(VQ.demo?'&demo=1':'');
 };
 
 async function boot(){
+  setLang(null);
   if(!SLUG){renderCodeEntry();return;}
   if(VQ.demo)$('demoTag').style.display='block';
   var first=await VQ.api.publicState(SLUG,VQ.uuid());
-  if(first.error){$('app').innerHTML='<div class="card center">'+TXT.notFound+'</div>';return;}
+  if(first.error){$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
   ST=first;
+  setLang(first.session);
   DEVICE=VQ.device(first.session.id);
   var as=VQ.qp('as');
   if(VQ.demo&&as&&!first.participant){
