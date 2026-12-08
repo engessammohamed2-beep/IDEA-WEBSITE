@@ -29,9 +29,10 @@
   <h1>قالب تصويتات IDEA-EG</h1>
   <p class="lead">نزّل الملف، اكتب الأسئلة فيه، وبعدها ارفعه في لوحة التحكم من تاب «التصويتات» ← «استيراد تصويتات من ملف إكسل».</p>
 
-  <div class="card">
-    <button class="btn" id="dl">⬇ نزّل القالب (.xlsx)</button>
-    <p class="note" id="dlmsg" style="margin:10px 0 0">الملف بينزل لوحده كمان بعد ثانية. اسم الملف: <code>IDEA-vote-template.xlsx</code></p>
+  <div class="card" style="border:2px solid #E8631E">
+    <button class="btn" id="dl" type="button" style="padding:14px 22px;font-size:1rem">⬇ نزّل القالب (.xlsx) — Download template</button>
+    <p class="note" id="dlmsg" style="margin:12px 0 0">اسم الملف: <code>IDEA-vote-template.xlsx</code> — نزّله، املأه، وبعدها ارفعه من لوحة التحكم: تاب «التصويتات» ← الزرار البرتقالي «ارفع ملف الإكسل من هنا».</p>
+    <p class="note">Download the file, fill it in, then upload it in the admin panel: tab «التصويتات» → the orange «ارفع ملف الإكسل من هنا» button.</p>
   </div>
 
   <div class="card">
@@ -105,7 +106,7 @@ function download() {
 }
 
 document.getElementById('dl').addEventListener('click', download);
-setTimeout(download, 700);
+
 </script>
 </body>
 </html>
