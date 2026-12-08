@@ -103,6 +103,19 @@
       + '      <button type="button" class="mini-btn" data-vt="run" onclick="vSub(\'run\')">التشغيل والنتائج</button>'
       + '    </div>'
       + '    <div data-vtab="setup">'
+      + '      <div class="v-card" style="border:2px solid #E8631E;margin-top:0;margin-bottom:10px">'
+      + '        <b style="font-size:.95rem">لينك التصويت الثابت (الـQR اللي في البرنامج)</b>'
+      + '        <div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 8px">اللينك ده ما بيتغيرش مع كل مؤتمر. اختار الجلسة اللي تتفتح عليه، والـQR المطبوع يفضل زي ما هو.</div>'
+      + '        <div class="v-link v-copyable" onclick="vCopyRow(this)"><span>اللينك الثابت: <span id="v-pub-url">—</span></span><em class="v-cp">📋 نسخ</em></div>'
+      + '        <div class="v-row" style="margin-top:10px;align-items:center;gap:14px">'
+      + '          <div class="v-qr" style="width:150px;flex:0 0 150px"><img id="v-pub-qr" alt="QR" style="width:100%"></div>'
+      + '          <div style="flex:1;min-width:200px">'
+      + '            <div id="v-pub-state" style="font-size:.86rem;margin-bottom:8px;color:var(--ink-soft)">—</div>'
+      + '            <button class="mini-btn primary" id="v-pub-btn" onclick="vTogglePublic()">خلّي الجلسة دي هي التصويت المفتوح</button>'
+      + '            <button class="mini-btn" style="margin-top:6px" onclick="vCopy($(\'v-pub-url\').textContent, this)">نسخ اللينك الثابت</button>'
+      + '          </div>'
+      + '        </div>'
+      + '      </div>'
       + '      <div class="v-row">'
       + '        <div style="flex:1;min-width:220px"><label class="v-lbl">عنوان الجلسة</label><input id="v-title" class="v-in"></div>'
       + '        <div style="flex:1;min-width:220px"><label class="v-lbl">سطر تحت العنوان (اختياري)</label><input id="v-subtitle" class="v-in"></div>'
@@ -666,6 +679,7 @@
     if ($('v-join-code')) $('v-join-code').textContent = VSESS.code || '—';
     try { if ($('v-join-qr') && window.qrDataUrl) $('v-join-qr').src = window.qrDataUrl(ju, 260); } catch (e) {}
     try { vSyncStageAll(); } catch (e) {}
+    try { vSyncPublic(); } catch (e) {}
   }
 
   /* نسخ موثوق على الموبايل: clipboard API، وبعدها execCommand، وبعدها نعرض اللينك ينسخه بإيده */
@@ -1163,6 +1177,47 @@
   window.vNewTitleFocus = vNewTitleFocus;
   window.vToggleAllResults = vToggleAllResults;
   window.vToggleStageAll = vToggleStageAll;
+  window.vTogglePublic = vTogglePublic;
+  window.vSyncPublic = vSyncPublic;
+  // ---------------- permanent public link (/vote): one printed QR, session chosen here
+  function vPublicUrl() {
+    return location.href.replace(/[?#].*$/, '').replace(/quiz-admin\.html$/, 'vote/');
+  }
+  function vSyncPublic() {
+    if (!VSESS) return;
+    var u = vPublicUrl();
+    var el = $('v-pub-url'); if (el) el.textContent = u;
+    try { if ($('v-pub-qr') && window.qrDataUrl) $('v-pub-qr').src = window.qrDataUrl(u, 320); } catch (e) {}
+    var on = !!VSESS.is_public;
+    var b = $('v-pub-btn');
+    if (b) b.textContent = on ? 'شيل الجلسة دي من اللينك الثابت' : 'خلّي الجلسة دي هي التصويت المفتوح';
+    var st = $('v-pub-state');
+    if (st) st.innerHTML = on
+      ? '<b style="color:#1F7A3D">الجلسة دي هي اللي بتفتح على اللينك الثابت.</b>'
+      : 'اللينك الثابت دلوقتي على جلسة تانية، أو مفيش جلسة مختارة.';
+  }
+  async function vTogglePublic() {
+    if (!VSESS) return;
+    var btn = $('v-pub-btn'), st = $('v-pub-state');
+    var next = !VSESS.is_public;
+    if (btn) { btn.disabled = true; btn.textContent = 'بحوّل…'; }
+    var r;
+    try {
+      var sb = window.getSupabaseClient();
+      var res = await sb.rpc('vote_admin_set_public', { p_session: VSESS.id, p_on: next });
+      if (res && res.error) r = { error: res.error.message || 'rpc' };
+      else { r = res && res.data ? res.data : {}; if (r.error) r = { error: r.error }; }
+    } catch (e) { r = { error: 'network' }; }
+    if (btn) btn.disabled = false;
+    if (!r || r.error) {
+      if (st) st.innerHTML = '<span style="color:#A32D2D">مش قادر أغيّر اللينك الثابت دلوقتي. جرّب تاني.</span>';
+      if (btn) btn.textContent = next ? 'خلّي الجلسة دي هي التصويت المفتوح' : 'شيل الجلسة دي من اللينك الثابت';
+      return;
+    }
+    VSESS.is_public = !!next;
+    vSyncPublic();
+  }
+
   window.vSyncStageAll = vSyncStageAll;
   // ---------------- stage screen: switch between the live poll and the aggregate results
   function vStageAllLabel(mode) {
