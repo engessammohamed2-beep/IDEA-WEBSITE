@@ -97,7 +97,9 @@
       + '          <option value="1">باسمه</option><option value="0">مجهول</option>'
       + '        </select></div>'
       + '        <div><label class="v-lbl">النتيجة على الشاشة</label><select id="v-showresults" class="v-in" style="width:auto">'
-      + '          <option value="0">تظهر لما أضغط إظهار</option><option value="1">تظهر لايف أثناء التصويت</option>'
+      + '          <option value="reveal">تظهر لما أضغط إظهار</option>'
+      + '          <option value="live">تظهر لايف أثناء التصويت</option>'
+      + '          <option value="both">تظهر لايف + شاشة نتيجة نهائية في الآخر</option>'
       + '        </select></div>'
       + '        <div><label class="v-lbl">لغة صفحات التصويت (المشارك وشاشة العرض)</label><select id="v-lang" class="v-in" style="width:auto">'
       + '          <option value="ar">عربي</option><option value="en">English</option>'
@@ -250,7 +252,7 @@
     $('v-subtitle').value = VSESS.subtitle || '';
     $('v-access').value = VSESS.access || 'anyone';
     $('v-named').value = VSESS.named ? '1' : '0';
-    $('v-showresults').value = VSESS.show_results ? '1' : '0';
+    $('v-showresults').value = VSESS.results_mode || (VSESS.show_results ? 'live' : 'reveal');
     $('v-lang').value = VSESS.lang || 'ar';
     $('v-color').value = VSESS.theme_color || '#E8631E';
     $('v-headertext').value = VSESS.header_text == null ? 'IDEA-EG · تصويت مباشر' : VSESS.header_text;
@@ -310,7 +312,7 @@
     var data = {
       title: $('v-title').value.trim(), subtitle: $('v-subtitle').value.trim(),
       access: $('v-access').value, named: $('v-named').value === '1',
-      show_results: $('v-showresults').value === '1', lang: $('v-lang').value,
+      show_results: $('v-showresults').value !== 'reveal', results_mode: $('v-showresults').value, lang: $('v-lang').value,
       theme_color: $('v-color').value, header_text: $('v-headertext').value,
       branding: window.__vbrand || {}
     };
