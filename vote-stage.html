@@ -80,6 +80,69 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 .clogo{height:5.6vh;max-width:16vw;object-fit:contain}
 .cname{font-size:1.3vh;opacity:.65;letter-spacing:.06em}
 .fimg{height:4.6vh;max-width:22vw;object-fit:contain;opacity:.9}
+
+/* ---------------- phones: one column, nothing overlapping, controls wrap ----------------
+   The projector layout above is untouched; this only applies at 760px and below. */
+@media (max-width:760px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto}
+  .stage{height:auto;min-height:100vh;padding:10px 12px 16px}
+  .top{flex-direction:column;align-items:stretch;gap:8px}
+  .top>div:last-child{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;justify-content:space-between}
+  .top h1{font-size:19px;line-height:1.35}
+  .top .sub{font-size:12px}
+  .himg{height:34px;max-width:60vw;margin-bottom:6px}
+  .clogo{height:30px;max-width:34vw}
+  .cname{font-size:10px}
+  .counter{font-size:12px;text-align:start;line-height:1.4}
+  .counter b{font-size:16px}
+  .live{font-size:12px;padding:5px 10px}
+  .q{margin-top:10px;font-size:23px;line-height:1.35;max-width:100%;letter-spacing:0}
+  .q.small{font-size:20px}
+  .qimg{max-height:26vh;margin-top:8px;border-radius:10px}
+  .body{flex-direction:column;gap:12px;margin-top:10px;align-items:stretch}
+  .bars{gap:12px;justify-content:flex-start}
+  .bar{width:100%}
+  .blabel{font-size:15px;margin-bottom:4px;gap:8px;flex-wrap:wrap}
+  .blabel .opt-name{gap:8px;flex-wrap:wrap}
+  .blabel .opt-name img{height:30px;max-width:64px;border-radius:6px}
+  .blabel .n{font-size:12px}
+  .btrack{height:22px}
+  .pct{min-width:62px;font-size:13px}
+  .avgcol{width:100%;flex:0 0 auto;padding-top:0;order:-1;margin-bottom:6px}
+  .avg{font-size:44px}
+  .avg small{font-size:15px}
+  .avgsub{font-size:13px;margin-top:4px}
+  .starsrow{font-size:19px;letter-spacing:2px;margin-top:6px}
+  .textgrid{grid-template-columns:1fr;gap:8px;align-content:start;overflow:visible}
+  .tcard{font-size:14px;padding:10px 12px;border-radius:10px}
+  .tcard.big{font-size:15px}
+  .hidden-note{font-size:13px;margin-top:8px}
+  .qrbox{width:100%;flex:0 0 auto;align-self:stretch;order:9;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 10px;padding:10px;border-radius:12px}
+  .qrbox img{width:76px;height:76px;flex:0 0 76px;order:1}
+  .qrbox .cap{order:2;flex:1 1 120px;font-size:11px;margin:0;text-align:start}
+  .qrbox .code{order:3;font-size:18px;letter-spacing:2px;margin:0}
+  .qrbox .url{order:4;flex:1 1 100%;font-size:10px;text-align:start;word-break:break-all}
+  .fcol{justify-content:flex-start;gap:10px}
+  .fbadge{font-size:11px;padding:4px 10px}
+  .wcard{margin-top:6px;flex-wrap:wrap;gap:10px;padding:12px}
+  .wcard img{height:72px;max-width:110px;border-radius:10px}
+  .wcard .wname{font-size:22px;white-space:normal}
+  .wcard .wcnt{font-size:12px;margin-top:2px}
+  .wcard .wpct{font-size:38px;margin-inline-start:0;width:100%}
+  .rank{margin-top:8px;gap:8px}
+  .rrow{flex-wrap:wrap;font-size:13px;gap:6px}
+  .rrow .rname{width:auto;flex:1 1 100%;white-space:normal}
+  .rtrack{flex:1 1 auto;height:16px}
+  .rpct{min-width:auto;font-size:13px}
+  .ftotal{font-size:12px;margin-top:8px}
+  .bottom{flex-direction:column;align-items:stretch;gap:10px;margin-top:12px;font-size:12px}
+  .ops{opacity:1;flex-wrap:wrap;gap:6px}
+  .ops button{padding:10px 12px;font-size:13px;flex:1 1 auto;min-width:44%;min-height:42px}
+  .bottom>div:last-child{flex-wrap:wrap;justify-content:space-between;gap:8px}
+  .fimg{height:26px;max-width:58vw}
+  .wait{font-size:20px}
+  .wait .sub{font-size:13px}
+}
 </style>
 </head>
 <body>
