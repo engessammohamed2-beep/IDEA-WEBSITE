@@ -1132,24 +1132,75 @@
     box.innerHTML = html;
   }
 
-  // ---------------- delete the vote session with one tap
-  async function vDeleteSession() {
+  // ---------------- delete the vote session: names it, and is bound to the id captured when the dialog opened
+  var VDEL = null;
+  function vDelDialogClose() {
+    var m = document.getElementById('v-del-modal');
+    if (m && m.parentNode) m.parentNode.removeChild(m);
+    VDEL = null;
+  }
+  function vDeleteSession() {
     if (!VSESS) return;
-    var msgEl = $('v-del-msg');
-    var n = VSESS._ballots || 0, pp = VSESS._participants || 0;
-    var warn = n > 0
-      ? 'الجلسة فيها ' + n + ' صوت من ' + pp + ' مشارك، وكلهم هيتحذفوا نهائي.'
-      : 'الجلسة مفيش فيها أصوات، فمش هيتبهدل حاجة.';
-    if (!confirm('حذف جلسة «' + (VSESS.title || '') + '»؟\n' + warn + '\nمش هينفع ترجع بعد كده.')) return;
-    if (msgEl) { msgEl.style.color = 'var(--ink-soft)'; msgEl.textContent = 'بحذف…'; }
-    var r;
-    try { r = await VQ.api.adminDeleteSession(VSESS.id); } catch (e) { r = { error: 'network' }; }
-    if (!r || r.error) {
-      if (msgEl) { msgEl.style.color = '#A32D2D'; msgEl.textContent = 'مش قادر أحذف الجلسة. جرّب تاني.'; }
+    VDEL = {
+      id: VSESS.id,
+      title: VSESS.title || '(بدون اسم)',
+      code: VSESS.code || '—',
+      ballots: VSESS._ballots || 0,
+      participants: VSESS._participants || 0
+    };
+    var warn = VDEL.ballots > 0
+      ? 'الجلسة فيها ' + VDEL.ballots + ' صوت من ' + VDEL.participants + ' مشارك، وكلهم هيتحذفوا نهائي.'
+      : 'الجلسة مفيش فيها أصوات.';
+    var old = document.getElementById('v-del-modal');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var m = document.createElement('div');
+    m.id = 'v-del-modal';
+    m.setAttribute('style', 'position:fixed;inset:0;background:rgba(12,22,40,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px');
+    m.innerHTML = '<div style="background:#fff;border-radius:14px;max-width:430px;width:100%;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);direction:rtl;text-align:right">'
+      + '<div style="font-size:1.05rem;font-weight:800;margin-bottom:10px">تأكيد حذف الجلسة</div>'
+      + '<div style="background:#FFF7F1;border:1px solid #F3C9AE;border-radius:10px;padding:10px 12px;margin-bottom:10px">'
+      + '<div style="font-size:.98rem;font-weight:700">«' + h(VDEL.title) + '»</div>'
+      + '<div style="font-size:.85rem;color:#6b6b66;margin-top:4px">كود الدخول: <b dir="ltr">' + h(VDEL.code) + '</b></div>'
+      + '</div>'
+      + '<div style="font-size:.86rem;color:#A32D2D;margin-bottom:12px">' + warn + ' مش هينفع ترجع بعد كده.</div>'
+      + '<div style="display:flex;gap:8px;justify-content:flex-end">'
+      + '<button class="mini-btn" onclick="vDelDialogClose()">إلغاء</button>'
+      + '<button class="mini-btn danger" id="v-del-confirm" onclick="vDeleteSessionConfirm()">امسح «' + h(VDEL.code) + '» نهائي</button>'
+      + '</div></div>';
+    document.body.appendChild(m);
+  }
+  async function vDeleteSessionConfirm() {
+    var t = VDEL;
+    if (!t) return;
+    var sel = $('v-sess-select');
+    var nowId = (VSESS && VSESS.id) || null;
+    var selId = sel ? sel.value : null;
+    var m = document.getElementById('v-del-modal');
+    if (nowId !== t.id || (selId && selId !== t.id)) {
+      if (m) {
+        m.firstChild.innerHTML = '<div style="font-size:1.05rem;font-weight:800;margin-bottom:10px">مش هحذف</div>'
+          + '<div style="font-size:.9rem;line-height:1.8;margin-bottom:12px">الجلسة المختارة اتغيرت وأنت بتأكد.<br>'
+          + 'المطلوب حذفه: <b>' + h(t.title) + '</b> (كود ' + h(t.code) + ')<br>'
+          + 'المختار دلوقتي حاجة تانية، فمش هلمس أي حاجة. اقفل الرسالة دي واختار الجلسة من الأول.</div>'
+          + '<div style="display:flex;justify-content:flex-end"><button class="mini-btn" onclick="vDelDialogClose()">تمام</button></div>';
+      }
       return;
     }
+    var btn = $('v-del-confirm');
+    if (btn) { btn.disabled = true; btn.textContent = 'بحذف…'; }
+    var r;
+    try { r = await VQ.api.adminDeleteSession(t.id); } catch (e) { r = { error: 'network' }; }
+    if (!r || r.error) {
+      if (m) {
+        m.firstChild.innerHTML = '<div style="font-size:.95rem;color:#A32D2D;margin-bottom:12px">مش قادر أحذف الجلسة. جرّب تاني.</div>'
+          + '<div style="display:flex;justify-content:flex-end"><button class="mini-btn" onclick="vDelDialogClose()">تمام</button></div>';
+      }
+      return;
+    }
+    vDelDialogClose();
     VSESS = null; VPOLLS = [];
-    if (msgEl) msgEl.textContent = '';
+    var msgEl = $('v-del-msg');
+    if (msgEl) { msgEl.style.color = 'var(--ink-soft)'; msgEl.textContent = 'اتمسحت «' + t.title + '» (كود ' + t.code + ').'; }
     await vLoadSessions();
   }
 
@@ -1263,6 +1314,8 @@
   }
 
   window.vDeleteSession = vDeleteSession;
+  window.vDeleteSessionConfirm = vDeleteSessionConfirm;
+  window.vDelDialogClose = vDelDialogClose;
 
   function boot() {
     if (!buildMarkup()) return;
