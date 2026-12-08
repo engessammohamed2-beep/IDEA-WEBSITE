@@ -155,6 +155,10 @@
       + '        </div>'
       + '      </div>'
       + '      <div class="v-row" style="margin-top:12px"><button class="btn btn-primary" onclick="vSaveSession()">حفظ الإعدادات</button><span id="v-setup-msg" style="font-size:.82rem;color:#166534"></span></div>'
+      + '      <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px">'
+      + '        <button class="mini-btn danger" onclick="vDeleteSession()">🗑 حذف جلسة التصويت دي</button>'
+      + '        <span id="v-del-msg" style="font-size:.82rem;color:var(--ink-soft);margin-inline-start:8px"></span>'
+      + '      </div>'
       + '    </div>'
       + '    <div data-vtab="polls">'
       + '      <div class="v-card v-import" style="margin-top:0;border:2px solid #E8631E">'
@@ -175,6 +179,12 @@
       + '      <div id="v-polls-list" style="margin-top:10px"></div>'
       + '    </div>'
       + '    <div data-vtab="run">'
+      + '      <div class="v-card" style="border:2px solid #E8631E;margin-top:0;margin-bottom:10px">'
+      + '        <b style="font-size:.95rem">النتيجة الإجمالية لكل التصويتات</b>'
+      + '        <div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 8px">كل تصويت ونتيجته في مكان واحد</div>'
+      + '        <button class="mini-btn primary" id="v-allres-btn" style="width:100%;font-size:.95rem;padding:10px" onclick="vToggleAllResults()">👁 اعرض النتيجة الإجمالية</button>'
+      + '        <div id="v-allres" style="margin-top:10px"></div>'
+      + '      </div>'
       + '      <div class="v-stats">'
       + '        <div class="s"><b id="v-st-total">0</b>مشارك دخل</div>'
       + '        <div class="s"><b id="v-st-voted">0</b>صوّتوا في التصويت الحالي</div>'
@@ -1037,6 +1047,91 @@
     var inp = $('v-xlsx'); if (inp) inp.value = '';
   }
 
+  // ---------------- aggregate results: every poll's result in one view
+  function vTypeLabel(t) {
+    return t === 'mcq' ? 'اختيار من متعدد' : (t === 'rating' ? 'تقييم ١-٥' : (t === 'poll' ? 'استطلاع رأي' : 'إجابة مكتوبة'));
+  }
+  function vAllResClose() {
+    var box = $('v-allres'); if (box) { box.innerHTML = ''; box.dataset.on = ''; }
+    var b = $('v-allres-btn'); if (b) b.textContent = '👁 اعرض النتيجة الإجمالية';
+  }
+  async function vToggleAllResults() {
+    var box = $('v-allres'), btn = $('v-allres-btn');
+    if (!box || !VSESS) return;
+    if (box.dataset.on === '1') { vAllResClose(); return; }
+    if (btn) { btn.disabled = true; btn.textContent = 'بحسب…'; }
+    box.innerHTML = '<div style="font-size:.86rem;color:var(--ink-soft)">بحسب النتائج…</div>';
+    var r;
+    try { r = await VQ.api.adminResults(VSESS.id); } catch (e) { r = { error: 'network' }; }
+    if (btn) btn.disabled = false;
+    if (!r || r.error) {
+      box.innerHTML = '<div style="color:#A32D2D;font-size:.86rem">مش قادر أجيب النتائج دلوقتي. جرّب تاني.</div>';
+      if (btn) btn.textContent = '👁 اعرض النتيجة الإجمالية';
+      return;
+    }
+    box.dataset.on = '1';
+    if (btn) btn.textContent = '🙈 اقفل النتيجة الإجمالية';
+    var polls = r.polls || [], ballots = r.ballots || 0, parts = r.participants || 0;
+    var html = '<div style="background:#FFF7F1;border:1px solid #F3C9AE;border-radius:8px;padding:8px 10px;font-size:.86rem;margin-bottom:10px">'
+      + '<b>إجمالي الأصوات: ' + ballots + '</b> · مشاركين دخلوا: ' + parts + ' · عدد التصويتات: ' + polls.length + '</div>';
+    if (!polls.length) {
+      box.innerHTML = html + '<div style="font-size:.86rem;color:var(--ink-soft)">مفيش تصويتات في الجلسة دي.</div>';
+      return;
+    }
+    polls.forEach(function (p, i) {
+      var res = p.results || {}, total = res.total || 0;
+      var st = p.status === 'open' ? 'مفتوح' : (p.status === 'closed' ? 'مقفول' : 'مسودة');
+      html += '<div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px">'
+        + '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:baseline"><b>' + (i + 1) + '. ' + h(p.question || '') + '</b>'
+        + '<span style="font-size:.75rem;color:var(--ink-soft)">' + vTypeLabel(p.ptype) + ' · ' + st + '</span></div>'
+        + '<div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 6px">' + total + ' صوت</div>';
+      if (!total) {
+        html += '<div style="font-size:.84rem;color:var(--ink-soft)">مفيش أصوات لسه.</div>';
+      } else if (res.kind === 'mcq') {
+        (res.options || []).forEach(function (o) {
+          html += '<div style="margin:4px 0"><div style="display:flex;justify-content:space-between;font-size:.84rem"><span>' + h(o.text || '') + '</span><span>' + o.count + ' · ' + o.pct + '%</span></div>'
+            + '<div style="height:8px;background:#F1E7DF;border-radius:4px;overflow:hidden"><div style="height:100%;width:' + Math.max(1, o.pct) + '%;background:#E8631E"></div></div></div>';
+        });
+      } else if (res.kind === 'rating') {
+        html += '<div style="font-size:.9rem;margin-bottom:4px"><b>المتوسط: ' + (res.avg || 0) + ' من ٥</b></div>';
+        (res.dist || []).forEach(function (c, k) {
+          var pct = (res.pct && res.pct[k]) || 0;
+          html += '<div style="margin:3px 0"><div style="display:flex;justify-content:space-between;font-size:.82rem"><span>' + (k + 1) + ' ★</span><span>' + c + ' · ' + pct + '%</span></div>'
+            + '<div style="height:7px;background:#F1E7DF;border-radius:4px;overflow:hidden"><div style="height:100%;width:' + Math.max(1, pct) + '%;background:#E8631E"></div></div></div>';
+        });
+      } else {
+        var texts = res.texts || [];
+        texts.slice(0, 10).forEach(function (t) {
+          html += '<div style="font-size:.84rem;padding:3px 0;border-bottom:1px dashed #eee">' + h(t.text || '') + (t.count > 1 ? ' <span style="color:var(--ink-soft)">×' + t.count + '</span>' : '') + '</div>';
+        });
+        if (texts.length > 10) html += '<div style="font-size:.8rem;color:var(--ink-soft);margin-top:4px">و' + (texts.length - 10) + ' إجابة تانية</div>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  // ---------------- delete the vote session with one tap
+  async function vDeleteSession() {
+    if (!VSESS) return;
+    var msgEl = $('v-del-msg');
+    var n = VSESS._ballots || 0, pp = VSESS._participants || 0;
+    var warn = n > 0
+      ? 'الجلسة فيها ' + n + ' صوت من ' + pp + ' مشارك، وكلهم هيتحذفوا نهائي.'
+      : 'الجلسة مفيش فيها أصوات، فمش هيتبهدل حاجة.';
+    if (!confirm('حذف جلسة «' + (VSESS.title || '') + '»؟\n' + warn + '\nمش هينفع ترجع بعد كده.')) return;
+    if (msgEl) { msgEl.style.color = 'var(--ink-soft)'; msgEl.textContent = 'بحذف…'; }
+    var r;
+    try { r = await VQ.api.adminDeleteSession(VSESS.id); } catch (e) { r = { error: 'network' }; }
+    if (!r || r.error) {
+      if (msgEl) { msgEl.style.color = '#A32D2D'; msgEl.textContent = 'مش قادر أحذف الجلسة. جرّب تاني.'; }
+      return;
+    }
+    VSESS = null; VPOLLS = [];
+    if (msgEl) msgEl.textContent = '';
+    await vLoadSessions();
+  }
+
   window.vRenderPolls = vRenderPolls;
   window.vRenderOpts = vRenderOpts;
   window.vAddOpt = vAddOpt;
@@ -1059,6 +1154,8 @@
   window.vOpenTemplatePage = vOpenTemplatePage;
   window.vBuildTemplateWb = vBuildTemplateWb;
   window.vNewTitleFocus = vNewTitleFocus;
+  window.vToggleAllResults = vToggleAllResults;
+  window.vDeleteSession = vDeleteSession;
 
   function boot() {
     if (!buildMarkup()) return;
