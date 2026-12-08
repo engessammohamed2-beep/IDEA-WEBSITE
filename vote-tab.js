@@ -37,7 +37,15 @@
     + '.v-qr img{width:132px;height:132px;display:block}'
     + '.v-link{font-size:.8rem;margin:5px 0;direction:ltr;word-break:break-all;font-family:var(--font-mono)}'
     + '.v-code{font-family:var(--font-mono);font-size:1.7rem;letter-spacing:.2rem}'
-    + '.v-note{background:#FFF7ED;border:1px solid #FCD9B6;border-radius:10px;padding:14px;font-size:.9rem;line-height:1.7}';
+    + '.v-note{background:#FFF7ED;border:1px solid #FCD9B6;border-radius:10px;padding:14px;font-size:.9rem;line-height:1.7}'
+    + '.v-optbox{border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;background:#FDFCF9}'
+    + '.v-optimg{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}'
+    + '.v-optimg img{width:72px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}'
+    + '.v-optimg .v-empty{font-size:.78rem;color:var(--ink-soft)}'
+    + '.v-thumb{width:34px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-inline-end:6px;border:1px solid var(--line)}'
+    + '.v-modal{position:fixed;inset:0;background:rgba(15,27,51,.5);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}'
+    + '.v-modal.on{display:flex}'
+    + '.v-modal .box{background:#fff;border-radius:12px;padding:20px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3)}';
 
   /* ---------------------------------------------------------------- markup */
   function buildMarkup() {
@@ -91,13 +99,40 @@
       + '        <div><label class="v-lbl">النتيجة على الشاشة</label><select id="v-showresults" class="v-in" style="width:auto">'
       + '          <option value="0">تظهر لما أضغط إظهار</option><option value="1">تظهر لايف أثناء التصويت</option>'
       + '        </select></div>'
-      + '        <div><label class="v-lbl">اللغة</label><select id="v-lang" class="v-in" style="width:auto">'
+      + '        <div><label class="v-lbl">لغة صفحات التصويت (المشارك وشاشة العرض)</label><select id="v-lang" class="v-in" style="width:auto">'
       + '          <option value="ar">عربي</option><option value="en">English</option>'
       + '        </select></div>'
       + '        <div><label class="v-lbl">اللون</label><input type="color" id="v-color" value="#E8631E" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
       + '      </div>'
       + '      <label class="v-lbl">النص اللي فوق صفحة المشارك</label>'
       + '      <input id="v-headertext" class="v-in">'
+      + '      <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">'
+      + '        <h4 style="margin:0 0 4px">هوية الجلسة</h4>'
+      + '        <p class="lead" style="font-size:.82rem;margin:0 0 8px">ارفع الصور من جهازك — بتتصغر تلقائي قبل الحفظ، وبتظهر على صفحة المشارك وشاشة العرض.</p>'
+      + '        <div class="v-row" style="align-items:flex-start">'
+      + '          <div style="flex:1;min-width:210px"><label class="v-lbl">صورة الهيدر (أعلى الصفحة)</label>'
+      + '            <input type="file" accept="image/*" onchange="vBrandUpload(\'header_image_url\',this)" style="font-size:.8rem">'
+      + '            <div class="v-optimg" id="v-b-prev-header_image_url"></div></div>'
+      + '          <div style="flex:1;min-width:210px"><label class="v-lbl">صورة الفوتر (أسفل الصفحة)</label>'
+      + '            <input type="file" accept="image/*" onchange="vBrandUpload(\'footer_image_url\',this)" style="font-size:.8rem">'
+      + '            <div class="v-optimg" id="v-b-prev-footer_image_url"></div></div>'
+      + '        </div>'
+      + '        <div class="v-row" style="align-items:flex-start;margin-top:6px">'
+      + '          <div style="flex:1;min-width:210px"><label class="v-lbl">خلفية الصفحة</label>'
+      + '            <input type="file" accept="image/*" onchange="vBrandUpload(\'bg_image_url\',this)" style="font-size:.8rem">'
+      + '            <div class="v-optimg" id="v-b-prev-bg_image_url"></div></div>'
+      + '          <div style="flex:1;min-width:210px"><label class="v-lbl">لوجو العميل</label>'
+      + '            <input type="file" accept="image/*" onchange="vBrandUpload(\'client_logo_url\',this)" style="font-size:.8rem">'
+      + '            <div class="v-optimg" id="v-b-prev-client_logo_url"></div></div>'
+      + '        </div>'
+      + '        <div class="v-row" style="margin-top:8px;align-items:flex-end">'
+      + '          <div><label class="v-lbl">شفافية الخلفية</label>'
+      + '            <input type="range" id="v-bgop" min="0" max="100" step="5" style="width:180px;vertical-align:middle" oninput="vBrandOpacity(this.value)">'
+      + '            <span id="v-bgop-val" style="font-size:.85rem;margin-inline-start:6px">100%</span></div>'
+      + '          <div style="flex:1;min-width:180px"><label class="v-lbl">اسم العميل (اختياري)</label>'
+      + '            <input id="v-clientname" class="v-in" style="margin:0" placeholder="مثال: ACME ONCOLOGY"></div>'
+      + '        </div>'
+      + '      </div>'
       + '      <div class="v-row" style="margin-top:12px"><button class="btn btn-primary" onclick="vSaveSession()">حفظ الإعدادات</button><span id="v-setup-msg" style="font-size:.82rem;color:#166534"></span></div>'
       + '    </div>'
       + '    <div data-vtab="polls">'
@@ -132,6 +167,18 @@
       + '  </div>'
       + '</div>';
     body.parentNode.insertBefore(panel, body.nextSibling);
+
+    var modal = document.createElement('div');
+    modal.className = 'v-modal';
+    modal.id = 'v-newmodal';
+    modal.innerHTML = '<div class="box">'
+      + '<h4 style="margin:0 0 10px">جلسة تصويت جديدة</h4>'
+      + '<label class="v-lbl">عنوان الجلسة</label><input id="v-new-title" class="v-in" value="جلسة تصويت جديدة">'
+      + '<label class="v-lbl">لغة صفحات التصويت (المشارك وشاشة العرض)</label>'
+      + '<select id="v-new-lang" class="v-in" style="width:auto"><option value="ar">عربي</option><option value="en">English</option></select>'
+      + '<div class="v-row" style="margin-top:14px"><button class="btn btn-primary" onclick="vCreateSession()">إنشاء الجلسة</button>'
+      + '<button class="mini-btn" onclick="vCloseNew()">إلغاء</button></div></div>';
+    document.body.appendChild(modal);
 
     var st = document.createElement('style');
     st.textContent = css;
@@ -207,19 +254,65 @@
     $('v-lang').value = VSESS.lang || 'ar';
     $('v-color').value = VSESS.theme_color || '#E8631E';
     $('v-headertext').value = VSESS.header_text == null ? 'IDEA-EG · تصويت مباشر' : VSESS.header_text;
+    window.__vbrand = Object.assign({}, VSESS.branding || {});
+    vRenderBrand();
     vRenderPolls();
     vFillJoin();
     if (!document.querySelector('[data-vtab].on')) vSub('run');
     vStartRun();
   }
 
+  /* ---------------------------------------------------------------- session branding */
+  function vBrand() { return window.__vbrand || (window.__vbrand = {}); }
+
+  function vRenderBrand() {
+    var b = vBrand();
+    ['header_image_url', 'footer_image_url', 'bg_image_url', 'client_logo_url'].forEach(function (k) {
+      var box = $('v-b-prev-' + k);
+      if (!box) return;
+      box.innerHTML = b[k]
+        ? '<img src="' + h(b[k]) + '"><button class="mini-btn" onclick="vBrandClear(\'' + k + '\')">مسح</button>'
+        : '<span class="v-empty">مفيش صورة</span>';
+    });
+    var op = $('v-bgop'), lab = $('v-bgop-val');
+    var v = (b.bg_opacity == null ? 100 : b.bg_opacity);
+    if (op) op.value = v;
+    if (lab) lab.textContent = v + '%';
+    var cn = $('v-clientname');
+    if (cn && document.activeElement !== cn) cn.value = b.client_name || '';
+  }
+
+  async function vBrandUpload(k, inp) {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    try {
+      vBrand()[k] = await vUploadImage(f);
+    } catch (e) {
+      alert('مش قادر أرفع الصورة: ' + e.message);
+    }
+    vRenderBrand();
+  }
+
+  function vBrandClear(k) { vBrand()[k] = ''; vRenderBrand(); }
+
+  function vBrandOpacity(v) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) n = 100;
+    vBrand().bg_opacity = Math.max(0, Math.min(100, n));
+    var lab = $('v-bgop-val');
+    if (lab) lab.textContent = vBrand().bg_opacity + '%';
+  }
+
   async function vSaveSession() {
     if (!VSESS) return;
+    var cn = $('v-clientname');
+    if (cn) vBrand().client_name = cn.value.trim();
     var data = {
       title: $('v-title').value.trim(), subtitle: $('v-subtitle').value.trim(),
       access: $('v-access').value, named: $('v-named').value === '1',
       show_results: $('v-showresults').value === '1', lang: $('v-lang').value,
-      theme_color: $('v-color').value, header_text: $('v-headertext').value
+      theme_color: $('v-color').value, header_text: $('v-headertext').value,
+      branding: window.__vbrand || {}
     };
     if (!data.title) { $('v-setup-msg').style.color = '#A32D2D'; $('v-setup-msg').textContent = 'اكتب عنوان الجلسة'; return; }
     var r = await VQ.api.adminSaveSession(VSESS.id, data);
@@ -243,10 +336,25 @@
     if (keep) sel.value = keep;
   }
 
-  async function vNewSession() {
+  function vNewSession() {
+    var m = $('v-newmodal');
+    if (!m) return;
+    if ($('v-new-title')) $('v-new-title').value = 'جلسة تصويت جديدة';
+    if ($('v-new-lang')) $('v-new-lang').value = 'ar';
+    m.classList.add('on');
+    if ($('v-new-title')) setTimeout(function () { try { $('v-new-title').focus(); } catch (e) {} }, 50);
+  }
+
+  function vCloseNew() { var m = $('v-newmodal'); if (m) m.classList.remove('on'); }
+
+  async function vCreateSession() {
+    var title = ($('v-new-title') ? $('v-new-title').value : '').trim() || 'جلسة تصويت جديدة';
+    var lang = $('v-new-lang') ? $('v-new-lang').value : 'ar';
+    vCloseNew();
     var r = await VQ.api.adminSaveSession(null, {
-      title: 'جلسة تصويت جديدة', access: 'anyone', named: true, show_results: false,
-      lang: 'ar', theme_color: '#E8631E', header_text: 'IDEA-EG · تصويت مباشر'
+      title: title, access: 'anyone', named: true, show_results: false,
+      lang: lang, theme_color: '#E8631E',
+      header_text: lang === 'en' ? 'IDEA-EG · Live voting' : 'IDEA-EG · تصويت مباشر'
     });
     if (r.error) { $('v-msg').textContent = 'حصل خطأ'; return; }
     await vRefreshList();
@@ -279,10 +387,13 @@
     var list = !VPOLLS.length
       ? '<p class="lead" style="font-size:.86rem">مفيش تصويتات لسه. اضغط "+ تصويت جديد".</p>'
       : VPOLLS.map(function (p) {
-          var opts = (p.options || []).map(function (o) { return '<div style="font-size:.85rem;color:var(--ink-soft)">• ' + h(o.text) + '</div>'; }).join('');
+          var opts = (p.options || []).map(function (o) {
+            return '<div style="font-size:.85rem;color:var(--ink-soft)">• '
+              + (o.image_url ? '<img class="v-thumb" src="' + h(o.image_url) + '">' : '') + h(o.text) + '</div>';
+          }).join('');
           return '<div class="v-card' + (p.status === 'live' ? ' current' : '') + '">'
             + '<div class="v-row" style="justify-content:space-between">'
-            + '<div><b>' + h(p.question || '(بدون سؤال)') + '</b> ' + vStatusTag(p.status) + '</div>'
+            + '<div>' + (p.image_url ? '<img class="v-thumb" src="' + h(p.image_url) + '">' : '') + '<b>' + h(p.question || '(بدون سؤال)') + '</b> ' + vStatusTag(p.status) + '</div>'
             + '<div class="v-row">'
             + '<button class="mini-btn" onclick="vEditPoll(\'' + p.id + '\')">تعديل</button>'
             + '<button class="mini-btn" onclick="vSetPoll(\'' + p.id + '\',\'live\')">▶ افتح</button>'
@@ -306,6 +417,11 @@
     var opts = (p.options && p.options.length) ? p.options : [{ id: 'o1', text: '' }, { id: 'o2', text: '' }];
     VEDITOR = '<div class="v-card current"><h4 style="margin:0 0 6px">' + (isNew ? 'تصويت جديد' : 'تعديل التصويت') + '</h4>'
       + '<label class="v-lbl">السؤال</label><input id="v-p-question" class="v-in" value="' + h(p.question) + '">'
+      + '<label class="v-lbl">صورة السؤال (اختياري) — ارفع صورة من جهازك</label>'
+      + '<div class="v-row"><input type="file" accept="image/*" id="v-p-imgfile" onchange="vUploadQImg(this)" style="font-size:.82rem">'
+      + '<button class="mini-btn" onclick="vClearQImg()">مسح الصورة</button>'
+      + '<span id="v-p-imgstatus" style="font-size:.8rem;color:#166534"></span></div>'
+      + '<div id="v-p-imgprev"></div>'
       + '<div class="v-row" style="margin-top:8px">'
       + '<div><label class="v-lbl">النوع</label><select id="v-p-type" class="v-in" style="width:auto" onchange="vRenderOpts()">'
       + ['mcq', 'rating', 'text'].map(function (t) { return '<option value="' + t + '"' + (p.ptype === t ? ' selected' : '') + '>' + vTypeName(t) + '</option>'; }).join('')
@@ -314,9 +430,11 @@
       + '</div><div id="v-p-opts" style="margin-top:8px"></div>'
       + '<div class="v-row" style="margin-top:12px"><button class="btn btn-primary" onclick="vSavePoll()">حفظ</button>'
       + '<button class="mini-btn" onclick="vCloseEditor()">إلغاء</button><span id="v-poll-msg" style="font-size:.82rem;color:#166534"></span></div></div>';
-    window.__vopts = opts.map(function (o, i) { return { id: o.id || ('o' + (i + 1)), text: o.text || '' }; });
+    window.__vopts = opts.map(function (o, i) { return { id: o.id || ('o' + (i + 1)), text: o.text || '', image_url: o.image_url || '' }; });
+    window.__vimg = p.image_url || '';
     vRenderPolls();
     vRenderOpts();
+    vRenderQImgPrev();
   }
 
   function vCloseEditor() { VEDITOR = ''; VEDIT = null; vRenderPolls(); }
@@ -330,15 +448,73 @@
     }
     var opts = window.__vopts || [{ id: 'o1', text: '' }, { id: 'o2', text: '' }];
     window.__vopts = opts;
-    box.innerHTML = '<label class="v-lbl">الاختيارات (٢ لحد ٨)</label>' + opts.map(function (o, i) {
-      return '<div class="v-opt"><input type="text" value="' + h(o.text) + '" placeholder="اختيار ' + (i + 1) + '" oninput="window.__vopts[' + i + '].text=this.value">'
-        + '<button class="mini-btn danger" onclick="vDelOpt(' + i + ')">✕</button></div>';
+    box.innerHTML = '<label class="v-lbl">الاختيارات (٢ لحد ٨) — كل اختيار تقدر تضيف له صورة</label>' + opts.map(function (o, i) {
+      return '<div class="v-optbox">'
+        + '<div class="v-opt"><input type="text" value="' + h(o.text) + '" placeholder="اختيار ' + (i + 1) + '" oninput="window.__vopts[' + i + '].text=this.value">'
+        + '<button class="mini-btn danger" onclick="vDelOpt(' + i + ')">✕</button></div>'
+        + '<div class="v-optimg">'
+        + (o.image_url ? '<img src="' + h(o.image_url) + '">' : '<span class="v-empty">مفيش صورة</span>')
+        + '<label class="mini-btn" style="cursor:pointer;margin:0">📷 ارفع صورة<input type="file" accept="image/*" style="display:none" onchange="vUploadOptImg(this,' + i + ')"></label>'
+        + (o.image_url ? '<button class="mini-btn" onclick="vClearOptImg(' + i + ')">مسح</button>' : '')
+        + '</div></div>';
     }).join('') + '<button class="mini-btn" style="margin-top:6px" onclick="vAddOpt()">+ اختيار</button>';
   }
 
   function vAddOpt() {
     if ((window.__vopts || []).length >= 8) return;
-    window.__vopts.push({ id: 'o' + (window.__vopts.length + 1), text: '' });
+    window.__vopts.push({ id: 'o' + (window.__vopts.length + 1), text: '', image_url: '' });
+    vRenderOpts();
+  }
+
+  /* ---------------------------------------------------------------- image upload
+     the pipeline (read → shrink → upload) lives in vote-core.js as VQ.img.upload */
+  function vUploadImage(file) { return VQ.img.upload(file); }
+
+  function vRenderQImgPrev() {
+    var box = $('v-p-imgprev');
+    if (!box) return;
+    box.innerHTML = window.__vimg
+      ? '<img src="' + h(window.__vimg) + '" style="max-height:120px;border-radius:8px;margin-top:6px;border:1px solid var(--line)">'
+      : '';
+  }
+
+  async function vUploadQImg(inp) {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var st = $('v-p-imgstatus');
+    if (st) { st.style.color = '#6b6b62'; st.textContent = 'جاري الرفع...'; }
+    try {
+      window.__vimg = await vUploadImage(f);
+      if (st) { st.style.color = '#166534'; st.textContent = '✓ الصورة جاهزة — دوس حفظ'; }
+      vRenderQImgPrev();
+    } catch (e) {
+      if (st) { st.style.color = '#A32D2D'; st.textContent = 'خطأ: ' + e.message; }
+    }
+  }
+
+  function vClearQImg() {
+    window.__vimg = '';
+    var st = $('v-p-imgstatus'); if (st) st.textContent = '';
+    vRenderQImgPrev();
+  }
+
+  async function vUploadOptImg(inp, i) {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var o = (window.__vopts || [])[i];
+    if (!o) return;
+    try {
+      o.image_url = await vUploadImage(f);
+    } catch (e) {
+      alert('مش قادر أرفع الصورة: ' + e.message);
+    }
+    vRenderOpts();
+  }
+
+  function vClearOptImg(i) {
+    var o = (window.__vopts || [])[i];
+    if (!o) return;
+    o.image_url = '';
     vRenderOpts();
   }
   function vDelOpt(i) {
@@ -350,11 +526,11 @@
   async function vSavePoll() {
     if (!VSESS) return;
     var t = $('v-p-type').value;
-    var data = { question: $('v-p-question').value.trim(), ptype: t, auto_close_sec: parseInt($('v-p-autoclose').value, 10) || 0 };
+    var data = { question: $('v-p-question').value.trim(), ptype: t, auto_close_sec: parseInt($('v-p-autoclose').value, 10) || 0, image_url: window.__vimg || '' };
     if (!data.question) { $('v-poll-msg').style.color = '#A32D2D'; $('v-poll-msg').textContent = 'اكتب السؤال'; return; }
     if (t === 'mcq') {
-      var opts = (window.__vopts || []).filter(function (o) { return o.text.trim(); })
-        .map(function (o, i) { return { id: o.id || ('o' + (i + 1)), text: o.text.trim() }; });
+      var opts = (window.__vopts || []).filter(function (o) { return o.text.trim() || o.image_url; })
+        .map(function (o, i) { return { id: o.id || ('o' + (i + 1)), text: o.text.trim(), image_url: o.image_url || '' }; });
       if (opts.length < 2) { $('v-poll-msg').style.color = '#A32D2D'; $('v-poll-msg').textContent = 'لازم اختيارين على الأقل'; return; }
       data.options = opts;
     } else {
@@ -436,7 +612,8 @@
       html += '<div style="margin-top:12px">';
       if (r.kind === 'mcq') {
         r.options.forEach(function (o) {
-          html += '<div class="v-bar"><div class="v-barlbl"><span>' + h(o.text) + '</span><span>' + o.pct + '% (' + o.count + ')</span></div>'
+          var oi = (p.options || []).filter(function (x) { return x.id === o.option_id; })[0];
+          html += '<div class="v-bar"><div class="v-barlbl"><span>' + (oi && oi.image_url ? '<img class="v-thumb" src="' + h(oi.image_url) + '">' : '') + h(o.text) + '</span><span>' + o.pct + '% (' + o.count + ')</span></div>'
             + '<div class="v-track"><div class="v-fill" style="width:' + o.pct + '%"></div></div></div>';
         });
       } else if (r.kind === 'rating') {
@@ -487,6 +664,15 @@
   window.vLoadSession = vLoadSession;
   window.vSaveSession = vSaveSession;
   window.vNewSession = vNewSession;
+  window.vCreateSession = vCreateSession;
+  window.vCloseNew = vCloseNew;
+  window.vUploadQImg = vUploadQImg;
+  window.vClearQImg = vClearQImg;
+  window.vUploadOptImg = vUploadOptImg;
+  window.vBrandUpload = vBrandUpload;
+  window.vBrandClear = vBrandClear;
+  window.vBrandOpacity = vBrandOpacity;
+  window.vClearOptImg = vClearOptImg;
   window.vSub = vSub;
   window.vRenderPolls = vRenderPolls;
   window.vRenderOpts = vRenderOpts;
@@ -506,6 +692,20 @@
   function boot() {
     if (!buildMarkup()) return;
     if (VQ.qp('vt') === '1') { window.tab('vote'); }
+    /* preview helpers, demo only: ?vnew=1 opens the new-session dialog, ?vedit=<poll id> opens the poll editor */
+    if (VQ.demo && (VQ.qp('vnew') === '1' || VQ.qp('vsetup') === '1' || VQ.qp('vedit'))) {
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        if (!VSESS && tries < 60) return;
+        clearInterval(iv);
+        window.tab('vote');
+        if (VQ.qp('vnew') === '1') { vNewSession(); return; }
+        if (VQ.qp('vsetup') === '1') { vSub('setup'); return; }
+        vSub('polls');
+        vEditPoll(VQ.qp('vedit'));
+      }, 250);
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
