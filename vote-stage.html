@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>شاشة العرض | تصويت مباشر</title>
+<style>
+:root{--accent:#E8631E}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 18% 0%,#1b3a6b 0%,#0f1b33 55%,#0a1224 100%);color:#fff;min-height:100vh;overflow:hidden}
+.stage{height:100vh;display:flex;flex-direction:column;padding:2.2vh 3vw 2vh}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:2vw}
+.top h1{margin:0;font-size:2.1vh;font-weight:700;opacity:.95}
+.top .sub{font-size:1.6vh;opacity:.6;margin-top:.4vh}
+.live{display:flex;align-items:center;gap:.8vh;background:rgba(232,99,30,.16);border:1px solid rgba(232,99,30,.5);color:#FFC24B;border-radius:99px;padding:.7vh 1.6vh;font-size:1.6vh;font-weight:700}
+.dot{width:1.1vh;height:1.1vh;border-radius:50%;background:#FF4D4D;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+.counter{font-size:1.7vh;opacity:.8;text-align:left;line-height:1.6}
+.counter b{font-size:2.4vh;color:#fff}
+.q{margin-top:2.4vh;font-size:5.2vh;font-weight:800;line-height:1.28;letter-spacing:-.5px;max-width:88%}
+.q.small{font-size:4.2vh}
+.qimg{max-height:22vh;border-radius:2vh;margin-top:1.6vh}
+.body{flex:1;display:flex;gap:2.5vw;align-items:stretch;margin-top:2.4vh;min-height:0}
+.bars{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.4vh;min-width:0}
+.bar{margin:0}
+.blabel{display:flex;justify-content:space-between;align-items:baseline;font-size:2.6vh;font-weight:700;margin-bottom:.8vh}
+.blabel .n{opacity:.55;font-size:2vh;font-weight:500}
+.btrack{background:rgba(255,255,255,.09);border-radius:99px;height:6vh;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.bfill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#E8631E,#FFA24B);transition:width .8s cubic-bezier(.22,.8,.3,1)}
+.bfill.lead{background:linear-gradient(90deg,#E8631E,#FFC24B);box-shadow:0 0 3vh rgba(232,99,30,.55)}
+.pct{font-variant-numeric:tabular-nums;min-width:9vh;text-align:left}
+.qrbox{width:26vh;flex:0 0 26vh;align-self:flex-start;background:#fff;border-radius:2vh;padding:1.6vh;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111A26}
+.qrbox img{width:100%;display:block;border-radius:.6vh}
+.qrbox .cap{font-size:1.5vh;margin-top:1vh;text-align:center;font-weight:700;color:#4A4A47}
+.qrbox .code{font-size:4vh;font-weight:800;letter-spacing:.3vh;margin-top:.4vh;font-family:'Courier New',monospace}
+.qrbox .url{font-size:1.35vh;color:#8a8a84;margin-top:.2vh;direction:ltr;word-break:break-all;text-align:center}
+.bottom{display:flex;justify-content:space-between;align-items:center;margin-top:1.6vh;font-size:1.5vh;opacity:.55}
+.ops{display:flex;gap:1vh;opacity:.28;transition:opacity .2s}
+.ops:hover{opacity:1}
+.ops button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:1vh;padding:.9vh 1.6vh;font-size:1.5vh;cursor:pointer;font-family:inherit}
+.ops button:hover{background:rgba(255,255,255,.2)}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:2vh;text-align:center}
+.wait{font-size:3.4vh;font-weight:700;opacity:.85}
+.wait .sub{font-size:2vh;opacity:.55;font-weight:400;margin-top:1vh}
+.avgcol{width:26vh;flex:0 0 26vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;align-self:flex-start;padding-top:2vh}
+.avg{font-size:9vh;font-weight:800;line-height:1;color:#FFC24B;font-variant-numeric:tabular-nums;white-space:nowrap}
+.avg small{font-size:2.6vh;opacity:.6;font-weight:600}
+.avgsub{font-size:2vh;opacity:.6;text-align:center;margin-top:1vh}
+.starsrow{font-size:3.2vh;color:#FFC24B;letter-spacing:.2vh;text-align:center;margin-top:1.2vh;white-space:nowrap}
+.textgrid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vh;align-content:center;overflow:hidden}
+.tcard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:1.6vh;padding:1.6vh 2vh;font-size:2.1vh;line-height:1.35}
+.tcard.big{font-size:2.5vh;border-color:rgba(255,194,75,.45);background:rgba(255,194,75,.10)}
+.tcard .c{color:#FFC24B;font-weight:800;margin-inline-start:.6vh}
+.hidden-note{font-size:2vh;opacity:.5;margin-top:1.4vh}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top">
+    <div>
+      <h1 id="sTitle">—</h1>
+      <div class="sub" id="sSub"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:2vw">
+      <div class="counter" id="counter"></div>
+      <div class="live" id="liveTag"><span class="dot"></span><span id="liveTxt">مباشر</span></div>
+    </div>
+  </div>
+  <div id="main" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <div class="bottom">
+    <div class="ops" id="ops"></div>
+    <div id="footNote">IDEA-EG · نظام التصويت المباشر</div>
+  </div>
+</div>
+
+<script src="js/qrcode-lib.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/supabase-js.umd.js" onerror="void 0"></script>
+<script src="js/supabase-init.js" onerror="void 0"></script>
+<script src="vote-core.js"></script>
+<script>
+var $=function(i){return document.getElementById(i);};
+var h=VQ.h;
+var SLUG=VQ.qp('s')||'', TOKEN=VQ.qp('t')||'';
+var ST=null, IV=null, LAST_POLL='__none__';
+
+function joinUrl(s){
+  var base=location.href.split('?')[0].replace(/vote-stage\.html$/,'vote.html');
+  if(!/^https?:/.test(base)) return 'vote.html?s='+s.slug;
+  return base+'?s='+s.slug;
+}
+function shortUrl(s){
+  var u=joinUrl(s);
+  return u.replace(/^https?:\/\//,'');
+}
+
+function opsHtml(){
+  if(!ST||!ST.poll) return '';
+  var p=ST.poll;
+  var b=[];
+  if(p.status==='live') b.push('<button onclick="ctl(\'close\')">⏸ اقفل التصويت</button>');
+  else b.push('<button onclick="ctl(\'open\')">▶ افتح التصويت</button>');
+  b.push('<button onclick="ctl(\'reveal\')">'+(p.reveal?'🙈 اخفي النتيجة':'👁 اظهر النتيجة')+'</button>');
+  b.push('<button onclick="fs()">⛶ ملء الشاشة</button>');
+  b.push('<button onclick="location.reload()">↻ تحديث</button>');
+  return b.join('');
+}
+
+window.fs=function(){
+  var el=document.documentElement;
+  if(document.fullscreenElement){document.exitFullscreen();}
+  else if(el.requestFullscreen){el.requestFullscreen();}
+};
+window.ctl=async function(a){
+  if(!ST||!ST.poll) return;
+  var p=ST.poll;
+  if(a==='close') await VQ.api.adminSetPoll(p.id,'closed',null,TOKEN);
+  if(a==='open') await VQ.api.adminSetPoll(p.id,'live',null,TOKEN);
+  if(a==='reveal') await VQ.api.adminSetPoll(p.id,null,!p.reveal,TOKEN);
+  tick();
+};
+
+function render(st){
+  if(!st||st.error){
+    $('main').innerHTML='<div class="center"><div class="wait">مفيش جلسة تصويت باللينك ده</div></div>';
+    return;
+  }
+  var s=st.session;
+  document.documentElement.style.setProperty('--accent',s.theme_color||'#E8631E');
+  $('sTitle').textContent=s.title||'';
+  $('sSub').textContent=s.subtitle||'';
+  var p=st.poll;
+  $('counter').innerHTML='<b>'+(st.voted_count||0)+'</b> من <b>'+(st.total_participants||0)+'</b> صوّتوا';
+  $('liveTag').style.display=p?'flex':'none';
+  if(p) $('liveTxt').textContent=(p.status==='live'&&p.is_live)?'مباشر':'مقفول';
+  $('ops').innerHTML=opsHtml();
+
+  var html='';
+  if(!p){
+    html='<div class="center"><div class="wait">استنى، مفيش تصويت مفتوح دلوقتي<div class="sub">أول ما المنظم يفتح تصويت، السؤال هيظهر هنا</div></div></div>';
+    $('main').innerHTML=html;
+    renderQr(s);
+    return;
+  }
+  var qCls=(p.question&&p.question.length>60)?'q small':'q';
+  html+='<div class="'+qCls+'">'+h(p.question)+'</div>';
+  if(p.image_url) html+='<img class="qimg" src="'+h(p.image_url)+'">';
+
+  var r=st.results;
+  var show=r&&(p.reveal||s.show_results);
+  if(p.ptype==='mcq'){
+    html+='<div class="body"><div class="bars">';
+    var max=0; (r?r.options:[]).forEach(function(o){max=Math.max(max,o.count);});
+    (p.options||[]).forEach(function(o){
+      var ro=(r?r.options.filter(function(x){return x.option_id===o.id;})[0]:null)||{count:0,pct:0};
+      var lead=(show&&ro.count>0&&ro.count===max)?' lead':'';
+      html+='<div class="bar"><div class="blabel"><span>'+h(o.text)+'</span><span class="pct">'+(show?ro.pct+'%':'—')+' <span class="n">('+(show?ro.count:0)+')</span></span></div>'+
+        '<div class="btrack"><div class="bfill'+lead+'" style="width:'+(show?ro.pct:0)+'%"></div></div></div>';
+    });
+    html+='</div>';
+    html+=qrHtml(s);
+    html+='</div>';
+    if(!show) html+='<div class="hidden-note">النتيجة مخفية لحد ما المنظم يظهرها</div>';
+  }else if(p.ptype==='rating'){
+    html+='<div class="body"><div class="bars">';
+    for(var i=5;i>=1;i--){
+      var pc=show&&r?r.pct[i-1]:0;
+      html+='<div class="bar"><div class="blabel"><span>'+i+' ★</span><span class="pct">'+(show?pc+'%':'—')+' <span class="n">('+(show&&r?r.dist[i-1]:0)+')</span></span></div><div class="btrack"><div class="bfill" style="width:'+pc+'%"></div></div></div>';
+    }
+    html+='</div>';
+    var stars=show&&r?Math.round(r.avg):0;
+    html+='<div class="avgcol"><div class="avg" dir="ltr">'+(show?(r?r.avg:0):'—')+'<small> / 5</small></div>'+
+      '<div class="starsrow">'+'★'.repeat(stars)+'<span style="opacity:.22">'+'★'.repeat(5-stars)+'</span></div>'+
+      '<div class="avgsub">'+(r?r.total:0)+' تقييم</div></div>';
+    html+=qrHtml(s);
+    html+='</div>';
+  }else{
+    html+='<div class="body"><div class="textgrid">';
+    if(show&&r&&r.texts.length){
+      r.texts.slice(0,9).forEach(function(t){
+        html+='<div class="tcard'+(t.count>=4?' big':'')+'">'+h(t.text)+(t.count>1?'<span class="c">×'+t.count+'</span>':'')+'</div>';
+      });
+    }else{
+      html+='<div class="wait">'+(r?r.total:0)+' مشاركة<div class="sub">النصوص هتظهر لما المنظم يظهر النتيجة</div></div>';
+    }
+    html+='</div>';
+    html+=qrHtml(s);
+    html+='</div>';
+  }
+  $('main').innerHTML=html;
+  renderQr(s);
+}
+
+function qrHtml(s){
+  return '<div class="qrbox"><img id="qrImg" alt="QR"><div class="cap">امسح الكود وصوّت من موبايلك</div>'+
+    '<div class="code">'+h(s.code||'')+'</div><div class="url">'+h(shortUrl(s))+'</div></div>';
+}
+function renderQr(s){
+  var img=$('qrImg');
+  if(!img||!window.qrDataUrl) return;
+  try{ img.src=window.qrDataUrl(joinUrl(s),320); }catch(e){}
+}
+
+async function tick(){
+  var st=await VQ.api.hostState(SLUG,TOKEN);
+  ST=st;
+  if(!st||st.error){
+    if(st&&st.error==='forbidden'){ $('main').innerHTML='<div class="center"><div class="wait">اللينك ده مش مفعّل — خده من لوحة التحكم</div></div>'; return; }
+  }
+  render(st);
+}
+
+async function boot(){
+  if(!SLUG){$('main').innerHTML='<div class="center"><div class="wait">اللينك ناقص</div></div>';return;}
+  tick();
+  IV=setInterval(tick,2500);
+}
+boot();
+</script>
+</body>
+</html>
