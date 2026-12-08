@@ -161,7 +161,8 @@
       + '        <h4 style="margin:0 0 8px">استيراد تصويتات من ملف إكسل <span style="font-weight:400;font-size:.78rem;color:var(--ink-soft)">(Import from Excel)</span></h4>'
       + '        <div class="v-row" style="gap:8px;flex-wrap:wrap;align-items:center">'
       + '          <label class="v-upload" for="v-xlsx">📤 ارفع ملف الإكسل من هنا (Upload .xlsx)</label>'
-      + '          <button class="mini-btn" onclick="vDownloadTemplate()">⬇ نزّل ملف القالب (.xlsx)</button>'
+      + '          <button class="mini-btn" onclick="vDownloadTemplate(\'ar\')">⬇ نزّل القالب (عربي)</button>'
+      + '          <button class="mini-btn" onclick="vDownloadTemplate(\'en\')">⬇ English template</button>'
       + '          <button class="mini-btn" onclick="vOpenTemplatePage()">صفحة القالب والشرح</button>'
       + '          <button class="mini-btn" onclick="vCopyTemplateLink(this)">نسخ لينك القالب</button>'
       + '        </div>'
@@ -838,9 +839,26 @@
   var VXL_TYPES = {
     'اختيار': 'mcq', 'اختيار من متعدد': 'mcq', 'mcq': 'mcq',
     'تقييم': 'rating', 'تقييم 1-5': 'rating', 'تقييم ١-٥': 'rating', 'rating': 'rating',
-    'نص': 'text', 'نص مفتوح': 'text', 'text': 'text'
+    'نص': 'text', 'نص مفتوح': 'text', 'text': 'text', 'open text': 'text', 'open': 'text',
+    'choice': 'mcq', 'multiple choice': 'mcq', 'poll': 'mcq'
   };
 
+  var VXL_HEAD_EN = ['Question', 'Type', 'Question image', 'Closes after (seconds)'];
+  for (var _xk = 1; _xk <= 8; _xk++) VXL_HEAD_EN.push('Option ' + _xk);
+  for (var _xl = 1; _xl <= 8; _xl++) VXL_HEAD_EN.push('Option image ' + _xl);
+  /* نفس الأعمدة بنفس الترتيب، بس بالأنجليزي */
+  function vXlHeadLang(head) {
+    function eq(set) {
+      for (var i = 0; i < head.length; i++) {
+        if (String(head[i]).toLowerCase() !== String(set[i]).toLowerCase()) return false;
+      }
+      return true;
+    }
+    if (head.length < 4) return '';
+    if (eq(VXL_HEAD)) return 'ar';
+    if (eq(VXL_HEAD_EN)) return 'en';
+    return '';
+  }
   function vXlNorm(s) { return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
   function vXlIsUrl(s) { return /^https?:\/\/\S+$/i.test(String(s || '')); }
   function vTemplateUrl() {
@@ -848,25 +866,34 @@
     return /quiz-admin\.html$/.test(u) ? u.replace(/quiz-admin\.html$/, 'vote-template.html') : u.replace(/[^\/]*$/, 'vote-template.html');
   }
   /* القالب بيتولّد وينزل من نفس الصفحة — مفيش صفحة فاضية ولا ملف ناقص */
-  function vBuildTemplateWb() {
-    var head = ['السؤال', 'النوع', 'صورة السؤال', 'يقفل بعد (ثانية)'];
-    for (var i = 1; i <= 8; i++) head.push('الاختيار ' + i);
-    for (var j = 1; j <= 8; j++) head.push('صورة الاختيار ' + j);
-    var rows = [head,
-      ['أفضل بوستر في المؤتمر؟', 'اختيار', '', '60', 'أحمد سامي', 'منى عبد الرحمن', 'كريم فؤاد'],
-      ['قيّم الجلسة الافتتاحية', 'تقييم', '', ''],
-      ['إيه الموضوع اللي تحب نشوفه السنة الجاية؟', 'نص', '', '']];
+  /* القالب بلغتين: نفس الأعمدة بنفس الترتيب، عربي أو إنجليزي */
+  function vBuildTemplateWb(lang) {
+    var en = String(lang || 'ar') === 'en';
+    var head = (en ? VXL_HEAD_EN : VXL_HEAD).slice();
+    var rows = [head];
+    if (en) {
+      rows.push(['Best poster at the conference?', 'choice', '', '60', 'Ahmed Sami', 'Mona Abdelrahman', 'Karim Fouad']);
+      rows.push(['Rate the opening session', 'rating', '', '']);
+      rows.push(['Which topic would you like next year?', 'text', '', '']);
+    } else {
+      rows.push(['أفضل بوستر في المؤتمر؟', 'اختيار', '', '60', 'أحمد سامي', 'منى عبد الرحمن', 'كريم فؤاد']);
+      rows.push(['قيّم الجلسة الافتتاحية', 'تقييم', '', '']);
+      rows.push(['إيه الموضوع اللي تحب نشوفه السنة الجاية؟', 'نص', '', '']);
+    }
     var ws = XLSX.utils.aoa_to_sheet(rows);
-    ws['!cols'] = head.map(function (x, i) { return { wch: i === 0 ? 42 : (i === 1 ? 10 : (i === 3 ? 16 : 18)) }; });
+    ws['!cols'] = head.map(function (x, i) { return { wch: i === 0 ? 42 : (i === 1 ? 10 : (i === 3 ? 18 : 18)) }; });
     var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'الأسئلة');
+    XLSX.utils.book_append_sheet(wb, ws, en ? 'Questions' : 'الأسئلة');
     return wb;
   }
-  function vDownloadTemplate() {
+  function vDownloadTemplate(lang) {
+    var en = String(lang || 'ar') === 'en';
     try {
       if (!window.XLSX) throw new Error('no xlsx');
-      XLSX.writeFile(vBuildTemplateWb(), 'IDEA-vote-template.xlsx');
-      vImportMsg('القالب اتنزّل ✓ — املأه على الكمبيوتر أو الموبايل، وبعدها ارفعه من الزرار البرتقالي تحت.', 'ok');
+      XLSX.writeFile(vBuildTemplateWb(lang), en ? 'IDEA-vote-template-EN.xlsx' : 'IDEA-vote-template.xlsx');
+      vImportMsg(en
+        ? 'English template downloaded ✓ — fill it in, then upload it with the orange button below.'
+        : 'القالب اتنزّل ✓ — املأه على الكمبيوتر أو الموبايل، وبعدها ارفعه من الزرار البرتقالي تحت.', 'ok');
     } catch (e) {
       vImportMsg('التحميل المباشر مش شغال في المتصفح ده. لينك القالب: <b>' + h(vTemplateUrl()) + '</b> — استخدم «نسخ لينك القالب».', 'err');
     }
@@ -911,13 +938,14 @@
     var head = (rows[0] || []).map(vXlNorm);
     while (head.length && !head[head.length - 1]) head.pop();
     if (head.length < 4) {
-      errs.push('صف العناوين ناقص: لازم يبدأ بـ «السؤال» و«النوع» و«صورة السؤال» و«يقفل بعد (ثانية)» زي القالب.');
+      errs.push('صف العناوين ناقص: لازم يبدأ بـ «السؤال» و«النوع» و«صورة السؤال» و«يقفل بعد (ثانية)» — أو بالإنجليزي Question / Type / Question image / Closes after (seconds) — زي القالب.');
     } else if (head.length > VXL_HEAD.length) {
       errs.push('صف العناوين فيه ' + head.length + ' عمود، والقالب ٢٠ عمود بالكتير. متزيدش أعمدة.');
-    } else {
+    } else if (!vXlHeadLang(head)) {
       for (var c = 0; c < head.length; c++) {
-        if (head[c] !== VXL_HEAD[c]) {
-          errs.push('عمود ' + (c + 1) + ': المفروض «' + VXL_HEAD[c] + '» — لقيت «' + (head[c] || 'فاضي') + '». متغيّرش عناوين الأعمدة ولا ترتيبها.');
+        var wAr = VXL_HEAD[c], wEn = VXL_HEAD_EN[c], got = String(head[c] || '');
+        if (got.toLowerCase() !== wAr.toLowerCase() && got.toLowerCase() !== wEn.toLowerCase()) {
+          errs.push('عمود ' + (c + 1) + ': المفروض «' + wAr + '» أو «' + wEn + '» — لقيت «' + (got || 'فاضي') + '». متغيّرش عناوين الأعمدة ولا ترتيبها.');
         }
       }
     }
@@ -935,7 +963,7 @@
       for (var k = 0; k < 8; k++) { opts.push(cells[4 + k]); oimgs.push(cells[12 + k]); }
       if (!q) { errs.push('صف ' + line + ': خانة «السؤال» فاضية.'); continue; }
       var ptype = VXL_TYPES[typeRaw] || VXL_TYPES[typeRaw.toLowerCase()];
-      if (!ptype) { errs.push('صف ' + line + ': النوع «' + (typeRaw || 'فاضي') + '» مش معروف. اكتب واحد من: اختيار / تقييم / نص.'); continue; }
+      if (!ptype) { errs.push('صف ' + line + ': النوع «' + (typeRaw || 'فاضي') + '» مش معروف. اكتب واحد من: اختيار / choice، تقييم / rating، نص / text.'); continue; }
       if (qimg && !vXlIsUrl(qimg)) errs.push('صف ' + line + ': «صورة السؤال» لازم تكون لينك بيبدأ بـ http أو تسيبها فاضية.');
       var auto = 0;
       if (autoRaw) {
@@ -1029,6 +1057,7 @@
   window.vCopyTemplateLink = vCopyTemplateLink;
   window.vCopyRow = vCopyRow;
   window.vOpenTemplatePage = vOpenTemplatePage;
+  window.vBuildTemplateWb = vBuildTemplateWb;
   window.vNewTitleFocus = vNewTitleFocus;
 
   function boot() {
