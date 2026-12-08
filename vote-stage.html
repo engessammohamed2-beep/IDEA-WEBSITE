@@ -183,6 +183,7 @@ var $=function(i){return document.getElementById(i);};
 var h=VQ.h;
 var SLUG=VQ.qp('s')||'', TOKEN=VQ.qp('t')||'';
 var ST=null, IV=null, LAST_POLL='__none__', L='ar';
+var HIDE=false, HIDEPOLL='__none__';
 
 /* كل نص على شاشة العرض بيجي من هنا — اللغة بتتحدد من إعدادات جلسة التصويت */
 var DICT={
@@ -243,13 +244,20 @@ function shortUrl(s){
   return u.replace(/^https?:\/\//,'');
 }
 
+function curMode(s){ s=s||{}; return s.results_mode||(s.show_results?'live':'reveal'); }
+/* what the audience sees right now: the organiser can always hide the numbers from the stage,
+   in every results mode, and show them again with the same button */
+function pollShow(s,p){
+  if(!p||!ST||!ST.results||HIDE) return false;
+  return curMode(s)==='reveal' ? !!p.reveal : true;
+}
 function opsHtml(){
   if(!ST||!ST.poll) return '';
   var p=ST.poll;
   var b=[];
   if(p.status==='live') b.push('<button onclick="ctl(\'close\')">'+T('opClose')+'</button>');
   else b.push('<button onclick="ctl(\'open\')">'+T('opOpen')+'</button>');
-  b.push('<button onclick="ctl(\'reveal\')">'+(p.reveal?T('opHide'):T('opReveal'))+'</button>');
+  b.push('<button onclick="ctl(\'reveal\')">'+(ST.show?T('opHide'):T('opReveal'))+'</button>');
   b.push('<button onclick="fs()">'+T('opFs')+'</button>');
   b.push('<button onclick="location.reload()">'+T('opRefresh')+'</button>');
   return b.join('');
@@ -265,7 +273,10 @@ window.ctl=async function(a){
   var p=ST.poll;
   if(a==='close') await VQ.api.adminSetPoll(p.id,'closed',null,TOKEN);
   if(a==='open') await VQ.api.adminSetPoll(p.id,'live',null,TOKEN);
-  if(a==='reveal') await VQ.api.adminSetPoll(p.id,null,!p.reveal,TOKEN);
+  if(a==='reveal'){
+    if(curMode(ST.session)==='reveal') await VQ.api.adminSetPoll(p.id,null,!p.reveal,TOKEN);
+    else HIDE=!HIDE;
+  }
   tick();
 };
 
@@ -315,6 +326,9 @@ function render(st){
   $('sTitle').textContent=s.title||'';
   $('sSub').textContent=s.subtitle||'';
   var p=st.poll;
+  ST=st;
+  if(p && p.id!==HIDEPOLL){ HIDEPOLL=p.id; HIDE=false; }
+  st.show=pollShow(s,p);
   $('counter').innerHTML=T('counter').replace('{v}',st.voted_count||0).replace('{t}',st.total_participants||0);
   $('liveTag').style.display=p?'flex':'none';
   if(p) $('liveTxt').textContent=(p.status==='live'&&p.is_live)?T('live'):T('closedTag');
@@ -332,8 +346,8 @@ function render(st){
   if(p.image_url) html+='<img class="qimg" src="'+h(p.image_url)+'">';
 
   var r=st.results;
-  var mode=s.results_mode||(s.show_results?'live':'reveal');
-  var show=!!r&&(p.reveal||mode!=='reveal');
+  var mode=curMode(s);
+  var show=st.show;
   /* mode 'both': once the poll has ended, the stage switches to a final results screen */
   var ended=(p.status==='closed')||(p.is_live===false);
   if(mode==='both'&&ended&&show){
