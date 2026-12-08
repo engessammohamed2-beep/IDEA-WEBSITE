@@ -84,6 +84,7 @@ var DICT={
   ar:{
     loading:'جاري التحميل...',
     noLink:'مفيش لينك تصويت صحيح. امسح الـ QR Code تاني.',
+    noOpen:'مفيش تصويت مفتوح حاليًا — لو معاك كود اكتبه تحت',
     notFound:'التصويت ده مش موجود أو اتقفل.',
     joinTitle:'ادخل على التصويت',
     nameLabel:'اسمك',
@@ -120,6 +121,7 @@ var DICT={
   en:{
     loading:'Loading...',
     noLink:'No valid voting link. Scan the QR code again.',
+    noOpen:'No open poll right now — enter your code below if you have one',
     notFound:'This vote does not exist or has been closed.',
     joinTitle:'Join the vote',
     nameLabel:'Your name',
@@ -357,8 +359,8 @@ async function tick(){
   render(st);
 }
 
-function renderCodeEntry(){
-  $('app').innerHTML='<div class="card"><h1>'+T('codeTitle')+'</h1>'+
+function renderCodeEntry(note){
+  $('app').innerHTML='<div class="card">'+(note?'<div class="muted" style="font-weight:700;margin-bottom:10px;color:#E8631E">'+note+'</div>':'')+'<h1>'+T('codeTitle')+'</h1>'+
     '<div class="muted" style="margin-bottom:8px">'+T('codeSub')+'</div>'+
     '<input class="in" id="f_code" dir="ltr" inputmode="numeric" maxlength="6" placeholder="0000" style="text-align:center;font-size:1.6rem;letter-spacing:.4rem">'+
     '<button class="btn" style="margin-top:10px" onclick="useCode()">'+T('codeBtn')+'</button>'+
@@ -370,9 +372,23 @@ window.useCode=function(){
   location.href=location.pathname+'?s='+encodeURIComponent(c)+(VQ.demo?'&demo=1':'');
 };
 
+/* permanent entry: vote.html with no session parameter resolves to the public session */
+async function bootPublic(){
+  var slug=null;
+  try{
+    var r=await fetch(window.SUPABASE_URL+'/rest/v1/rpc/vote_public_session',{method:'POST',
+      headers:{'apikey':window.SUPABASE_ANON_KEY,'Authorization':'Bearer '+window.SUPABASE_ANON_KEY,'Content-Type':'application/json'},
+      body:'{}'});
+    var d=await r.json();
+    if(d&&d.slug) slug=d.slug;
+  }catch(e){}
+  if(slug){ location.replace(location.pathname+'?s='+encodeURIComponent(slug)+(VQ.demo?'&demo=1':'')); return; }
+  renderCodeEntry(T('noOpen'));
+}
+
 async function boot(){
   setLang(null);
-  if(!SLUG){renderCodeEntry();return;}
+  if(!SLUG){ await bootPublic(); return; }
   if(VQ.demo)$('demoTag').style.display='block';
   var first=await VQ.api.publicState(SLUG,VQ.uuid());
   if(first.error){$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
