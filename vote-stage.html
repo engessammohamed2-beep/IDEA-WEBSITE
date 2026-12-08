@@ -56,6 +56,23 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 .tcard.big{font-size:2.5vh;border-color:rgba(255,194,75,.45);background:rgba(255,194,75,.10)}
 .tcard .c{color:#FFC24B;font-weight:800;margin-inline-start:.6vh}
 .hidden-note{font-size:2vh;opacity:.5;margin-top:1.4vh}
+/* mode 'both': final results screen, shown once the poll ends */
+.fcol{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.fbadge{align-self:flex-start;background:rgba(255,194,75,.14);border:1px solid rgba(255,194,75,.5);color:#FFC24B;border-radius:99px;padding:.7vh 1.8vh;font-size:1.7vh;font-weight:800;letter-spacing:.08em}
+.wcard{margin-top:2vh;display:flex;align-items:center;gap:2.2vh;background:rgba(255,255,255,.07);border:1px solid rgba(255,194,75,.35);border-radius:2vh;padding:1.8vh 2.4vh}
+.wcard img{height:15vh;max-width:24vh;object-fit:cover;border-radius:1.4vh;background:#0a1628;flex:0 0 auto}
+.wcard .wname{font-size:4.2vh;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.wcard .wname small{font-size:2.4vh;opacity:.6;font-weight:600}
+.wcard .wcnt{font-size:1.9vh;opacity:.6;margin-top:.6vh}
+.wcard .wpct{font-size:6vh;font-weight:800;color:#FFC24B;font-variant-numeric:tabular-nums;margin-inline-start:auto}
+.rank{margin-top:2.2vh;display:flex;flex-direction:column;gap:1.3vh}
+.rrow{display:flex;align-items:center;gap:1.6vh;font-size:2.1vh}
+.rrow .rname{width:26vh;flex:0 0 26vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rtrack{flex:1;height:3vh;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden}
+.rfill{height:100%;border-radius:99px;background:linear-gradient(90deg,#E8631E,#FFA24B);transition:width .8s cubic-bezier(.22,.8,.3,1)}
+.rpct{min-width:11vh;text-align:left;font-variant-numeric:tabular-nums;font-weight:700}
+.rpct .n{opacity:.55;font-size:1.8vh;font-weight:500}
+.ftotal{margin-top:2vh;font-size:1.9vh;opacity:.6}
 .bg{position:fixed;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none;transition:opacity .4s ease;display:none}
 .stage{position:relative;z-index:1}
 .himg{height:6.4vh;max-width:34vw;object-fit:contain;display:block;margin-bottom:1.2vh}
@@ -111,6 +128,7 @@ var DICT={
     counter:'<b>{v}</b> من <b>{t}</b> صوّتوا',
     scan:'امسح الكود وصوّت من موبايلك',
     hidden:'النتيجة مخفية لحد ما المنظم يظهرها',
+    finalTag:'النتيجة النهائية', votes:'صوت', finalTotal:'إجمالي الأصوات',
     waiting:'استنى، مفيش تصويت مفتوح دلوقتي',
     waitingSub:'أول ما المنظم يفتح تصويت، السؤال هيظهر هنا',
     noSession:'مفيش جلسة تصويت باللينك ده',
@@ -129,6 +147,7 @@ var DICT={
     counter:'<b>{v}</b> of <b>{t}</b> voted',
     scan:'Scan the code and vote from your phone',
     hidden:'Results stay hidden until the organiser reveals them',
+    finalTag:'FINAL RESULTS', votes:'votes', finalTotal:'Total votes',
     waiting:'Waiting — no poll is open yet',
     waitingSub:'The question appears here as soon as the organiser opens one',
     noSession:'No voting session at this link',
@@ -250,7 +269,16 @@ function render(st){
   if(p.image_url) html+='<img class="qimg" src="'+h(p.image_url)+'">';
 
   var r=st.results;
-  var show=r&&(p.reveal||s.show_results);
+  var mode=s.results_mode||(s.show_results?'live':'reveal');
+  var show=!!r&&(p.reveal||mode!=='reveal');
+  /* mode 'both': once the poll has ended, the stage switches to a final results screen */
+  var ended=(p.status==='closed')||(p.is_live===false);
+  if(mode==='both'&&ended&&show){
+    html+=finalBody(s,p,r);
+    $('main').innerHTML=html;
+    renderQr(s);
+    return;
+  }
   if(p.ptype==='mcq'){
     html+='<div class="body"><div class="bars">';
     var max=0; (r?r.options:[]).forEach(function(o){max=Math.max(max,o.count);});
@@ -292,6 +320,54 @@ function render(st){
   }
   $('main').innerHTML=html;
   renderQr(s);
+}
+
+/* mode 'both': the screen shown once the poll has ended — winner + full ranking */
+function finalBody(s,p,r){
+  var out='<div class="body"><div class="fcol">';
+  out+='<div class="fbadge">'+T('finalTag')+'</div>';
+  if(p.ptype==='mcq'){
+    var rows=(p.options||[]).map(function(o){
+      var ro=((r&&r.options)||[]).filter(function(x){return x.option_id===o.id;})[0]||{count:0,pct:0};
+      return {text:o.text||'',image_url:o.image_url||'',count:ro.count,pct:ro.pct};
+    }).sort(function(a,b){return b.count-a.count;});
+    var w=rows[0]||{text:'',count:0,pct:0};
+    out+='<div class="wcard">'+(w.image_url?'<img src="'+h(w.image_url)+'" alt="">':'')
+      +'<div style="min-width:0"><div class="wname">'+h(w.text)+'</div><div class="wcnt">'+w.count+' '+T('votes')+'</div></div>'
+      +'<div class="wpct">'+w.pct+'%</div></div>';
+    out+='<div class="rank">';
+    rows.forEach(function(o){
+      out+='<div class="rrow"><div class="rname">'+h(o.text)+'</div>'
+        +'<div class="rtrack"><div class="rfill" style="width:'+o.pct+'%"></div></div>'
+        +'<div class="rpct">'+o.pct+'% <span class="n">('+o.count+')</span></div></div>';
+    });
+    out+='</div>';
+  }else if(p.ptype==='rating'){
+    var r5=r||{avg:0,dist:[0,0,0,0,0],pct:[0,0,0,0,0],total:0};
+    out+='<div class="wcard"><div style="min-width:0"><div class="wname" dir="ltr">'+r5.avg+'<small> / 5</small></div>'
+      +'<div class="wcnt">'+r5.total+' '+T('ratings')+'</div></div></div>';
+    out+='<div class="rank">';
+    for(var i=5;i>=1;i--){
+      out+='<div class="rrow"><div class="rname">'+i+' ★</div>'
+        +'<div class="rtrack"><div class="rfill" style="width:'+(r5.pct[i-1]||0)+'%"></div></div>'
+        +'<div class="rpct">'+(r5.pct[i-1]||0)+'% <span class="n">('+(r5.dist[i-1]||0)+')</span></div></div>';
+    }
+    out+='</div>';
+  }else{
+    var ts=(r&&r.texts)||[];
+    var w2=ts[0]||{text:'',count:0};
+    out+='<div class="wcard"><div style="min-width:0"><div class="wname">'+h(w2.text)+'</div>'
+      +'<div class="wcnt">'+w2.count+' '+T('posts')+'</div></div></div>';
+    out+='<div class="rank">';
+    ts.slice(1,6).forEach(function(t){
+      out+='<div class="rrow"><div class="rname" style="width:auto;flex:1">'+h(t.text)+'</div>'
+        +'<div class="rpct">'+t.count+'</div></div>';
+    });
+    out+='</div>';
+  }
+  out+='<div class="ftotal">'+T('finalTotal')+' — '+((r&&r.total)||0)+'</div>';
+  out+='</div></div>';
+  return out;
 }
 
 function qrHtml(s){
