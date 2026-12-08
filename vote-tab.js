@@ -140,6 +140,20 @@
       + '    <div data-vtab="polls">'
       + '      <div class="v-row" style="justify-content:space-between"><h4 style="margin:0">التصويتات</h4><button class="mini-btn primary" onclick="vNewPoll()">+ تصويت جديد</button></div>'
       + '      <p class="lead" style="font-size:.86rem">كل تصويت سؤال واحد: اختيار من متعدد (٢-٨ اختيارات)، تقييم ١-٥، أو نص مفتوح.</p>'
+      + '      <div class="v-card" style="margin-top:10px">'
+      + '        <div class="v-row" style="justify-content:space-between;align-items:flex-start">'
+      + '          <div style="flex:1;min-width:260px"><h4 style="margin:0 0 2px">استيراد تصويتات من ملف إكسل</h4>'
+      + '          <p class="lead" style="font-size:.82rem;margin:0">نزّل القالب، املأه، وارفعه هنا. لو الملف مش مطابق للقالب بالظبط، هتقولك الغلط في أنهي صف ومش هيتضاف أي تصويت.</p></div>'
+      + '          <div class="v-row">'
+      + '            <button class="mini-btn" onclick="vDownloadTemplate()">⬇ نزّل القالب</button>'
+      + '            <button class="mini-btn" onclick="vCopyTemplateLink(this)">نسخ لينك القالب</button>'
+      + '          </div>'
+      + '        </div>'
+      + '        <div class="v-row" style="margin-top:10px">'
+      + '          <input type="file" id="v-xlsx" accept=".xlsx,.xls" onchange="vImportXlsx(this)" style="font-size:.82rem">'
+      + '        </div>'
+      + '        <div id="v-import-msg" style="margin-top:8px"></div>'
+      + '      </div>'
       + '      <div id="v-polls-list" style="margin-top:10px"></div>'
       + '    </div>'
       + '    <div data-vtab="run">'
@@ -149,6 +163,7 @@
       + '        <div class="s"><b id="v-st-ballots">0</b>إجمالي الأصوات</div>'
       + '      </div>'
       + '      <div id="v-run-current"></div>'
+      + '      <div id="v-run-polls"></div>'
       + '      <h4 style="margin:18px 0 4px">لينك الحضور والـ QR</h4>'
       + '      <div class="v-join">'
       + '        <div class="v-qr"><img id="v-join-qr" alt="QR"></div>'
@@ -158,8 +173,8 @@
       + '          <div class="v-link">صفحة المشارك: <span id="v-join-url">—</span></div>'
       + '          <div class="v-link">شاشة العرض: <span id="v-stage-url">—</span></div>'
       + '          <div class="v-row" style="margin-top:10px">'
-      + '            <button class="mini-btn" onclick="vCopy($(\'v-join-url\').textContent)">نسخ لينك المشارك</button>'
-      + '            <button class="mini-btn" onclick="vCopy($(\'v-stage-url\').textContent)">نسخ لينك الشاشة</button>'
+      + '            <button class="mini-btn" onclick="vCopy($(\'v-join-url\').textContent, this)">نسخ لينك المشارك</button>'
+      + '            <button class="mini-btn" onclick="vCopy($(\'v-stage-url\').textContent, this)">نسخ لينك الشاشة</button>'
       + '            <button class="mini-btn primary" onclick="vExport()">⬇ تصدير Excel</button>'
       + '            <button class="mini-btn" onclick="vOpenStage()">🖥 شاشة العرض</button>'
       + '          </div>'
@@ -177,7 +192,7 @@
       + '<h4 style="margin:0 0 10px">جلسة تصويت جديدة</h4>'
       + '<label class="v-lbl">عنوان الجلسة</label><input id="v-new-title" class="v-in" value="جلسة تصويت جديدة">'
       + '<label class="v-lbl">لغة صفحات التصويت (المشارك وشاشة العرض)</label>'
-      + '<select id="v-new-lang" class="v-in" style="width:auto"><option value="ar">عربي</option><option value="en">English</option></select>'
+      + '<select id="v-new-lang" class="v-in" style="width:auto" onchange="vNewLangChanged()"><option value="ar">عربي</option><option value="en">English</option></select>'
       + '<div class="v-row" style="margin-top:14px"><button class="btn btn-primary" onclick="vCreateSession()">إنشاء الجلسة</button>'
       + '<button class="mini-btn" onclick="vCloseNew()">إلغاء</button></div></div>';
     document.body.appendChild(modal);
@@ -338,11 +353,21 @@
     if (keep) sel.value = keep;
   }
 
+  var VNEW_DEF = { ar: 'جلسة تصويت جديدة', en: 'New voting session' };
+  /* the default title follows the language picked in the dialog, unless he typed his own */
+  function vNewLangChanged() {
+    var t = $('v-new-title'), l = $('v-new-lang');
+    if (!t || !l) return;
+    var cur = String(t.value || '').trim();
+    var untouched = cur === '' || cur === VNEW_DEF.ar || cur === VNEW_DEF.en;
+    if (untouched) t.value = VNEW_DEF[l.value] || VNEW_DEF.ar;
+  }
+
   function vNewSession() {
     var m = $('v-newmodal');
     if (!m) return;
-    if ($('v-new-title')) $('v-new-title').value = 'جلسة تصويت جديدة';
     if ($('v-new-lang')) $('v-new-lang').value = 'ar';
+    if ($('v-new-title')) $('v-new-title').value = VNEW_DEF.ar;
     m.classList.add('on');
     if ($('v-new-title')) setTimeout(function () { try { $('v-new-title').focus(); } catch (e) {} }, 50);
   }
@@ -350,7 +375,7 @@
   function vCloseNew() { var m = $('v-newmodal'); if (m) m.classList.remove('on'); }
 
   async function vCreateSession() {
-    var title = ($('v-new-title') ? $('v-new-title').value : '').trim() || 'جلسة تصويت جديدة';
+    var title = ($('v-new-title') ? $('v-new-title').value : '').trim() || VNEW_DEF[lang];
     var lang = $('v-new-lang') ? $('v-new-lang').value : 'ar';
     vCloseNew();
     var r = await VQ.api.adminSaveSession(null, {
@@ -576,7 +601,27 @@
     try { if ($('v-join-qr') && window.qrDataUrl) $('v-join-qr').src = window.qrDataUrl(ju, 260); } catch (e) {}
   }
 
-  function vCopy(t) { try { navigator.clipboard.writeText(t); } catch (e) {} }
+  async function vCopy(t, btn) {
+    var ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { ok = false; }
+    if (!ok) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = t; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e2) { ok = false; }
+    }
+    if (btn && btn.tagName === 'BUTTON') {
+      var old = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', old);
+      btn.textContent = ok ? '✓ اتنسخ' : 'مش قادر أنسخ';
+      setTimeout(function () { btn.textContent = old; }, 1800);
+    }
+    return ok;
+  }
 
   function vStartRun() {
     vStopRun();
@@ -635,6 +680,22 @@
     }
     html += '</div>';
     $('v-run-current').innerHTML = html;
+    var rbox = $('v-run-polls');
+    if (rbox) {
+      var plist = (st.polls || []).map(function (x) {
+        return '<div class="v-card' + (x.status === 'live' ? ' current' : '') + '" style="margin:6px 0">'
+          + '<div class="v-row" style="justify-content:space-between;align-items:center">'
+          + '<div><b>' + h(x.question || '(بدون سؤال)') + '</b> ' + vStatusTag(x.status) + '</div>'
+          + '<div class="v-row">'
+          + '<button class="mini-btn" onclick="vSetPoll(\'' + x.id + '\',\'live\')">▶ افتح</button>'
+          + '<button class="mini-btn" onclick="vSetPoll(\'' + x.id + '\',\'closed\')">⏸ اقفل</button>'
+          + '<button class="mini-btn" onclick="vReveal(\'' + x.id + '\',' + (!x.reveal) + ')">' + (x.reveal ? '🙈 اخفي' : '👁 اظهر') + '</button>'
+          + '</div></div></div>';
+      }).join('');
+      rbox.innerHTML = plist
+        ? '<h4 style="margin:16px 0 4px">تشغيل التصويتات في الجلسة</h4><p class="lead" style="font-size:.82rem;margin:0 0 6px">افتح تصويت منهم عشان يظهر على الشاشة وعلى موبايلات الحضور.</p>' + plist
+        : '';
+    }
   }
 
   async function vReveal(id, v) { await VQ.api.adminSetPoll(id, null, v); vRunTick(); }
@@ -676,6 +737,150 @@
   window.vBrandOpacity = vBrandOpacity;
   window.vClearOptImg = vClearOptImg;
   window.vSub = vSub;
+  /* ---------------------------------------------------------------- Excel import */
+  var VXL_HEAD = ['السؤال', 'النوع', 'صورة السؤال', 'يقفل بعد (ثانية)'];
+  for (var _xi = 1; _xi <= 8; _xi++) VXL_HEAD.push('الاختيار ' + _xi);
+  for (var _xj = 1; _xj <= 8; _xj++) VXL_HEAD.push('صورة الاختيار ' + _xj);
+  var VXL_TYPES = {
+    'اختيار': 'mcq', 'اختيار من متعدد': 'mcq', 'mcq': 'mcq',
+    'تقييم': 'rating', 'تقييم 1-5': 'rating', 'تقييم ١-٥': 'rating', 'rating': 'rating',
+    'نص': 'text', 'نص مفتوح': 'text', 'text': 'text'
+  };
+
+  function vXlNorm(s) { return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function vXlIsUrl(s) { return /^https?:\/\/\S+$/i.test(String(s || '')); }
+  function vTemplateUrl() {
+    var u = location.href.split('?')[0].split('#')[0];
+    return /quiz-admin\.html$/.test(u) ? u.replace(/quiz-admin\.html$/, 'vote-template.html') : u.replace(/[^\/]*$/, 'vote-template.html');
+  }
+  function vDownloadTemplate() { window.open(vTemplateUrl(), '_blank'); }
+  function vCopyTemplateLink(btn) { vCopy(vTemplateUrl(), btn); }
+
+  function vImportMsg(html, kind) {
+    var box = $('v-import-msg'); if (!box) return;
+    var col = kind === 'err' ? '#A32D2D' : (kind === 'ok' ? '#166534' : 'var(--ink-soft)');
+    box.innerHTML = '<div style="font-size:.86rem;color:' + col + ';line-height:1.6">' + html + '</div>';
+  }
+
+  function vReadWorkbook(file) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(fr.result); };
+      fr.onerror = function () { rej(new Error('read')); };
+      fr.readAsArrayBuffer(file);
+    }).then(function (buf) {
+      if (!window.XLSX) throw new Error('no xlsx');
+      var wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
+      var name = wb.SheetNames[0];
+      var rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: false, defval: '', blankrows: true });
+      return { sheet: name, rows: rows || [] };
+    });
+  }
+
+  /* strict validation: the file either matches the template exactly or nothing is created */
+  function vValidateWorkbook(rows) {
+    var errs = [];
+    if (!rows || !rows.length) return { errs: ['الملف فاضي.'] };
+    var head = (rows[0] || []).map(vXlNorm);
+    while (head.length && !head[head.length - 1]) head.pop();
+    if (head.length < 4) {
+      errs.push('صف العناوين ناقص: لازم يبدأ بـ «السؤال» و«النوع» و«صورة السؤال» و«يقفل بعد (ثانية)» زي القالب.');
+    } else if (head.length > VXL_HEAD.length) {
+      errs.push('صف العناوين فيه ' + head.length + ' عمود، والقالب ٢٠ عمود بالكتير. متزيدش أعمدة.');
+    } else {
+      for (var c = 0; c < head.length; c++) {
+        if (head[c] !== VXL_HEAD[c]) {
+          errs.push('عمود ' + (c + 1) + ': المفروض «' + VXL_HEAD[c] + '» — لقيت «' + (head[c] || 'فاضي') + '». متغيّرش عناوين الأعمدة ولا ترتيبها.');
+        }
+      }
+    }
+    if (errs.length) return { errs: errs };
+
+    var polls = [];
+    for (var r = 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var cells = VXL_HEAD.map(function (_, i) { return vXlNorm(row[i]); });
+      var allEmpty = cells.every(function (x) { return !x; });
+      if (allEmpty) continue;
+      var line = r + 1;
+      var q = cells[0], typeRaw = cells[1], qimg = cells[2], autoRaw = cells[3];
+      var opts = [], oimgs = [];
+      for (var k = 0; k < 8; k++) { opts.push(cells[4 + k]); oimgs.push(cells[12 + k]); }
+      if (!q) { errs.push('صف ' + line + ': خانة «السؤال» فاضية.'); continue; }
+      var ptype = VXL_TYPES[typeRaw] || VXL_TYPES[typeRaw.toLowerCase()];
+      if (!ptype) { errs.push('صف ' + line + ': النوع «' + (typeRaw || 'فاضي') + '» مش معروف. اكتب واحد من: اختيار / تقييم / نص.'); continue; }
+      if (qimg && !vXlIsUrl(qimg)) errs.push('صف ' + line + ': «صورة السؤال» لازم تكون لينك بيبدأ بـ http أو تسيبها فاضية.');
+      var auto = 0;
+      if (autoRaw) {
+        if (!/^\d+$/.test(autoRaw)) errs.push('صف ' + line + ': «يقفل بعد (ثانية)» لازم رقم صحيح، أو سيبها فاضية.');
+        else auto = parseInt(autoRaw, 10);
+      }
+      var options = [];
+      if (ptype === 'mcq') {
+        for (var k2 = 0; k2 < 8; k2++) {
+          var t = opts[k2], im = oimgs[k2];
+          if (!t && !im) continue;
+          if (im && !vXlIsUrl(im)) errs.push('صف ' + line + ': «صورة الاختيار ' + (k2 + 1) + '» لازم تكون لينك بيبدأ بـ http.');
+          if (!t) { errs.push('صف ' + line + ': «الاختيار ' + (k2 + 1) + '» فيه صورة بس من غير نص.'); continue; }
+          options.push({ id: 'o' + (options.length + 1), text: t, image_url: im || '' });
+        }
+        if (options.length < 2) errs.push('صف ' + line + ': نوع «اختيار» محتاج اختيارين على الأقل في أعمدة الاختيارات.');
+      } else {
+        var anyOpt = opts.concat(oimgs).some(function (x) { return !!x; });
+        if (anyOpt) errs.push('صف ' + line + ': نوع «' + (ptype === 'rating' ? 'تقييم' : 'نص') + '» مش بياخد اختيارات — سيب أعمدة الاختيارات والصور فاضية.');
+      }
+      polls.push({ line: line, question: q, ptype: ptype, image_url: qimg || '', auto_close_sec: auto, options: options });
+    }
+    if (!errs.length && !polls.length) errs.push('الملف مفيهوش ولا سؤال تحت العناوين.');
+    if (polls.length > 50) errs.push('الحد الأقصى ٥٠ سؤال في الملف الواحد — الملف فيه ' + polls.length + '.');
+    return { errs: errs, polls: polls };
+  }
+
+  async function vImportXlsx(inp) {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    if (!VSESS) { vImportMsg('اختار جلسة الأول.', 'err'); inp.value = ''; return; }
+    vImportMsg('بقرأ الملف…');
+    var parsed;
+    try { parsed = await vReadWorkbook(f); }
+    catch (e) { vImportMsg('مش قادر أقرأ الملف كإكسل. اتأكد إنه ملف <b>.xlsx</b> سليم من القالب.', 'err'); inp.value = ''; return; }
+    var v = vValidateWorkbook(parsed.rows);
+    if (v.errs && v.errs.length) {
+      var list = v.errs.slice(0, 12).map(function (e) { return '<div>• ' + h(e) + '</div>'; }).join('');
+      var more = v.errs.length > 12 ? '<div>• و' + (v.errs.length - 12) + ' غلط كمان</div>' : '';
+      vImportMsg('<b>الملف مش مطابق للقالب — مفيش أي تصويت اتضاف.</b>' + list + more, 'err');
+      inp.value = '';
+      return;
+    }
+    var rows2 = v.polls;
+    var sum = rows2.map(function (p) {
+      return '<div>• صف ' + p.line + ': ' + h(p.question) + ' — ' + vTypeName(p.ptype) + (p.ptype === 'mcq' ? ' (' + p.options.length + ' اختيارات)' : '') + '</div>';
+    }).join('');
+    vImportMsg('<b>الملف سليم: ' + rows2.length + ' تصويت جاهز للإضافة.</b>' + sum
+      + '<div style="margin-top:10px"><button class="mini-btn primary" id="v-import-go">إنشاء ' + rows2.length + ' تصويت</button></div>', 'ok');
+    var go = $('v-import-go');
+    if (go) go.onclick = function () { vImportCreate(rows2, go); };
+  }
+
+  async function vImportCreate(rows, btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'بضيف…'; }
+    var done = 0, failed = [];
+    for (var i = 0; i < rows.length; i++) {
+      var p = rows[i];
+      var r = await VQ.api.adminSavePoll(null, VSESS.id, {
+        question: p.question, ptype: p.ptype, options: p.options,
+        image_url: p.image_url || null, auto_close_sec: p.auto_close_sec || 0
+      });
+      if (r && r.error) failed.push(p.line); else done++;
+    }
+    await vLoadSession();
+    var box = '<b>اتضاف ' + done + ' تصويت.</b>';
+    if (failed.length) box += '<div>مش اتعملوا: صفوف ' + failed.join(', ') + '</div>';
+    box += '<div style="margin-top:4px">التصويتات بتنزل مسودة — افتح واحد منهم بزر «▶ افتح».</div>';
+    vImportMsg(box, failed.length ? 'err' : 'ok');
+    var inp = $('v-xlsx'); if (inp) inp.value = '';
+  }
+
   window.vRenderPolls = vRenderPolls;
   window.vRenderOpts = vRenderOpts;
   window.vAddOpt = vAddOpt;
@@ -690,6 +895,10 @@
   window.vOpenStage = vOpenStage;
   window.vExport = vExport;
   window.vCopy = vCopy;
+  window.vNewLangChanged = vNewLangChanged;
+  window.vImportXlsx = vImportXlsx;
+  window.vDownloadTemplate = vDownloadTemplate;
+  window.vCopyTemplateLink = vCopyTemplateLink;
 
   function boot() {
     if (!buildMarkup()) return;
