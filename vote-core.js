@@ -30,6 +30,51 @@
     if (!v) { v = VQ.uuid(); try { localStorage.setItem(k, v); } catch (e) {} }
     return v;
   };
+  /* image pipeline shared by the admin upload controls: read → shrink to 1400px → upload.
+     live: goes into the same Supabase bucket the quiz already uses (website-media).
+     demo: returns a compressed data URL so previews work with no login. */
+  VQ.img = (function () {
+    function fileToDataUrl(f) {
+      return new Promise(function (res, rej) {
+        var r = new FileReader();
+        r.onload = function () { res(String(r.result || '')); };
+        r.onerror = function () { rej(new Error('read error')); };
+        r.readAsDataURL(f);
+      });
+    }
+    function shrink(dataUrl, maxW, q) {
+      return new Promise(function (res) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = img.width, hh = img.height;
+            if (w > maxW) { hh = Math.round(hh * maxW / w); w = maxW; }
+            var c = document.createElement('canvas');
+            c.width = w; c.height = hh;
+            c.getContext('2d').drawImage(img, 0, 0, w, hh);
+            res(c.toDataURL('image/jpeg', q || 0.82));
+          } catch (e) { res(dataUrl); }
+        };
+        img.onerror = function () { res(dataUrl); };
+        img.src = dataUrl;
+      });
+    }
+    async function upload(file) {
+      if (!file) return '';
+      var d = await fileToDataUrl(file);
+      d = await shrink(d, 1400, 0.82);
+      if (VQ.demo) return d;
+      var client = window.sb || (typeof window.getSupabaseClient === 'function' ? window.getSupabaseClient() : null);
+      if (!client || !client.storage) return d;
+      var path = 'vote-img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '.jpg';
+      var blob = await (await fetch(d)).blob();
+      var up = await client.storage.from('website-media').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+      if (up.error) throw new Error(up.error.message);
+      return client.storage.from('website-media').getPublicUrl(path).data.publicUrl;
+    }
+    return { fileToDataUrl: fileToDataUrl, shrink: shrink, upload: upload };
+  })();
+
   VQ.pick = function (k) {
     var v = null; try { v = localStorage.getItem(k); } catch (e) {}
     return v;
@@ -86,7 +131,8 @@
     return {
       id: s.id, slug: s.slug, code: s.code, title: s.title, subtitle: s.subtitle,
       status: s.status, access: s.access, named: !!s.named, show_results: !!s.show_results,
-      lang: s.lang || 'ar', theme_color: s.theme_color || '#E8631E', header_text: s.header_text
+      lang: s.lang || 'ar', theme_color: s.theme_color || '#E8631E', header_text: s.header_text,
+      branding: s.branding || {}
     };
   }
 
@@ -143,6 +189,14 @@
       title: 'تصويت جوايز ONTiC 2026', subtitle: 'الجلسة الختامية — القاعة الرئيسية',
       status: 'live', access: 'anyone', named: true, show_results: false,
       lang: 'ar', theme_color: '#E8631E', header_text: 'IDEA-EG · تصويت مباشر',
+      branding: {
+        header_image_url: 'images/demo-header.png',
+        footer_image_url: 'images/demo-footer.png',
+        bg_image_url: 'images/demo-bg.jpg',
+        bg_opacity: 45,
+        client_logo_url: 'images/demo-client.png',
+        client_name: 'ACME ONCOLOGY'
+      },
       host_token: 'demo-token', created_at: t0
     };
     var polls = [
@@ -150,10 +204,10 @@
         id: 'p-demo-1', session_id: s.id, position: 1, ptype: 'mcq',
         question: 'أفضل بوستر في المؤتمر؟',
         options: [
-          { id: 'o1', text: 'أحمد سامي — P-14' },
-          { id: 'o2', text: 'منى عبد الرحمن — P-07' },
-          { id: 'o3', text: 'كريم فؤاد — P-21' },
-          { id: 'o4', text: 'هبة مصطفى — P-03' }
+          { id: 'o1', text: 'أحمد سامي — P-14', image_url: 'images/demo-opt-a.jpg' },
+          { id: 'o2', text: 'منى عبد الرحمن — P-07', image_url: 'images/demo-opt-b.jpg' },
+          { id: 'o3', text: 'كريم فؤاد — P-21', image_url: '' },
+          { id: 'o4', text: 'هبة مصطفى — P-03', image_url: '' }
         ],
         image_url: null, status: 'live', reveal: true, auto_close_sec: 0,
         opened_at: new Date(t0 + 1000 * 60 * 12).toISOString(), closed_at: null
@@ -221,7 +275,86 @@
       }
     });
 
-    var db = { sessions: [s], polls: polls, participants: participants, ballots: ballots, seeded_at: Date.now() };
+    /* ---- demo session 2: same thing in English, to preview the per-session language ---- */
+    var en = {
+      id: 's-demo-2', slug: 'ontic-2026-en', code: '7355',
+      title: 'ONTiC 2026 Awards vote', subtitle: 'Closing session — main hall',
+      status: 'live', access: 'anyone', named: true, show_results: false,
+      lang: 'en', theme_color: '#E8631E', header_text: 'IDEA-EG · Live voting',
+      branding: {
+        header_image_url: 'images/demo-header.png',
+        footer_image_url: 'images/demo-footer.png',
+        bg_image_url: 'images/demo-bg.jpg',
+        bg_opacity: 45,
+        client_logo_url: 'images/demo-client.png',
+        client_name: 'ACME ONCOLOGY'
+      },
+      host_token: 'demo-token-en', created_at: t0
+    };
+    var enQ = {
+      'p-demo-1': 'Best poster at the conference?',
+      'p-demo-2': 'Rate the opening session',
+      'p-demo-3': 'Which topic should we cover next year?'
+    };
+    var enOpts = ['Ahmed Samy — P-14', 'Mona Abdel Rahman — P-07', 'Karim Fouad — P-21', 'Heba Mostafa — P-03'];
+    var enPolls = polls.map(function (p) {
+      var c = JSON.parse(JSON.stringify(p));
+      c.id = p.id.replace('p-demo', 'pe-demo');
+      c.session_id = en.id;
+      c.question = enQ[p.id] || p.question;
+      if (c.options && c.options.length) {
+        c.options.forEach(function (o, i) { o.text = enOpts[i] || o.text; });
+      }
+      return c;
+    });
+    var enParts = [], enBallots = [];
+    for (var i2 = 0; i2 < 96; i2++) {
+      enParts.push({
+        id: 'en-pt-' + i2, session_id: en.id, device: 'demo-en-dev-' + i2,
+        name: first[i2 % first.length] + ' ' + last[(i2 * 5) % last.length],
+        phone: '0100001' + String(1000 + i2), created_at: t0 + i2 * 8000
+      });
+    }
+    var eDist = [28, 21, 15, 9], ek = 0;
+    eDist.forEach(function (n, oi2) {
+      for (var j2 = 0; j2 < n; j2++) {
+        enBallots.push({
+          id: 'en-b-' + (ek), poll_id: enPolls[0].id, session_id: en.id,
+          participant_id: enParts[ek % enParts.length].id, option_id: enPolls[0].options[oi2].id,
+          rating: null, text: null, created_at: t0 + 1000 * 60 * 15 + ek * 2000
+        });
+        ek++;
+      }
+    });
+    var eRating = [2, 3, 7, 16, 22];
+    eRating.forEach(function (n, idx2) {
+      for (var j3 = 0; j3 < n; j3++) {
+        enBallots.push({
+          id: 'en-r-' + idx2 + '-' + j3, poll_id: enPolls[1].id, session_id: en.id,
+          participant_id: enParts[(idx2 * 5 + j3) % enParts.length].id, option_id: null,
+          rating: idx2 + 1, text: null, created_at: t0 + 1000 * 60 * 25
+        });
+      }
+    });
+    var enTexts = ['More hands-on catheter workshops', 'AI in diagnosis sessions', 'More time for Q&A',
+      'Live case discussions', 'Oncology topics', 'Health economics'];
+    enTexts.forEach(function (t2, ti) {
+      for (var j4 = 0; j4 <= (5 - ti); j4++) {
+        enBallots.push({
+          id: 'en-t-' + ti + '-' + j4, poll_id: enPolls[2].id, session_id: en.id,
+          participant_id: enParts[(ti * 7 + j4) % enParts.length].id, option_id: null,
+          rating: null, text: t2, created_at: t0 + 1000 * 60 * 35
+        });
+      }
+    });
+
+    var db = {
+      sessions: [s, en],
+      polls: polls.concat(enPolls),
+      participants: participants.concat(enParts),
+      ballots: ballots.concat(enBallots),
+      seeded_at: Date.now()
+    };
     /* ?demoPoll=p-demo-2 makes another poll the live one, for previewing rating / open-text screens */
     var dp = qs.get('demoPoll');
     if (dp && db.polls.filter(function (x) { return x.id === dp; })[0]) {
@@ -347,7 +480,7 @@
         };
         db.sessions.push(s);
       }
-      ['title', 'subtitle', 'access', 'named', 'show_results', 'lang', 'theme_color', 'header_text', 'status']
+      ['title', 'subtitle', 'access', 'named', 'show_results', 'lang', 'theme_color', 'header_text', 'branding', 'status']
         .forEach(function (k) { if (data[k] !== undefined) s[k] = data[k]; });
       dbSave(db);
       return { session: Object.assign({}, s) };
