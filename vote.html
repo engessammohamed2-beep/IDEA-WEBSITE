@@ -75,6 +75,7 @@ var $=function(i){return document.getElementById(i);};
 var h=VQ.h, esc=VQ.h;
 var SLUG=VQ.qp('s')||VQ.qp('code')||'';
 var DEVICE=null, ST=null, POLL_IV=null, PICK=null, RATING=0, SENDING=false, FORM_SHOWN=false, LAST_POLL='__none__';
+var POLL_MS=2000, POLL_FAST=2000, POLL_SLOW=10000, LAST_HASH=null, OPTIMISTIC=null;
 var L='ar';
 
 /* كل نص في الصفحة بيجي من هنا — اللغة بتتحدد من إعدادات جلسة التصويت */
@@ -341,20 +342,66 @@ window.send=async function(){
   }
   SENDING=true;
   var btn=$('sendBtn'); if(btn){btn.disabled=true;btn.textContent='...';}
+  /* optimistic: paint the chosen answer and the thank-you state before the network answers */
+  OPTIMISTIC={option_id:payload.option_id||null,rating:payload.rating||null,text:payload.text||null};
+  paintOptimistic();
   var r=await VQ.api.submit(SLUG,DEVICE,ST.poll.id,payload);
   SENDING=false;
   if(r.error){
+    OPTIMISTIC=null;
     if(btn){btn.disabled=false;btn.textContent=T('send');}
     $('errBox').textContent=(r.error==='already_voted')?T('already'):T('err');
+    tick();
     return;
   }
   tick();
 };
 
+/* optimistic paint: no network, no waiting */
+function paintOptimistic(){
+  if(!ST||!ST.poll) return;
+  var keep=ST.my_ballot;
+  ST.my_ballot=OPTIMISTIC;
+  render(ST);
+  ST.my_ballot=keep;
+  var app=$('app');
+  if(app) app.setAttribute('data-optimistic','1');
+}
+
+/* one state read; the interval stretches while nothing changes and pauses on a hidden tab */
 async function tick(){
+  if(document.hidden) return;
   var st=await VQ.api.publicState(SLUG,DEVICE);
   ST=st;
   render(st);
+  saveCache(st);
+  var h;
+  try{ h=JSON.stringify(st&&{p:st.poll&&st.poll.id,l:st.poll&&st.poll.is_live,s:st.poll&&st.poll.status,
+        v:st.voted_count,b:st.my_ballot,me:st.participant&&st.participant.id}); }catch(e){ h=null; }
+  if(h&&h===LAST_HASH){
+    if(POLL_MS<POLL_SLOW){ POLL_MS=Math.min(POLL_SLOW,POLL_MS+2000); restartPoll(); }
+  }else if(h){
+    LAST_HASH=h;
+    if(POLL_MS!==POLL_FAST){ POLL_MS=POLL_FAST; restartPoll(); }
+  }
+}
+function restartPoll(){
+  if(POLL_IV) clearInterval(POLL_IV);
+  POLL_IV=setInterval(function(){ if(!document.hidden) tick(); }, POLL_MS);
+}
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) tick(); });
+
+/* last known state, so the join screen paints before the first round trip */
+function cacheKey(){ return 'vq_state_'+SLUG+'_'+(DEVICE||''); }
+function saveCache(st){
+  try{ if(st&&!st.error) localStorage.setItem(cacheKey(),JSON.stringify({t:Date.now(),st:st})); }catch(e){}
+}
+function loadCache(){
+  try{
+    var d=JSON.parse(localStorage.getItem(cacheKey())||'null');
+    if(d&&d.st&&(Date.now()-d.t)<300000) return d.st;
+  }catch(e){}
+  return null;
 }
 
 function renderCodeEntry(note){
@@ -388,6 +435,11 @@ async function boot(){
   setLang(null);
   if(!SLUG){ await bootPublic(); return; }
   if(VQ.demo)$('demoTag').style.display='block';
+  /* paint the last known state immediately, then correct it with the live one */
+  var cached=loadCache();
+  if(cached&&cached.session){
+    try{ DEVICE=VQ.device(cached.session.id); ST=cached; setLang(cached.session); render(cached); }catch(e){}
+  }
   var first=await VQ.api.publicState(SLUG,VQ.uuid());
   if(first.error){$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
   ST=first;
@@ -409,7 +461,7 @@ async function boot(){
   }
   tick();
   if(POLL_IV)clearInterval(POLL_IV);
-  POLL_IV=setInterval(tick,2000);
+  restartPoll();
 }
 boot();
 </script>
