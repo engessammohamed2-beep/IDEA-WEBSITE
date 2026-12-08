@@ -162,7 +162,7 @@
       + '        <div class="v-row" style="gap:8px;flex-wrap:wrap;align-items:center">'
       + '          <label class="v-upload" for="v-xlsx">📤 ارفع ملف الإكسل من هنا (Upload .xlsx)</label>'
       + '          <button class="mini-btn" onclick="vDownloadTemplate()">⬇ نزّل ملف القالب (.xlsx)</button>'
-      + '          <a class="mini-btn" href="vote-template.html" target="_blank" rel="noopener">صفحة القالب والشرح</a>'
+      + '          <button class="mini-btn" onclick="vOpenTemplatePage()">صفحة القالب والشرح</button>'
       + '          <button class="mini-btn" onclick="vCopyTemplateLink(this)">نسخ لينك القالب</button>'
       + '        </div>'
       + '        <input type="file" id="v-xlsx" accept=".xlsx,.xls" onchange="vImportXlsx(this)" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
@@ -222,13 +222,25 @@
 
   /* ---------------------------------------------------------------- tab plumbing */
   var origTab = window.tab;
+  var VTAB_ON = false, VTAB_CLICK = 0;
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var b = (t && t.closest) ? t.closest('#qz-tabs [data-t]') : null;
+    if (b) VTAB_CLICK = Date.now();
+  }, true);
   window.tab = function (n) {
+    /* the quiz re-loads its session on any refresh and calls tab('setup') from there.
+       That must not pull him out of the voting tab while he is working in it; a real
+       click on the quiz tab strip still switches normally. */
+    if (n !== 'vote' && VTAB_ON && (Date.now() - VTAB_CLICK) > 900) return;
     if (typeof origTab === 'function') origTab(n);
     var body = $('sess-body');
     if (n === 'vote') {
+      VTAB_ON = true;
       if (body && body.style.display === 'none') { body.style.display = 'block'; body.setAttribute('data-v-forced', '1'); }
       vOpen();
     } else {
+      VTAB_ON = false;
       if (body && body.getAttribute('data-v-forced')) { body.style.display = 'none'; body.removeAttribute('data-v-forced'); }
       vStopRun();
     }
@@ -856,7 +868,17 @@
       XLSX.writeFile(vBuildTemplateWb(), 'IDEA-vote-template.xlsx');
       vImportMsg('القالب اتنزّل ✓ — املأه على الكمبيوتر أو الموبايل، وبعدها ارفعه من الزرار البرتقالي تحت.', 'ok');
     } catch (e) {
-      window.open(vTemplateUrl(), '_blank');
+      vImportMsg('التحميل المباشر مش شغال في المتصفح ده. لينك القالب: <b>' + h(vTemplateUrl()) + '</b> — استخدم «نسخ لينك القالب».', 'err');
+    }
+  }
+  /* the template page opens in a new tab only; it must never take over the admin page */
+  function vOpenTemplatePage() {
+    var u = vTemplateUrl();
+    try {
+      var w = window.open(u, '_blank', 'noopener');
+      if (!w) vImportMsg('المتصفح منع فتح الصفحة. لينك القالب: <b>' + h(u) + '</b> — استخدم «نسخ لينك القالب».', 'err');
+    } catch (e) {
+      vImportMsg('لينك القالب: <b>' + h(u) + '</b> — استخدم «نسخ لينك القالب».', 'err');
     }
   }
   function vCopyTemplateLink(btn) { vCopy(vTemplateUrl(), btn); }
@@ -1006,6 +1028,7 @@
   window.vDownloadTemplate = vDownloadTemplate;
   window.vCopyTemplateLink = vCopyTemplateLink;
   window.vCopyRow = vCopyRow;
+  window.vOpenTemplatePage = vOpenTemplatePage;
   window.vNewTitleFocus = vNewTitleFocus;
 
   function boot() {
