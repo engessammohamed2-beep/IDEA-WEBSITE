@@ -131,6 +131,9 @@
     return {
       id: s.id, slug: s.slug, code: s.code, title: s.title, subtitle: s.subtitle,
       status: s.status, access: s.access, named: !!s.named, show_results: !!s.show_results,
+      /* reveal: hidden until the organiser reveals · live: visible while voting
+         both: visible while voting, plus a final results screen once the poll ends */
+      results_mode: s.results_mode || (s.show_results ? 'live' : 'reveal'),
       lang: s.lang || 'ar', theme_color: s.theme_color || '#E8631E', header_text: s.header_text,
       branding: s.branding || {}
     };
@@ -480,8 +483,9 @@
         };
         db.sessions.push(s);
       }
-      ['title', 'subtitle', 'access', 'named', 'show_results', 'lang', 'theme_color', 'header_text', 'branding', 'status']
+      ['title', 'subtitle', 'access', 'named', 'show_results', 'results_mode', 'lang', 'theme_color', 'header_text', 'branding', 'status']
         .forEach(function (k) { if (data[k] !== undefined) s[k] = data[k]; });
+      if (data.results_mode !== undefined) s.show_results = data.results_mode !== 'reveal';
       dbSave(db);
       return { session: Object.assign({}, s) };
     },
