@@ -302,6 +302,21 @@ main { padding: 0; }
   body.panel-open main { margin-inline-start: 380px; }
 }
 
+
+/* ---------- deliverables / accounts ---------- */
+.deliv{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);margin:6px 0 12px}
+.deliv h6{margin:12px 0 6px;font-size:13px;color:var(--accent,#c9a227)}
+.deliv p{font-size:13px;line-height:1.75;white-space:pre-wrap;margin:0}
+.deliv .flag{color:#f59e0b;font-size:12px;margin:0 0 8px}
+.tw{overflow-x:auto;margin:6px 0;max-width:100%}
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th,.dt td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+.dt th{background:var(--card-2);color:#9fb3cc;font-weight:600}
+.ai-note{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:var(--card)}
+.ai-note b{display:block;margin-bottom:6px;font-size:13px;color:#22c55e}
+.ai-note.warn b{color:#f59e0b}
+.ai-note ul{margin:0;padding-inline-start:18px}
+.ai-note li{font-size:12.5px;line-height:1.7;color:#c7d4e4}
 </style>
 </head>
 <body>
@@ -348,8 +363,9 @@ main { padding: 0; }
 <div id="toast" class="toast"></div>
 
 <script>
-/* IDEA Virtual Office — data layer
-   Persistence: Supabase RPC (vo_load / vo_save) with a localStorage mirror. */
+/* ===== IDEA Virtual Office — data layer v2 (accounts + server-side roles) =====
+   Persistence: Supabase RPCs with a session token. Admin writes the whole office,
+   managers/employees push only what the server lets them change. */
 (function () {
   'use strict';
 
@@ -362,6 +378,7 @@ main { padding: 0; }
   localStorage.setItem('vo_code', CODE);
 
   const CACHE_KEY = 'vo_cache_' + CODE;
+  const TOK_KEY = 'vo_tok_' + CODE;
   const listeners = [];
   let saveTimer = null;
   let pollTimer = null;
@@ -390,44 +407,62 @@ main { padding: 0; }
   };
   const LEAD_STAGES = ['جديد', 'تم التواصل', 'عرض سعر', 'تفاوض', 'اتفاق', 'مقفول'];
 
+  const AI_ID = 'p-ai';
+  const AI_DEFAULTS = {
+    name: 'سند',
+    title: 'موظف افتراضي — مساندة المكتب',
+    deptId: 'd-management',
+    responsibilities: [
+      'يكتب المسودات والملخصات ويجهّز الجداول والقوايم',
+      'يجمّع حالة الشغل من بيانات المقر نفسها',
+      'يتابع المواعيد والعملاء المتأخرين ويفكرك بيهم'
+    ],
+    can: [
+      'ملخص أو تقرير حالة من بيانات المقر الحقيقية (مهام، متأخرات، توزيع الشغل)',
+      'مسودة نص: إيميل أو رسالة أو إعلان أو بروفايل — بمسافات [ ] للحاجات اللي مش متسجلة',
+      'جدول أو عرض سعر كبنود فاضية تسعّرها إنت',
+      'قايمة تحقق تشغيلية للمؤتمر أو البث أو التسجيل',
+      'قايمة متابعات من العملاء المحتملين والمهام المتأخرة'
+    ],
+    cannot: [
+      'مش بيدوّر على الإنترنت ومش بيقرأ ملفات خارج المقر',
+      'مش بيعرف أسعار ولا أرقام مش مكتوبة في المقر',
+      'مش بيبعت إيميل ولا رسالة ولا ينشر حاجة — أي مخرج لطرف تاني بيستنى موافقتك',
+      'مش شغل ميداني ولا تشغيل صوتيات ولا مكالمات'
+    ]
+  };
+
   /* ---------- demo seed ---------- */
   function seed() {
-    const P = {
-      karim: 'p-karim', mariam: 'p-mariam', ahmed: 'p-ahmed', nora: 'p-nora', mahmoud: 'p-mahmoud'
-    };
+    const P = { karim: 'p-karim', menna: 'p-menna', sherif: 'p-sherif', hamido: 'p-hamido', ali: 'p-ali', ai: AI_ID };
     const D = {
-      reception: 'd-reception', management: 'd-management', operations: 'd-operations',
-      production: 'd-production', sales: 'd-sales', support: 'd-support', meeting: 'd-meeting'
+      reception: 'd-reception', management: 'd-management', pr: 'd-pr',
+      projects: 'd-projects', technical: 'd-technical', finance: 'd-finance', meeting: 'd-meeting'
     };
     return {
-      v: 1,
+      v: 2,
       office: {
-        name: 'مقر أيديا',
-        company: 'IDEA — شركة أيديا',
-        tagline: 'تنظيم مؤتمرات وإنتاج صوت وصورة',
-        ownerId: P.karim,
-        goals: ['متابعة التسليم', 'تنظيم الفريق', 'متابعة المبيعات'],
-        lang: 'ar',
-        accent: 'gold',
-        salesGoalOn: true,
-        clientPortalOn: true,
-        createdAt: nowISO()
+        name: 'مقر أيديا', company: 'IDEA — شركة أيديا', tagline: 'تنظيم مؤتمرات وإنتاج صوت وصورة',
+        ownerId: P.karim, goals: ['متابعة التسليم', 'تنظيم الفريق', 'متابعة المبيعات'],
+        lang: 'ar', accent: 'gold', salesGoalOn: true, clientPortalOn: true, createdAt: nowISO(),
+        aiAuto: true
       },
       departments: [
         { id: D.reception, name: 'استقبال', kind: 'reception', color: '#64748b', desc: 'استقبال العملاء والزوار وتوجيه الشغل.' },
         { id: D.management, name: 'إدارة', kind: 'work', color: '#3b82f6', desc: 'قرارات، عقود، ومتابعة عامة.' },
-        { id: D.operations, name: 'تشغيل', kind: 'work', color: '#22c55e', desc: 'تخطيط المؤتمرات والتنسيق مع العملاء.' },
-        { id: D.production, name: 'إنتاج وتنفيذ', kind: 'work', color: '#f59e0b', desc: 'استوديو، بث مباشر، وتنفيذ يوم الحدث.' },
-        { id: D.sales, name: 'تسويق ومبيعات', kind: 'work', color: '#e8631e', desc: 'عملاء محتملين وعروض أسعار.' },
-        { id: D.support, name: 'خدمة عملاء', kind: 'work', color: '#a855f7', desc: 'متابعة التسجيلات والاستفسارات.' },
+        { id: D.pr, name: 'العلاقات العامة', kind: 'work', color: '#e8631e', desc: 'عملاء، عروض أسعار، ومتابعة العلاقات.' },
+        { id: D.projects, name: 'المشروعات', kind: 'work', color: '#22c55e', desc: 'تخطيط المؤتمرات وتسليم المشروعات.' },
+        { id: D.technical, name: 'الفنيين', kind: 'work', color: '#f59e0b', desc: 'استوديو، بث مباشر، وتنفيذ يوم الحدث.' },
+        { id: D.finance, name: 'الحسابات', kind: 'work', color: '#0ea5e9', desc: 'فواتير، تحصيل، ومصروفات المشروعات.' },
         { id: D.meeting, name: 'غرفة الاجتماعات', kind: 'meeting', color: '#7c8aa3', desc: 'اجتماعات الفريق والمراجعات.' }
       ],
       people: [
         { id: P.karim, name: 'كريم طه', title: 'المالك والمدير العام', deptId: D.management, kind: 'real', role: 'owner', status: 'available', responsibilities: ['قرارات التسليم النهائية', 'العقود والرعاية', 'اعتماد عروض الأسعار'], lastUpdate: { text: 'راجع عقد رعاية Merck', at: dayOffset(0) }, projectIds: [] },
-        { id: P.mariam, name: 'مريم سامي', title: 'مديرة تشغيل', deptId: D.operations, kind: 'demo', role: 'member', status: 'busy', responsibilities: ['خطة تشغيل المؤتمرات', 'التنسيق مع القاعات والموردين'], lastUpdate: { text: 'بتراجع جدول ONTiC النهائي', at: dayOffset(0) }, projectIds: ['pr-ontic'] },
-        { id: P.ahmed, name: 'أحمد فتحي', title: 'مسؤول إنتاج', deptId: D.production, kind: 'demo', role: 'member', status: 'busy', responsibilities: ['استوديو البث المباشر', 'تسليم الفيديو والشهادات'], lastUpdate: { text: 'شغال على فيديو ONTiC', at: dayOffset(-1) }, projectIds: ['pr-ontic'] },
-        { id: P.nora, name: 'نورا حسن', title: 'تسويق ومبيعات', deptId: D.sales, kind: 'demo', role: 'member', status: 'available', responsibilities: ['عملاء محتملين', 'عروض الأسعار والمتابعة'], lastUpdate: { text: 'بعتت 3 عروض أسعار', at: dayOffset(-1) }, projectIds: ['pr-merck'] },
-        { id: P.mahmoud, name: 'محمود عبد الله', title: 'خدمة عملاء', deptId: D.support, kind: 'demo', role: 'member', status: 'away', responsibilities: ['رد على استفسارات المسجلين', 'متابعة الشهادات'], lastUpdate: { text: 'قفل تذاكر الأسبوع', at: dayOffset(-2) }, projectIds: ['pr-ontic'] }
+        { id: P.menna, name: 'منة الله شوقي', title: 'مديرة علاقات عامة', deptId: D.pr, kind: 'real', role: 'manager', status: 'available', responsibilities: ['علاقات العملاء والرعاة', 'عروض الأسعار والمتابعة', 'التواصل والظهور'], lastUpdate: { text: 'بعتت 3 عروض أسعار', at: dayOffset(0) }, projectIds: ['pr-merck'] },
+        { id: P.sherif, name: 'احمد شريف طه', title: 'مدير مشروعات', deptId: D.projects, kind: 'real', role: 'manager', status: 'busy', responsibilities: ['خطة تشغيل المؤتمرات', 'التنسيق مع القاعات والموردين', 'مواعيد التسليم'], lastUpdate: { text: 'بتراجع جدول ONTiC النهائي', at: dayOffset(0) }, projectIds: ['pr-ontic'] },
+        { id: P.hamido, name: 'احمد حميدو', title: 'مدير الفنيين', deptId: D.technical, kind: 'real', role: 'manager', status: 'busy', responsibilities: ['استوديو البث المباشر', 'الأجهزة والصوتيات', 'تنفيذ يوم الحدث'], lastUpdate: { text: 'شغال على فيديو ONTiC', at: dayOffset(-1) }, projectIds: ['pr-ontic'] },
+        { id: P.ali, name: 'المحاسب علي', title: 'محاسب', deptId: D.finance, kind: 'real', role: 'manager', status: 'available', responsibilities: ['فواتير المشروعات', 'التحصيل والمصروفات', 'تقارير التكلفة'], lastUpdate: { text: 'قفل فواتير الأسبوع', at: dayOffset(-1) }, projectIds: [] },
+        { id: AI_ID, name: AI_DEFAULTS.name, title: AI_DEFAULTS.title, deptId: D.management, kind: 'ai', role: 'member', status: 'available', responsibilities: AI_DEFAULTS.responsibilities, lastUpdate: { text: 'مستعد — ابعتلي مهمة وأنا أشتغل عليها', at: dayOffset(0) }, projectIds: [] }
       ],
       projects: [
         { id: 'pr-ontic', name: 'ONTiC 2026', clientName: 'الجمعية الطبية — ONTiC' },
@@ -435,14 +470,14 @@ main { padding: 0; }
         { id: 'pr-internal', name: 'شغل داخلي', clientName: 'IDEA' }
       ],
       tasks: [
-        { id: 't-1', title: 'تسليم ملف الأبحاث للمؤتمر', project: 'pr-ontic', deptId: D.operations, ownerId: P.mariam, dueDate: dayOffset(-2), status: 'doing', output: 'ملف الأبحاث PDF جاهز للتسليم', notes: 'مستني موافقة اللجنة العلمية', history: [], createdAt: dayOffset(-6), updatedAt: dayOffset(-1) },
-        { id: 't-2', title: 'مراجعة عقد رعاية Merck', project: 'pr-merck', deptId: D.management, ownerId: P.karim, dueDate: dayOffset(0), status: 'review', output: 'قرار: توقيع أو تعديل', notes: 'محتاج قرار المالك', history: [], createdAt: dayOffset(-3), updatedAt: dayOffset(0), awaitingOwner: true },
-        { id: 't-3', title: 'تجهيز عرض سعر لعميل جديد', project: 'pr-merck', deptId: D.sales, ownerId: P.nora, dueDate: dayOffset(0), status: 'doing', output: 'عرض سعر PDF بالتفاصيل', notes: '', history: [], createdAt: dayOffset(-2), updatedAt: dayOffset(0) },
-        { id: 't-4', title: 'تجهيز استوديو البث للجلسة الافتتاحية', project: 'pr-ontic', deptId: D.production, ownerId: P.ahmed, dueDate: dayOffset(1), status: 'doing', output: 'غرفة بث متجربة + باك أب', notes: '', history: [], createdAt: dayOffset(-4), updatedAt: dayOffset(-1) },
-        { id: 't-5', title: 'تسليم فيديو ONTiC النهائي', project: 'pr-ontic', deptId: D.production, ownerId: P.ahmed, dueDate: dayOffset(3), status: 'review', output: 'فيديو نهائي 4K + نسخة مضغوطة', notes: '', history: [{ at: dayOffset(-1) + 'T17:20', by: P.ahmed, fromStatus: 'doing', toStatus: 'review', fromDeptId: D.production, toDeptId: D.production, note: 'نسخة أولى جاهزة للمراجعة', nextOwnerId: P.karim }], createdAt: dayOffset(-9), updatedAt: dayOffset(-1) },
-        { id: 't-6', title: 'تصميم شهادة حضور المؤتمر', project: 'pr-ontic', deptId: D.production, ownerId: P.ahmed, dueDate: dayOffset(4), status: 'new', output: 'تصميم شهادة قابل للطباعة', notes: '', history: [], createdAt: dayOffset(-1), updatedAt: dayOffset(-1) },
-        { id: 't-7', title: 'متابعة 3 عملاء محتملين من المعرض', project: 'pr-merck', deptId: D.sales, ownerId: P.nora, dueDate: dayOffset(2), status: 'new', output: '3 اجتماعات متحددة', notes: '', history: [], createdAt: dayOffset(-1), updatedAt: dayOffset(-1) },
-        { id: 't-8', title: 'تحديث بيانات المسجلين في المنصة', project: 'pr-ontic', deptId: D.support, ownerId: P.mahmoud, dueDate: dayOffset(-1), status: 'done', output: 'قاعدة بيانات محدثة', notes: '', history: [], createdAt: dayOffset(-5), updatedAt: dayOffset(-1) }
+        { id: 't-1', demo: true, title: 'تسليم ملف الأبحاث للمؤتمر', project: 'pr-ontic', deptId: D.projects, ownerId: P.sherif, dueDate: dayOffset(-2), status: 'doing', output: 'ملف الأبحاث PDF جاهز للتسليم', notes: 'مستني موافقة اللجنة العلمية', history: [], createdAt: dayOffset(-6), updatedAt: dayOffset(-1) },
+        { id: 't-2', demo: true, title: 'مراجعة عقد رعاية Merck', project: 'pr-merck', deptId: D.management, ownerId: P.karim, dueDate: dayOffset(0), status: 'review', output: 'قرار: توقيع أو تعديل', notes: 'محتاج قرار المالك', history: [], createdAt: dayOffset(-3), updatedAt: dayOffset(0), awaitingOwner: true },
+        { id: 't-3', demo: true, title: 'تجهيز عرض سعر لعميل جديد', project: 'pr-merck', deptId: D.pr, ownerId: P.menna, dueDate: dayOffset(0), status: 'doing', output: 'عرض سعر PDF بالتفاصيل', notes: '', history: [], createdAt: dayOffset(-2), updatedAt: dayOffset(0) },
+        { id: 't-4', demo: true, title: 'تجهيز استوديو البث للجلسة الافتتاحية', project: 'pr-ontic', deptId: D.technical, ownerId: P.hamido, dueDate: dayOffset(1), status: 'doing', output: 'غرفة بث متجربة + باك أب', notes: '', history: [], createdAt: dayOffset(-4), updatedAt: dayOffset(-1) },
+        { id: 't-5', demo: true, title: 'تسليم فيديو ONTiC النهائي', project: 'pr-ontic', deptId: D.technical, ownerId: P.hamido, dueDate: dayOffset(3), status: 'review', output: 'فيديو نهائي 4K + نسخة مضغوطة', notes: '', history: [{ at: dayOffset(-1) + 'T17:20', by: P.hamido, fromStatus: 'doing', toStatus: 'review', fromDeptId: D.technical, toDeptId: D.technical, note: 'نسخة أولى جاهزة للمراجعة', nextOwnerId: P.karim }], createdAt: dayOffset(-9), updatedAt: dayOffset(-1) },
+        { id: 't-6', demo: true, title: 'تصميم شهادة حضور المؤتمر', project: 'pr-ontic', deptId: D.technical, ownerId: P.hamido, dueDate: dayOffset(4), status: 'new', output: 'تصميم شهادة قابل للطباعة', notes: '', history: [], createdAt: dayOffset(-1), updatedAt: dayOffset(-1) },
+        { id: 't-7', demo: true, title: 'متابعة 3 عملاء محتملين من المعرض', project: 'pr-merck', deptId: D.pr, ownerId: P.menna, dueDate: dayOffset(2), status: 'new', output: '3 اجتماعات متحددة', notes: '', history: [], createdAt: dayOffset(-1), updatedAt: dayOffset(-1) },
+        { id: 't-8', demo: true, title: 'تحديث بيانات المسجلين في المنصة', project: 'pr-ontic', deptId: D.projects, ownerId: P.sherif, dueDate: dayOffset(-1), status: 'done', output: 'قاعدة بيانات محدثة', notes: '', history: [], createdAt: dayOffset(-5), updatedAt: dayOffset(-1) }
       ],
       leads: [
         { id: 'l-1', name: 'د. هشام الشريف', company: 'مستشفى النيل', stage: 'عرض سعر', lastContact: dayOffset(-2), nextAction: 'متابعة العرض', nextActionDate: dayOffset(0), value: '180,000 ج', notes: 'مؤتمر قلب سنوي' },
@@ -450,8 +485,8 @@ main { padding: 0; }
         { id: 'l-3', name: 'م. طارق علي', company: 'مجموعة الصفوة', stage: 'جديد', lastContact: dayOffset(-1), nextAction: 'أول اتصال', nextActionDate: dayOffset(2), value: '', notes: 'جاي من المعرض' }
       ],
       activity: [
-        { at: dayOffset(0) + 'T08:10', by: P.nora, text: 'بعتت عرض سعر لعميل جديد' },
-        { at: dayOffset(-1) + 'T17:20', by: P.ahmed, text: 'سلّم نسخة أولى من فيديو ONTiC للمراجعة' }
+        { at: dayOffset(0) + 'T08:10', by: P.menna, text: 'بعتت عرض سعر لعميل جديد' },
+        { at: dayOffset(-1) + 'T17:20', by: P.hamido, text: 'سلّم نسخة أولى من فيديو ONTiC للمراجعة' }
       ],
       settings: {
         integrations: [
@@ -460,72 +495,131 @@ main { padding: 0; }
           { id: 'whatsapp', name: 'واتساب', desc: 'تنبيهات الفريق', on: false },
           { id: 'crm', name: 'نظام مبيعات (CRM)', desc: 'مزامنة العملاء المحتملين', on: false },
           { id: 'drive', name: 'جوجل درايف', desc: 'مخرجات ومرفقات المهام', on: false },
-          { id: 'ai', name: 'مساعد AI', desc: 'تلخيص وتوزيع المهام', on: false }
+          { id: 'ai', name: 'محرك كتابة خارجي', desc: 'لو ربطت مفتاح موديل، الكتابة تبقى أغنى', on: false }
         ]
       }
     };
   }
 
-  /* ---------- persistence ---------- */
+  /* ---------- transport ---------- */
   async function rpc(fn, body) {
     const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body || {})
     });
-    if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status + ' ' + (await r.text()).slice(0, 200));
     const t = await r.text();
+    if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status + ' ' + String(t).slice(0, 200));
     return t ? JSON.parse(t) : null;
   }
 
   const S = {
-    state: null,
-    rev: 0,
-    mode: 'local',      // 'cloud' | 'local'
-    status: 'idle',     // idle | loading | saving | saved | error
-    lastSavedAt: null,
-    error: '',
-    code: CODE
+    state: null, rev: 0, mode: 'local', status: 'idle', lastSavedAt: null, error: '',
+    code: CODE, session: null, serverTasks: {}, users: [], aiRunning: false
   };
 
   function emit(what) { listeners.forEach((fn) => { try { fn(what || 'change'); } catch (e) { console.error(e); } }); }
   function onChange(fn) { listeners.push(fn); }
 
   function cacheWrite() {
-    try {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ state: S.state, rev: S.rev, at: Date.now() }));
-    } catch (e) { /* quota */ }
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ state: S.state, rev: S.rev, at: Date.now() })); } catch (e) {}
   }
   function cacheRead() {
-    try {
-      const raw = localStorage.getItem(CACHE_KEY);
-      if (!raw) return null;
-      const o = JSON.parse(raw);
-      return o && o.state ? o : null;
-    } catch (e) { return null; }
+    try { const raw = localStorage.getItem(CACHE_KEY); if (!raw) return null; const o = JSON.parse(raw); return o && o.state ? o : null; } catch (e) { return null; }
   }
 
+  function indexTasks(state) {
+    const m = {};
+    ((state && state.tasks) || []).forEach((t) => { m[t.id] = JSON.stringify(t); });
+    return m;
+  }
+  function indexPerson(state, id) {
+    const p = ((state && state.people) || []).find((x) => x.id === id);
+    return p ? JSON.stringify(p) : '';
+  }
+
+  /* ---------- auth ---------- */
+  async function setupState() { return rpc('vo_setup_state', { p_code: CODE }); }
+
+  function setSession(r) {
+    S.session = {
+      token: r.token, role: r.role, personId: r.person_id, deptId: r.dept_id,
+      username: r.username, mustChange: !!r.must_change
+    };
+    try { localStorage.setItem(TOK_KEY, r.token); } catch (e) {}
+  }
+
+  async function login(username, password) {
+    const r = await rpc('vo_login', { p_code: CODE, p_username: username, p_password: password });
+    if (r && r.ok) setSession(r);
+    return r || { ok: false, error: 'مفيش رد من السيرفر' };
+  }
+  async function bootstrap(username, password) {
+    const r = await rpc('vo_bootstrap', { p_code: CODE, p_username: username, p_password: password });
+    if (r && r.ok) setSession(r);
+    return r || { ok: false, error: 'مفيش رد من السيرفر' };
+  }
+  async function resume() {
+    let tok = null;
+    try { tok = localStorage.getItem(TOK_KEY); } catch (e) {}
+    if (!tok) return false;
+    try {
+      const r = await rpc('vo_me', { p_token: tok });
+      if (r && r.ok) {
+        S.session = { token: tok, role: r.role, personId: r.person_id, deptId: r.dept_id, username: r.username, mustChange: !!r.must_change };
+        return true;
+      }
+    } catch (e) {}
+    try { localStorage.removeItem(TOK_KEY); } catch (e) {}
+    return false;
+  }
+  async function logout() {
+    try { if (S.session) await rpc('vo_logout', { p_token: S.session.token }); } catch (e) {}
+    try { localStorage.removeItem(TOK_KEY); localStorage.removeItem(CACHE_KEY); } catch (e) {}
+    S.session = null;
+  }
+  async function changePassword(oldPw, newPw) {
+    if (!S.session) return { ok: false, error: 'مش داخل' };
+    const r = await rpc('vo_change_password', { p_token: S.session.token, p_old: oldPw, p_new: newPw });
+    if (r && r.ok) S.session.mustChange = false;
+    return r || { ok: false, error: 'مفيش رد' };
+  }
+
+  /* ---------- accounts admin ---------- */
+  async function usersList() {
+    if (!S.session || S.session.role !== 'admin') return [];
+    try {
+      const r = await rpc('vo_users_list', { p_token: S.session.token });
+      S.users = (r && r.ok) ? r.users : [];
+    } catch (e) { S.users = []; }
+    return S.users;
+  }
+  async function userUpsert(u) {
+    return rpc('vo_user_upsert', {
+      p_token: S.session.token, p_username: u.username, p_role: u.role, p_person_id: u.personId,
+      p_dept_id: u.deptId, p_password: u.password || '', p_active: u.active !== false
+    });
+  }
+  async function userDelete(username) {
+    return rpc('vo_user_delete', { p_token: S.session.token, p_username: username });
+  }
+
+  /* ---------- load / save ---------- */
   async function load() {
     const cached = cacheRead();
     if (cached) { S.state = cached.state; S.rev = cached.rev || 0; emit('loaded'); }
+    if (!S.session) return;
     S.status = 'loading'; emit('status');
     try {
-      const rows = await rpc('vo_load', { p_code: CODE });
-      const row = Array.isArray(rows) ? rows[0] : rows;
-      if (row && row.data) {
-        S.mode = 'cloud';
-        S.state = row.data;
-        S.rev = row.rev || 0;
-        S.status = 'saved'; S.lastSavedAt = Date.now();
-        cacheWrite();
-        emit('loaded');
-      } else {
-        // no office yet under this code -> create it
-        if (!S.state) S.state = seed();
-        S.mode = 'cloud';
-        await saveNow();
-        emit('loaded');
-      }
+      const r = await rpc('vo_load2', { p_code: CODE, p_token: S.session.token });
+      if (!r || !r.ok) throw new Error((r && r.error) || 'مش قادر أقرأ بيانات المقر');
+      S.mode = 'cloud';
+      S.state = r.data;
+      S.rev = r.rev || 0;
+      S.serverTasks = indexTasks(S.state);
+      S.status = 'saved'; S.lastSavedAt = Date.now(); S.error = '';
+      cacheWrite();
+      emit('loaded');
     } catch (e) {
       S.mode = 'local';
       S.error = String(e.message || e);
@@ -536,14 +630,54 @@ main { padding: 0; }
     }
   }
 
-  async function saveNow() {
-    if (!S.state) return;
-    S.status = 'saving'; emit('status');
-    cacheWrite();
-    if (S.mode !== 'cloud') { S.status = 'saved'; S.lastSavedAt = Date.now(); emit('status'); return; }
+  async function pushDiff() {
+    const before = S.serverTasks || {};
+    const after = indexTasks(S.state);
+    const ops = [];
+    Object.keys(after).forEach((id) => {
+      if (!before[id]) ops.push(['insert', JSON.parse(after[id])]);
+      else if (before[id] !== after[id]) ops.push(['update', JSON.parse(after[id])]);
+    });
+    Object.keys(before).forEach((id) => { if (!after[id]) ops.push(['delete', { id: id }]); });
+    let rev = S.rev;
+    for (const [mode, task] of ops) {
+      const r = await rpc('vo_task_write', { p_token: S.session.token, p_task: task, p_mode: mode });
+      if (!r || !r.ok) throw new Error((r && r.error) || 'مش مسموح بالتعديل ده');
+      if (r.rev) rev = r.rev;
+    }
+    // own card: availability / last update
+    if (S.session.personId) {
+      const p = (S.state.people || []).find((x) => x.id === S.session.personId);
+      if (p) {
+        const r2 = await rpc('vo_self_write', { p_token: S.session.token, p_patch: { status: p.status, lastUpdate: p.lastUpdate } });
+        if (r2 && r2.ok && r2.rev) rev = r2.rev;
+      }
+    }
+    S.serverTasks = after;
+    S.rev = rev;
+    S.status = 'saved'; S.lastSavedAt = Date.now(); S.error = '';
+    emit('status');
+    // pull the server's own version so the card shows exactly what was accepted
     try {
-      const out = await rpc('vo_save', { p_code: CODE, p_name: S.state.office.company, p_data: S.state });
-      S.rev = (typeof out === 'number') ? out : (Array.isArray(out) ? out[0] : S.rev + 1);
+      const r2 = await rpc('vo_load2', { p_code: CODE, p_token: S.session.token });
+      if (r2 && r2.ok) { S.state = r2.data; S.rev = r2.rev || rev; S.serverTasks = indexTasks(r2.data); cacheWrite(); emit('loaded'); }
+    } catch (e) {}
+  }
+
+  async function saveNow() {
+    if (!S.state || !S.session) return;
+    cacheWrite();
+    S.status = 'saving'; emit('status');
+    if (S.mode !== 'cloud') { S.status = 'saved'; emit('status'); return; }
+    try {
+      if (S.session.role === 'admin') {
+        const r = await rpc('vo_save2', { p_code: CODE, p_token: S.session.token, p_data: S.state });
+        if (!r || !r.ok) throw new Error((r && r.error) || 'مش قادر أحفظ');
+        if (r.rev) S.rev = r.rev;
+        S.serverTasks = indexTasks(S.state);
+      } else {
+        await pushDiff();
+      }
       S.status = 'saved'; S.lastSavedAt = Date.now(); S.error = '';
       emit('status');
     } catch (e) {
@@ -558,13 +692,12 @@ main { padding: 0; }
     saveTimer = setTimeout(() => { saveNow(); }, 250);
   }
 
-  /* mutate: fn(state) mutates; label becomes an activity line */
   function mutate(fn, label, actorId) {
     if (!S.state) return;
     fn(S.state);
     if (label) {
       S.state.activity = S.state.activity || [];
-      S.state.activity.unshift({ at: nowISO(), by: actorId || (S.state.office && S.state.office.ownerId) || '', text: label });
+      S.state.activity.unshift({ at: nowISO(), by: actorId || (S.session && S.session.personId) || '', text: label });
       S.state.activity = S.state.activity.slice(0, 60);
     }
     save();
@@ -574,18 +707,21 @@ main { padding: 0; }
   function replaceState(next, rev) {
     S.state = next;
     if (typeof rev === 'number') S.rev = rev;
+    S.serverTasks = indexTasks(next);
     cacheWrite(); emit('loaded');
   }
 
   function startPolling() {
     stopPolling();
     pollTimer = setInterval(async () => {
-      if (document.hidden || S.mode !== 'cloud' || S.status === 'saving') return;
+      if (document.hidden || S.mode !== 'cloud' || S.status === 'saving' || !S.session) return;
       try {
-        const rows = await rpc('vo_load', { p_code: CODE });
-        const row = Array.isArray(rows) ? rows[0] : rows;
-        if (row && row.rev && row.rev !== S.rev) { S.state = row.data; S.rev = row.rev; cacheWrite(); emit('remote'); }
-      } catch (e) { /* ignore poll errors */ }
+        const r = await rpc('vo_load2', { p_code: CODE, p_token: S.session.token });
+        if (r && r.ok && r.rev && r.rev !== S.rev) {
+          S.state = r.data; S.rev = r.rev; S.serverTasks = indexTasks(r.data);
+          cacheWrite(); emit('remote');
+        }
+      } catch (e) {}
     }, 12000);
   }
   function stopPolling() { if (pollTimer) clearInterval(pollTimer); pollTimer = null; }
@@ -603,13 +739,16 @@ main { padding: 0; }
     peopleInDept: (deptId) => (S.state.people || []).filter((p) => p.deptId === deptId),
     overdue: () => (S.state.tasks || []).filter((t) => t.status !== 'done' && t.dueDate && t.dueDate < todayISO()),
     dueToday: () => (S.state.tasks || []).filter((t) => t.status !== 'done' && t.dueDate === todayISO()),
-    awaitingOwner: () => (S.state.tasks || []).filter((t) => t.status === 'review' || t.awaitingOwner)
+    awaitingOwner: () => (S.state.tasks || []).filter((t) => t.status === 'review' || t.awaitingOwner),
+    ai: () => (S.state.people || []).find((p) => p.kind === 'ai') || null
   };
 
   window.VO = {
     S, q, load, save, saveNow, mutate, replaceState, onChange, startPolling, stopPolling,
     seed, uid, todayISO, dayOffset, nowISO, localISO, clone,
-    STATUS, STATUS_ORDER, AVAIL, LEAD_STAGES,
+    STATUS, STATUS_ORDER, AVAIL, LEAD_STAGES, AI_ID, AI_DEFAULTS,
+    setupState, login, bootstrap, resume, logout, changePassword,
+    usersList, userUpsert, userDelete, rpc,
     get code() { return CODE; },
     setCode(next) {
       CODE = String(next || '').trim().toLowerCase() || DEFAULT_CODE;
@@ -620,6 +759,7 @@ main { padding: 0; }
 })();
 
 </script>
+
 <script>
 /* IDEA Virtual Office — UI part 1: shell, office view, panels */
 (function () {
@@ -1941,6 +2081,800 @@ main { padding: 0; }
 })();
 
 </script>
-<script>window.VOUI.boot();</script>
+<script>
+/* ===== IDEA Virtual Office — accounts UI + virtual employee ===== */
+(function () {
+  'use strict';
+
+  const U = window.VOUI;
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const st = () => VO.S.state;
+  const sess = () => VO.S.session || { role: 'employee', personId: null, deptId: null, username: '' };
+  const ROLE_LABEL = { admin: 'مدير عام', manager: 'مدير قسم', employee: 'موظف' };
+  const aiId = () => (VO.q.ai() || {}).id || VO.AI_ID;
+
+  /* ---------- role + permissions ---------- */
+  U.loadRole = function () { /* roles now come from the server session */ };
+
+  U.isOwner = () => sess().role === 'admin';
+  U.isTeam = () => sess().role === 'manager' || sess().role === 'employee';
+  U.isClient = () => false;
+  U.isManager = () => sess().role === 'manager';
+  U.me = () => (sess().personId ? VO.q.person(sess().personId) : null);
+  U.canEditSettings = () => U.isOwner();
+  U.myDept = () => sess().deptId || ((U.me() || {}).deptId) || '';
+  U.canEditTask = function (t) {
+    if (!t) return false;
+    if (U.isOwner()) return true;
+    if (t.ownerId === aiId()) return true;
+    if (U.isManager()) return t.deptId === U.myDept() || t.ownerId === sess().personId;
+    return t.ownerId === sess().personId;
+  };
+  U.visibleTasks = function () { return (st().tasks || []); };
+  U.canSeePerson = function (p) { return !!p && !p.partial; };
+
+  /* ---------- badges ---------- */
+  U.kindBadge = function (p) {
+    if (p.kind === 'real') return '<span class="badge real">حقيقي</span>';
+    if (p.kind === 'demo') return '<span class="badge demo">تجريبي</span>';
+    if (p.kind === 'ai') return '<span class="badge ai">موظف افتراضي · شغال</span>';
+    return '<span class="badge">' + esc(p.kind || '') + '</span>';
+  };
+
+  /* ---------- top bar ---------- */
+  U.renderTop = function () {
+    const s = st();
+    if (!s) return;
+    $('#officeName').textContent = s.office.name || 'مقر الشركة';
+    $('#officeTag').textContent = s.office.tagline || '';
+    const chip = $('#roleChip');
+    const me = U.me();
+    const nm = me ? me.name : (sess().username || '');
+    chip.textContent = (U.isOwner() ? 'مدير عام · ' : U.isManager() ? 'مدير قسم · ' : 'موظف · ') + nm;
+    chip.className = 'chip ' + (U.isOwner() ? 'owner' : 'team');
+    const who = $('#btnWho');
+    if (who) who.textContent = 'حسابي';
+    $$('#mainNav button').forEach((b) => {
+      const v = b.getAttribute('data-view');
+      b.classList.toggle('on', U.ui.view === v);
+      b.classList.toggle('hidden', (v === 'settings' && !U.canEditSettings()) || (v === 'leads' && (!s.office.salesGoalOn || !(U.isOwner() || U.isManager()))));
+    });
+    const mode = $('#btnMode');
+    if (mode) mode.textContent = U.ui.mode === '3d' ? 'عرض 2D' : 'عرض 3D';
+    U.renderSync();
+  };
+
+  /* ---------- person panel ---------- */
+  U.personPanel = function (id) {
+    const p = VO.q.person(id);
+    if (!p) return '<div class="panel-body"><p>الشخص مش موجود.</p></div>';
+    const dept = VO.q.dept(p.deptId) || {};
+    const isAi = p.kind === 'ai';
+    const partial = !!p.partial;
+    const tasks = VO.q.openTasksOf(id);
+    const isMe = sess().personId === id;
+    let h = '<div class="panel-head"><div class="ph-top"><i class="av big" style="--c:' + esc(dept.color || '#3b82f6') + '">' + esc(U.initials(p.name)) + '</i>' +
+      '<div><h3>' + esc(p.name) + '</h3><p>' + esc(p.title || '') + ' · ' + esc(dept.name || '') + '</p></div>' +
+      '<button class="icon" data-act="close-panel">✕</button></div>' +
+      '<div class="badges">' + U.kindBadge(p) + U.availPill(p.status) + '</div></div><div class="panel-body">';
+
+    if (isAi) {
+      h += '<div class="ai-note"><b>شغّال فعلًا</b><ul class="resp">' + (VO.AI_DEFAULTS.can || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+      h += '<div class="ai-note warn"><b>مش بيعمل</b><ul class="resp">' + (VO.AI_DEFAULTS.cannot || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>';
+    } else if (partial) {
+      h += '<p class="muted tiny">كارت الزميل ده متاح للعرض بس — تفاصيل شغله مش في صلاحيتك.</p>';
+    } else {
+      h += '<h5>المسؤوليات</h5>';
+      h += (p.responsibilities && p.responsibilities.length)
+        ? '<ul class="resp">' + p.responsibilities.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>'
+        : '<p class="muted">مفيش مسؤوليات متسجلة.</p>';
+    }
+
+    h += '<h5>المهام الحالية (' + tasks.length + ')</h5>';
+    h += tasks.length
+      ? tasks.slice(0, 8).map((t) => '<button class="mini-task" data-act="open-task" data-id="' + t.id + '"><span>' + esc(t.title) + '</span>' + U.statusPill(t.status) + '</button>').join('')
+      : '<p class="muted">مفيش مهام مفتوحة.</p>';
+
+    h += '<h5>آخر تحديث</h5><p class="last">' + (p.lastUpdate && p.lastUpdate.text ? esc(p.lastUpdate.text) + ' <em>(' + esc(U.dateFmt((p.lastUpdate.at || '').slice(0, 10))) + ')</em>' : '<span class="muted">مفيش تحديث مسجل.</span>') + '</p>';
+
+    if (!partial) {
+      h += '<h5>حالة التوفر</h5><div class="status-row">' +
+        Object.keys(VO.AVAIL).map((k) => '<button class="st-btn ' + (p.status === k ? 'on' : '') + '" style="--c:' + VO.AVAIL[k].color + '" data-act="set-avail" data-id="' + p.id + '" data-v="' + k + '">' + esc(VO.AVAIL[k].label) + '</button>').join('') +
+        '</div><p class="muted tiny">الحالة بتتظبط بإيدك — مفيش مصدر حقيقي بيحددها لوحده.</p>';
+    }
+
+    if (isAi) {
+      h += '<div class="panel-actions"><button class="btn primary" data-act="ai-run" data-id="' + p.id + '">شغّل المهام اللي عنده</button>' +
+        '<button class="btn" data-act="assign-to" data-id="' + p.id + '">إسناد مهمة ليه</button></div>';
+    }
+    if (U.isOwner() && !isAi) {
+      h += '<div class="panel-actions"><button class="btn" data-act="edit-person" data-id="' + p.id + '">تعديل بيانات الشخص</button>' +
+        '<button class="btn" data-act="assign-to" data-id="' + p.id + '">إسناد مهمة</button></div>';
+    }
+    if (isMe) h += '<p class="muted tiny">إنت داخل بحسابك — تقدر تغيّر حالة مهامك وحالة توفرك بس.</p>';
+    h += '</div>';
+    return h;
+  };
+
+  /* ---------- task panel with deliverable ---------- */
+  U.taskPanel = function (id) {
+    const t = (st().tasks || []).find((x) => x.id === id);
+    if (!t) return '';
+    const p = VO.q.person(t.ownerId);
+    let h = '<div class="panel-head"><div class="ph-top"><div><h3>' + esc(t.title) + '</h3><p>' + esc(VO.q.projectName(t.project)) + ' · ' + esc(VO.q.deptName(t.deptId)) + '</p></div>' +
+      '<button class="icon" data-act="close-panel">✕</button></div><div class="badges">' + U.statusPill(t.status) +
+      '<span class="badge">' + esc(U.dateFmt(t.dueDate)) + '</span></div></div><div class="panel-body">';
+    h += '<h5>المسؤول</h5><p>' + (p ? esc(p.name) + ' — ' + esc(p.title || '') : 'مفيش مسؤول') + '</p>';
+    h += '<h5>المخرج المطلوب</h5><p>' + (t.output ? esc(t.output) : '<span class="muted">مش محدد</span>') + '</p>';
+    if (t.notes) h += '<h5>ملاحظات</h5><p>' + esc(t.notes) + '</p>';
+
+    if (t.deliverable) {
+      const d = t.deliverable;
+      h += '<h5>اللي سلّمه ' + esc((VO.q.person(d.by) || {}).name || 'الموظف الافتراضي') + '</h5>';
+      h += '<div class="deliv">';
+      if (d.needsApproval) h += '<p class="flag">فيه جزء خارجي — مش هيتبعت لحد غير بموافقتك.</p>';
+      (d.sections || []).forEach((sec) => {
+        h += '<h6>' + esc(sec.h) + '</h6>';
+        if (sec.p) h += '<p>' + esc(sec.p).replace(/\n/g, '<br>') + '</p>';
+        if (sec.items) h += '<ul class="resp">' + sec.items.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+        if (sec.rows) h += '<div class="tw"><table class="dt"><thead><tr>' + sec.cols.map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+          sec.rows.map((r) => '<tr>' + r.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+      });
+      if (d.limits) h += '<p class="muted tiny">' + esc(d.limits) + '</p>';
+      h += '<p class="muted tiny">اتعمل ' + esc(U.dateFmt((d.at || '').slice(0, 10))) + '</p></div>';
+    }
+
+    h += '<h5>سجل التسليم</h5>';
+    h += (t.history && t.history.length)
+      ? '<ol class="history">' + t.history.slice().reverse().map((x) => '<li><b>' + esc((VO.q.person(x.by) || {}).name || 'النظام') + '</b> ' +
+        esc(VO.STATUS[x.fromStatus] ? VO.STATUS[x.fromStatus].label : '') + ' ← ' + esc(VO.STATUS[x.toStatus] ? VO.STATUS[x.toStatus].label : '') +
+        (x.note ? '<br><span>' + esc(x.note) + '</span>' : '') +
+        (x.nextOwnerId ? '<br><em>الخطوة الجاية على: ' + esc((VO.q.person(x.nextOwnerId) || {}).name || '') + '</em>' : '') +
+        '<small>' + esc(U.dateFmt((x.at || '').slice(0, 10))) + '</small></li>').join('') + '</ol>'
+      : '<p class="muted">مفيش تسليمات لسه.</p>';
+
+    if (U.canEditTask(t)) {
+      h += '<div class="panel-actions"><button class="btn primary" data-act="edit-task" data-id="' + t.id + '">تعديل / نقل</button>';
+      if (t.status !== 'done') h += '<button class="btn" data-act="move-task" data-id="' + t.id + '" data-to="next">نقل للمرحلة اللي بعدها</button>';
+      h += '</div>';
+    } else {
+      h += '<p class="muted tiny">المهمة دي مش في صلاحيتك.</p>';
+    }
+    h += '</div>';
+    return h;
+  };
+
+  /* ---------- settings ---------- */
+  U.renderSettings = function () {
+    const s = st();
+    if (!U.isOwner()) { $('#view-settings').innerHTML = '<p class="empty">الإعدادات للمدير العام بس.</p>'; return; }
+    const ai = VO.q.ai() || { name: VO.AI_DEFAULTS.name };
+    const users = VO.S.users || [];
+    let h = '<div class="page-head"><div><h2>الإعدادات</h2><p>كل حاجة هنا قابلة للتعديل</p></div></div><div class="settings">';
+
+    h += '<section class="card"><h3>بيانات المقر</h3>' +
+      '<div class="field"><label>اسم المقر</label><input id="set-name" value="' + esc(s.office.name) + '"></div>' +
+      '<div class="field"><label>الشركة / المشروع</label><input id="set-company" value="' + esc(s.office.company) + '"></div>' +
+      '<div class="field"><label>المجال والخدمات</label><input id="set-tagline" value="' + esc(s.office.tagline) + '"></div>' +
+      '<div class="field"><label>أهم ٣ أهداف (بفاصلة)</label><input id="set-goals" value="' + esc((s.office.goals || []).join('، ')) + '"></div>' +
+      '<div class="field"><label>اللون الأساسي</label><select id="set-accent">' +
+      '<option value="gold"' + (s.office.accent === 'gold' ? ' selected' : '') + '>كحلي وذهبي</option>' +
+      '<option value="orange"' + (s.office.accent === 'orange' ? ' selected' : '') + '>كحلي وبرتقالي (ألوان موقع أيديا)</option></select></div>' +
+      '<label class="check"><input type="checkbox" id="set-sales"' + (s.office.salesGoalOn ? ' checked' : '') + '> الهدف يشمل مبيعات — اعرض سجل العملاء</label>' +
+      '<label class="check"><input type="checkbox" id="set-client"' + (s.office.clientPortalOn ? ' checked' : '') + '> بوابة العميل شغالة</label>' +
+      '<button class="btn primary" data-act="save-office">حفظ بيانات المقر</button></section>';
+
+    /* accounts */
+    h += '<section class="card"><h3>الحسابات والدخول</h3>' +
+      '<p class="muted tiny">كل واحد بيدخل باسم مستخدم وكلمة سر، والسيرفر نفسه بيرفض أي حاجة بره صلاحيته. أول دخول لأي حساب بيطلب منه يغيّر كلمة السر.</p><ul class="rows">';
+    (s.people || []).forEach((p) => {
+      if (p.kind === 'ai') return;
+      const u = users.find((x) => x.person_id === p.id);
+      h += '<li><i class="av" style="--c:' + esc((VO.q.dept(p.deptId) || {}).color || '#3b82f6') + '">' + esc(U.initials(p.name)) + '</i>' +
+        '<b>' + esc(p.name) + '</b><small>' + esc(p.title || '') + ' · ' + esc(VO.q.deptName(p.deptId)) + '</small>' +
+        (u
+          ? '<span class="badge ' + (u.active ? 'real' : 'demo') + '">' + esc(u.username) + ' · ' + esc(ROLE_LABEL[u.role] || u.role) + (u.has_password ? '' : ' · من غير كلمة سر') + '</span>' +
+            '<span class="row-actions">' +
+            '<button class="btn sm" data-act="acct-pw" data-id="' + p.id + '">كلمة سر جديدة</button>' +
+            '<button class="btn sm" data-act="acct-role" data-id="' + p.id + '">الدور</button>' +
+            '<button class="btn sm" data-act="acct-toggle" data-id="' + p.id + '">' + (u.active ? 'تعطيل' : 'تنشيط') + '</button>' +
+            '<button class="btn sm danger" data-act="acct-del" data-id="' + p.id + '">حذف الحساب</button></span>'
+          : '<span class="badge off">مفيش حساب</span>' +
+            '<span class="row-actions"><button class="btn sm" data-act="acct-new" data-id="' + p.id + '">إنشاء حساب</button></span>') +
+        '</li>';
+    });
+    h += '</ul><p class="muted tiny">لو عايز تضيف شخص جديد: من «الفريق» تحت، وتحط له اسم مستخدم ودور في نفس الفورم.</p></section>';
+
+    /* virtual employee */
+    h += '<section class="card"><h3>الموظف الافتراضي</h3>' +
+      '<div class="field"><label>اسمه في المكتب</label><input id="ai-name" value="' + esc(ai.name || '') + '"></div>' +
+      '<label class="check"><input type="checkbox" id="ai-auto"' + (s.office.aiAuto !== false ? ' checked' : '') + '> ياخد المهام المسندة له لوحده أول ما حد يفتح المقر</label>' +
+      '<button class="btn primary" data-act="ai-save">حفظ</button>' +
+      '<div class="ai-note"><b>بيعمل إيه فعلًا</b><ul class="resp">' + (VO.AI_DEFAULTS.can || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<div class="ai-note warn"><b>مش بيعمل إيه</b><ul class="resp">' + (VO.AI_DEFAULTS.cannot || []).map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+      '<div class="row"><button class="btn" data-act="ai-run">شغّل مهامه دلوقتي</button></div></section>';
+
+    h += '<section class="card"><h3>الأقسام <button class="btn sm" data-act="new-dept">+ قسم</button></h3><ul class="rows">' +
+      s.departments.map((d) => '<li><i class="sw" style="--c:' + esc(d.color) + '"></i><b>' + esc(d.name) + '</b><small>' + esc(d.kind === 'meeting' ? 'غرفة' : d.kind === 'reception' ? 'استقبال' : 'قسم') + ' · ' + s.people.filter((p) => p.deptId === d.id).length + ' شخص</small>' +
+        '<span class="row-actions"><button class="btn sm" data-act="edit-dept" data-id="' + d.id + '">تعديل</button><button class="btn sm danger" data-act="del-dept" data-id="' + d.id + '">حذف</button></span></li>').join('') + '</ul></section>';
+
+    h += '<section class="card"><h3>الفريق <button class="btn sm" data-act="new-person">+ شخص</button></h3><ul class="rows">' +
+      s.people.map((p) => '<li><i class="av" style="--c:' + esc((VO.q.dept(p.deptId) || {}).color || '#3b82f6') + '">' + esc(U.initials(p.name)) + '</i><b>' + esc(p.name) + '</b><small>' + esc(p.title || '') + ' · ' + esc(VO.q.deptName(p.deptId)) + '</small>' +
+        U.kindBadge(p) +
+        (p.kind === 'ai' ? '' : '<span class="row-actions"><button class="btn sm" data-act="edit-person" data-id="' + p.id + '">تعديل</button><button class="btn sm danger" data-act="del-person" data-id="' + p.id + '">حذف</button></span>') +
+        '</li>').join('') + '</ul>' +
+      '<button class="btn sm danger" data-act="clear-demo">امسح المهام التجريبية</button></section>';
+
+    h += '<section class="card"><h3>التكاملات</h3><ul class="rows">' +
+      s.settings.integrations.map((i) => '<li><b>' + esc(i.name) + '</b><small>' + esc(i.desc) + '</small><span class="badge off">غير متصل</span></li>').join('') +
+      '</ul><p class="muted tiny">كل التكاملات مقفولة لحد ما تتربط فعليًا. التطبيق عمره ما بيبعت رسالة أو ينشر حاجة من غير موافقة صريحة منك.</p></section>';
+
+    h += '<section class="card"><h3>كود المقر والنسخ الاحتياطي</h3>' +
+      '<div class="field"><label>كود المقر</label><div class="row"><input id="office-code" value="' + esc(VO.code) + '" readonly><button class="btn sm" data-act="copy-code">نسخ</button></div></div>' +
+      '<p class="muted tiny">افتح الرابط على الموبايل بنفس الكود: ' + esc(location.origin + location.pathname) + '?k=' + esc(VO.code) + '</p>' +
+      '<div class="row"><button class="btn sm" data-act="export">تنزيل نسخة JSON</button><button class="btn sm" data-act="import">استرجاع نسخة</button><input type="file" id="import-file" accept="application/json" class="hidden"></div>' +
+      '<p class="muted tiny">حالة الحفظ: ' + (VO.S.mode === 'cloud' ? 'سحابي' : 'محلي على الجهاز') + ' · نسخة ' + VO.S.rev + '</p></section>';
+
+    h += '</div>';
+    $('#view-settings').innerHTML = h;
+  };
+
+  /* ---------- person form with account ---------- */
+  U.personForm = function (id) {
+    const s = st();
+    const p = id ? VO.q.person(id) : null;
+    const d = p || { name: '', title: '', deptId: (s.departments[1] || {}).id, kind: 'real', role: 'member', status: 'available', responsibilities: [], projectIds: [] };
+    const u = id ? (VO.S.users || []).find((x) => x.person_id === id) : null;
+    const deptOpts = s.departments.map((x) => '<option value="' + x.id + '"' + (d.deptId === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
+    const roleOpts = ['admin', 'manager', 'employee'].map((r) => '<option value="' + r + '"' + ((u ? u.role : (p && p.role === 'owner' ? 'admin' : 'manager')) === r ? ' selected' : '') + '>' + esc(ROLE_LABEL[r]) + '</option>').join('');
+    U.modal('<form data-form="person" data-id="' + (id || '') + '"><h3>' + (id ? 'تعديل شخص' : 'إضافة شخص') + '</h3>' +
+      '<div class="grid2"><div class="field"><label>الاسم *</label><input name="name" value="' + esc(d.name) + '" required></div>' +
+      '<div class="field"><label>المسمى الوظيفي</label><input name="title" value="' + esc(d.title || '') + '"></div></div>' +
+      '<div class="grid2"><div class="field"><label>القسم</label><select name="deptId">' + deptOpts + '</select></div>' +
+      '<div class="field"><label>النوع</label><select name="kind">' +
+      '<option value="real"' + (d.kind === 'real' ? ' selected' : '') + '>شخص حقيقي في الفريق</option>' +
+      '<option value="demo"' + (d.kind === 'demo' ? ' selected' : '') + '>شخصية تجريبية للعرض</option></select></div></div>' +
+      '<div class="field"><label>المسؤوليات (سطر لكل مسؤولية)</label><textarea name="responsibilities" rows="3">' + esc((d.responsibilities || []).join('\n')) + '</textarea></div>' +
+      '<fieldset class="handoff"><legend>الحساب والدخول</legend>' +
+      '<div class="grid2"><div class="field"><label>اسم المستخدم</label><input name="username" value="' + esc(u ? u.username : '') + '" placeholder="مثال: menna"></div>' +
+      '<div class="field"><label>الدور</label><select name="role">' + roleOpts + '</select></div></div>' +
+      '<div class="field"><label>' + (u ? 'كلمة سر جديدة (سيبه فاضي لو مش عايز تغيّرها)' : 'كلمة السر') + '</label><input name="password" type="text" autocomplete="new-password" placeholder="6 حروف على الأقل"></div>' +
+      '<p class="muted tiny">اللي بتكتبه هنا هو اللي هتسلّمه للشخص، وأول دخول هيطلب منه يغيّرها.</p></fieldset>' +
+      '<div class="row end"><button type="button" class="btn" data-act="close-modal">إلغاء</button><button type="submit" class="btn primary">حفظ</button>' +
+      (id && p && p.kind !== 'ai' ? '<button type="button" class="btn danger" data-act="del-person" data-id="' + id + '">حذف</button>' : '') + '</div></form>', true);
+  };
+
+  U.savePersonForm = async function (form) {
+    const id = form.getAttribute('data-id');
+    const f = new FormData(form);
+    const name = String(f.get('name') || '').trim();
+    if (!name) { U.toast('اكتب الاسم'); return; }
+    const val = {
+      name: name, title: String(f.get('title') || '').trim(), deptId: f.get('deptId'), kind: f.get('kind'),
+      responsibilities: String(f.get('responsibilities') || '').split('\n').map((x) => x.trim()).filter(Boolean)
+    };
+    const username = String(f.get('username') || '').trim().toLowerCase();
+    const role = String(f.get('role') || 'employee');
+    const password = String(f.get('password') || '');
+    let personId = id;
+    if (id) {
+      VO.mutate((state) => { const p = state.people.find((x) => x.id === id); if (p) Object.assign(p, val); }, 'عدّل بيانات «' + name + '»');
+    } else {
+      personId = VO.uid('p');
+      VO.mutate((state) => {
+        state.people.push(Object.assign({ id: personId, role: role === 'admin' ? 'owner' : 'member', status: 'available', projectIds: [], lastUpdate: { text: 'اتضاف للمقر', at: VO.todayISO() } }, val));
+      }, 'أضاف «' + name + '» للفريق');
+    }
+    U.closeModal(); U.render();
+    if (username) {
+      const r = await VO.userUpsert({ username: username, role: role, personId: personId, deptId: val.deptId, password: password, active: true });
+      if (r && r.ok) U.toast('اتحفظ الشخص والحساب');
+      else U.toast('الشخص اتحفظ، بس الحساب: ' + ((r && r.error) || 'مشكلة'));
+    } else {
+      U.toast('اتحفظ');
+    }
+    await VO.usersList(); U.render();
+  };
+
+  /* ---------- account actions ---------- */
+  function personOf(id) { return VO.q.person(id); }
+  function accountOf(personId) { return (VO.S.users || []).find((x) => x.person_id === personId); }
+
+  async function afterAccountChange(msg) {
+    await VO.usersList();
+    U.render();
+    U.toast(msg);
+  }
+
+  U.acctNew = function (personId) {
+    const p = personOf(personId) || {};
+    U.modal('<form data-form="acct" data-id="' + personId + '"><h3>إنشاء حساب لـ' + esc(p.name || '') + '</h3>' +
+      '<div class="field"><label>اسم المستخدم *</label><input name="username" required placeholder="حروف إنجليزي وأرقام"></div>' +
+      '<div class="field"><label>الدور</label><select name="role">' +
+      ['manager', 'employee', 'admin'].map((r) => '<option value="' + r + '"' + (r === 'manager' ? ' selected' : '') + '>' + esc(ROLE_LABEL[r]) + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label>كلمة السر *</label><input name="password" type="text" required placeholder="6 حروف على الأقل"></div>' +
+      '<div class="row end"><button type="button" class="btn" data-act="close-modal">إلغاء</button><button type="submit" class="btn primary">إنشاء</button></div></form>', true);
+  };
+
+  U.acctPw = function (personId) {
+    const p = personOf(personId) || {};
+    const u = accountOf(personId) || {};
+    U.modal('<form data-form="acctpw" data-id="' + personId + '"><h3>كلمة سر جديدة لـ' + esc(p.name || '') + '</h3>' +
+      '<p class="muted tiny">اسم المستخدم: ' + esc(u.username || '') + ' — سلّمها له بنفسك، وأول دخول هيطلب منه يغيّرها.</p>' +
+      '<div class="field"><label>كلمة السر الجديدة *</label><input name="password" type="text" required placeholder="6 حروف على الأقل"></div>' +
+      '<div class="row end"><button type="button" class="btn" data-act="close-modal">إلغاء</button><button type="submit" class="btn primary">تعيين</button></div></form>', true);
+  };
+
+  U.acctRole = function (personId) {
+    const p = personOf(personId) || {};
+    const u = accountOf(personId) || {};
+    U.modal('<form data-form="acctrole" data-id="' + personId + '"><h3>دور ' + esc(p.name || '') + '</h3>' +
+      '<div class="field"><label>الدور</label><select name="role">' +
+      ['admin', 'manager', 'employee'].map((r) => '<option value="' + r + '"' + (u.role === r ? ' selected' : '') + '>' + esc(ROLE_LABEL[r]) + '</option>').join('') + '</select></div>' +
+      '<p class="muted tiny">المدير العام بيشوف كل حاجة ويدير الحسابات. مدير القسم بيشوف قسمه هو. الموظف بيشوف مهامه هو.</p>' +
+      '<div class="row end"><button type="button" class="btn" data-act="close-modal">إلغاء</button><button type="submit" class="btn primary">حفظ</button></div></form>');
+  };
+
+  document.addEventListener('submit', async function (ev) {
+    const form = ev.target.closest('form[data-form]');
+    if (!form) return;
+    const kind = form.getAttribute('data-form');
+    if (['acct', 'acctpw', 'acctrole'].indexOf(kind) === -1) return;
+    ev.preventDefault();
+    const personId = form.getAttribute('data-id');
+    const f = new FormData(form);
+    const u = accountOf(personId) || {};
+    const p = personOf(personId) || {};
+    if (kind === 'acct' || kind === 'acctpw') {
+      const pw = String(f.get('password') || '');
+      if (pw.length < 6) { U.toast('كلمة السر لازم 6 حروف على الأقل'); return; }
+      const r = await VO.userUpsert({
+        username: kind === 'acct' ? String(f.get('username') || '').trim().toLowerCase() : u.username,
+        role: kind === 'acct' ? String(f.get('role') || 'employee') : u.role,
+        personId: personId, deptId: p.deptId, password: pw, active: true
+      });
+      U.closeModal();
+      if (r && r.ok) afterAccountChange('اتحفظت كلمة السر'); else U.toast((r && r.error) || 'مشكلة');
+      return;
+    }
+    if (kind === 'acctrole') {
+      const r = await VO.userUpsert({ username: u.username, role: String(f.get('role') || 'employee'), personId: personId, deptId: p.deptId, password: '', active: u.active !== false });
+      U.closeModal();
+      if (r && r.ok) afterAccountChange('الدور اتغيّر'); else U.toast((r && r.error) || 'مشكلة');
+    }
+  }, true);
+
+  /* ---------- extra click actions ---------- */
+  document.addEventListener('click', async function (ev) {
+    const el = ev.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    const id = el.getAttribute('data-id');
+    if (act === 'acct-new') { U.acctNew(id); }
+    else if (act === 'acct-pw') { U.acctPw(id); }
+    else if (act === 'acct-role') { U.acctRole(id); }
+    else if (act === 'acct-toggle') {
+      const u = accountOf(id); const p = personOf(id) || {};
+      if (!u) return;
+      const r = await VO.userUpsert({ username: u.username, role: u.role, personId: id, deptId: p.deptId, password: '', active: !u.active });
+      if (r && r.ok) afterAccountChange(u.active ? 'الحساب اتعطّل' : 'الحساب اتنشّط'); else U.toast((r && r.error) || 'مشكلة');
+    }
+    else if (act === 'acct-del') {
+      const u = accountOf(id);
+      if (!u) return;
+      if (!confirm('تحذف حساب «' + u.username + '»؟ الشخص هيفضل في المكتب من غير دخول.')) return;
+      const r = await VO.userDelete(u.username);
+      if (r && r.ok) afterAccountChange('الحساب اتمسح'); else U.toast((r && r.error) || 'مشكلة');
+    }
+    else if (act === 'ai-save') {
+      const nm = ($('#ai-name') || {}).value || '';
+      const auto = $('#ai-auto') ? $('#ai-auto').checked : true;
+      VO.mutate((state) => {
+        const p = state.people.find((x) => x.kind === 'ai');
+        if (p && nm.trim()) p.name = nm.trim();
+        state.office.aiAuto = auto;
+      }, 'عدّل بيانات الموظف الافتراضي');
+      U.render(); U.toast('اتحفظ');
+    }
+    else if (act === 'ai-run') {
+      const n = await VOAI.run(true);
+      U.toast(n ? ('اشتغل على ' + n + ' مهمة') : 'مفيش مهام جديدة عنده');
+    }
+  });
+
+  /* ---------- task / lead boards: real permission gating ---------- */
+  U.renderTasks = function () {
+    const tasks = U.visibleTasks();
+    const canAdd = U.isOwner() || U.isManager();
+    let h = '<div class="page-head"><div><h2>المهام</h2><p>' + tasks.length + ' مهمة · ' + tasks.filter((t) => t.status !== 'done').length + ' مفتوحة</p></div>' +
+      (canAdd ? '<button class="btn primary" data-act="new-task">+ مهمة جديدة</button>' : '') + '</div>';
+    h += '<div class="board">';
+    VO.STATUS_ORDER.forEach((s) => {
+      const list = tasks.filter((t) => t.status === s);
+      h += '<section class="bcol" style="--c:' + VO.STATUS[s].color + '"><h3>' + esc(VO.STATUS[s].label) + ' <b>' + list.length + '</b></h3>' +
+        (list.length ? list.map((t) => U.taskCard(t, { showOwner: true })).join('') : '<p class="empty">فاضي</p>') + '</section>';
+    });
+    h += '</div>';
+    $('#view-tasks').innerHTML = h;
+  };
+
+  U.renderLeads = function () {
+    const s = st();
+    if (!s.office.salesGoalOn) { $('#view-leads').innerHTML = '<p class="empty">سجل العملاء مقفول من الإعدادات.</p>'; return; }
+    const canEdit = U.isOwner();
+    let h = '<div class="page-head"><div><h2>العملاء المحتملون</h2><p>' + (s.leads || []).length + ' عميل</p></div>' +
+      (canEdit ? '<button class="btn primary" data-act="new-lead">+ عميل جديد</button>' : '') + '</div>';
+    h += '<div class="leads">';
+    (s.leads || []).forEach((l) => {
+      h += '<article class="lead"><header><b>' + esc(l.name) + '</b><span class="stage">' + esc(l.stage) + '</span></header>' +
+        (l.company ? '<p class="muted">' + esc(l.company) + '</p>' : '') +
+        '<dl><div><dt>آخر تواصل</dt><dd>' + esc(U.dateFmt(l.lastContact)) + '</dd></div>' +
+        '<div><dt>الإجراء الجاي</dt><dd>' + esc(l.nextAction || '—') + '</dd></div>' +
+        '<div><dt>موعده</dt><dd>' + esc(U.dateFmt(l.nextActionDate)) + '</dd></div>' +
+        (l.value ? '<div><dt>القيمة</dt><dd>' + esc(l.value) + '</dd></div>' : '') + '</dl>' +
+        (canEdit ? '<div class="row"><button class="btn sm" data-act="edit-lead" data-id="' + l.id + '">تعديل</button><button class="btn sm danger" data-act="del-lead" data-id="' + l.id + '">حذف</button></div>' : '') +
+        '</article>';
+    });
+    h += '</div>';
+    $('#view-leads').innerHTML = h;
+  };
+
+  /* an employee edits only status / note / handoff: lock the rest of the form */
+  document.addEventListener('click', function (ev) {
+    const el = ev.target.closest('[data-act="edit-task"]');
+    if (!el || U.isOwner() || U.isManager()) return;
+    setTimeout(function () {
+      const f = document.querySelector('form[data-form="task"]');
+      if (!f) return;
+      ['title', 'project', 'deptId', 'ownerId', 'dueDate', 'output'].forEach(function (n) {
+        const x = f.querySelector('[name="' + n + '"]');
+        if (x) { x.disabled = true; x.style.opacity = 0.55; }
+      });
+    }, 40);
+  }, true);
+
+  /* ---------- account menu + password change ---------- */
+  function openAccountMenu() {
+    const me = U.me() || {};
+    const rl = ROLE_LABEL[sess().role] || '';
+    U.modal('<div class="pick"><h3>حسابي</h3>' +
+      '<p>' + esc(me.name || sess().username) + ' — ' + esc(rl) + '<br><span class="muted tiny">اسم المستخدم: ' + esc(sess().username) + '</span></p>' +
+      '<div class="picks"><button class="btn" data-act="pw-open">تغيير كلمة السر</button>' +
+      '<button class="btn danger" data-act="do-logout">خروج</button></div></div>');
+  }
+
+  function openPasswordChange(forced) {
+    U.modal('<form data-form="chpw"><h3>كلمة سر جديدة</h3>' +
+      (forced ? '<p class="muted">لازم تغيّر كلمة السر قبل ما تبدأ.</p>' : '') +
+      '<div class="field"><label>كلمة السر الحالية</label><input name="old" type="password" autocomplete="current-password"></div>' +
+      '<div class="field"><label>كلمة السر الجديدة</label><input name="new" type="password" autocomplete="new-password"></div>' +
+      '<div class="field"><label>تأكيد كلمة السر</label><input name="new2" type="password" autocomplete="new-password"></div>' +
+      '<div class="row end"><button type="submit" class="btn primary">حفظ</button></div></form>');
+  }
+
+  document.addEventListener('submit', async function (ev) {
+    const form = ev.target.closest('form[data-form="chpw"]');
+    if (!form) return;
+    ev.preventDefault();
+    const f = new FormData(form);
+    const np = String(f.get('new') || '');
+    if (np !== String(f.get('new2') || '')) { U.toast('التأكيد مش مطابق'); return; }
+    const r = await VO.changePassword(String(f.get('old') || ''), np);
+    if (r && r.ok) { U.closeModal(); U.toast('كلمة السر اتغيّرت'); }
+    else U.toast((r && r.error) || 'مشكلة');
+  }, true);
+
+  document.addEventListener('click', function (ev) {
+    const t = ev.target;
+    if (t.closest('#btnWho')) {
+      ev.stopPropagation(); ev.preventDefault();
+      openAccountMenu();
+      return;
+    }
+    const el = t.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    if (act === 'pw-open') { openPasswordChange(false); }
+    if (act === 'do-logout') { VO.logout().then(() => location.reload()); }
+  }, true);
+
+  /* ---------- login gate ---------- */
+  const GATE_CSS = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;' +
+    'background:radial-gradient(1200px 600px at 70% -10%,#1c2f4d 0%,#0d1726 60%,#0a121d 100%);padding:20px;overflow:auto;';
+
+  function gateShell(inner) {
+    return '<div id="gate" style="' + GATE_CSS + '"><div style="width:100%;max-width:420px;background:#111d2e;border:1px solid #22364f;' +
+      'border-radius:18px;padding:26px 22px;color:#e8eef7;box-shadow:0 24px 60px rgba(0,0,0,.45);font-family:inherit">' +
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="background:#c9a227;color:#0d1726;font-weight:800;' +
+      'padding:6px 10px;border-radius:8px;letter-spacing:1px">IDEA</span><b style="font-size:17px">مقر أيديا الافتراضي</b></div>' + inner + '</div></div>';
+  }
+
+  function field(label, name, type, extra) {
+    return '<label style="display:block;margin-bottom:12px"><span style="display:block;font-size:13px;color:#9fb3cc;margin-bottom:6px">' + label + '</span>' +
+      '<input name="' + name + '" type="' + type + '" ' + (extra || '') + ' style="width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2a405c;' +
+      'background:#0d1726;color:#e8eef7;font-size:15px;box-sizing:border-box"></label>';
+  }
+
+  function showGate(setup) {
+    document.body.style.overflow = 'hidden';
+    const inner = setup
+      ? '<p style="font-size:13px;color:#9fb3cc;line-height:1.6;margin:0 0 16px">أول مرة على المقر. اعمل حساب المدير العام — ده الحساب اللي هيدير الفريق والحسابات.</p>' +
+        '<form id="setupForm">' + field('اسم المستخدم', 'u', 'text', 'autocomplete="username" required placeholder="karim"') +
+        field('كلمة السر', 'p', 'password', 'autocomplete="new-password" required placeholder="6 حروف على الأقل"') +
+        field('تأكيد كلمة السر', 'p2', 'password', 'autocomplete="new-password" required') +
+        '<div id="gateErr" style="color:#ff8a8a;font-size:13px;min-height:18px;margin-bottom:8px"></div>' +
+        '<button type="submit" style="width:100%;padding:12px;border-radius:10px;border:0;background:#c9a227;color:#0d1726;font-weight:800;font-size:15px">إنشاء الحساب والدخول</button></form>'
+      : '<p style="font-size:13px;color:#9fb3cc;line-height:1.6;margin:0 0 16px">ادخل باسم المستخدم وكلمة السر اللي اتبعتوا لك.</p>' +
+        '<form id="loginForm">' + field('اسم المستخدم', 'u', 'text', 'autocomplete="username" required') +
+        field('كلمة السر', 'p', 'password', 'autocomplete="current-password" required') +
+        '<div id="gateErr" style="color:#ff8a8a;font-size:13px;min-height:18px;margin-bottom:8px"></div>' +
+        '<button type="submit" style="width:100%;padding:12px;border-radius:10px;border:0;background:#c9a227;color:#0d1726;font-weight:800;font-size:15px">دخول</button></form>';
+    const host = document.createElement('div');
+    host.innerHTML = gateShell(inner);
+    document.body.appendChild(host.firstChild);
+    const err = document.getElementById('gateErr');
+    const f = document.getElementById(setup ? 'setupForm' : 'loginForm');
+    f.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      const fd = new FormData(f);
+      const u = String(fd.get('u') || '').trim();
+      const pw = String(fd.get('p') || '');
+      err.textContent = '';
+      f.querySelector('button').disabled = true;
+      f.querySelector('button').textContent = 'لحظة…';
+      let r;
+      if (setup) {
+        if (pw !== String(fd.get('p2') || '')) { err.textContent = 'التأكيد مش مطابق'; f.querySelector('button').disabled = false; f.querySelector('button').textContent = 'إنشاء الحساب والدخول'; return; }
+        r = await VO.bootstrap(u, pw).catch((e) => ({ ok: false, error: String(e.message || e) }));
+      } else {
+        r = await VO.login(u, pw).catch((e) => ({ ok: false, error: String(e.message || e) }));
+      }
+      if (!r || !r.ok) {
+        err.textContent = (r && r.error) || 'مشكلة في الدخول';
+        f.querySelector('button').disabled = false;
+        f.querySelector('button').textContent = setup ? 'إنشاء الحساب والدخول' : 'دخول';
+        return;
+      }
+      const g = document.getElementById('gate');
+      if (g) g.remove();
+      document.body.style.overflow = '';
+      await bootApp();
+    });
+  }
+
+  async function bootApp() {
+    await U.boot();
+    if (VO.S.session && VO.S.session.mustChange) openPasswordChange(true);
+    VOAI.autoStart();
+  }
+
+  window.VOAUTH = {
+    start: async function () {
+      let ok = false;
+      try { ok = await VO.resume(); } catch (e) { ok = false; }
+      if (ok) { await bootApp(); return; }
+      let setup = false;
+      try { const s = await VO.setupState(); setup = !!(s && s.needs_setup && s.setup_open); } catch (e) {}
+      showGate(setup);
+    },
+    openPasswordChange: openPasswordChange
+  };
+
+  /* ================= virtual employee engine ================= */
+  const VOAI = window.VOAI = {};
+  const fmt = (d) => (d || '').split('-').reverse().join('/');
+
+  function projTasks(state, projectId) {
+    return (state.tasks || []).filter((t) => !projectId || t.project === projectId);
+  }
+  function who(state, id) { const p = (state.people || []).find((x) => x.id === id); return p ? p.name : 'بدون مسؤول'; }
+  function daysLate(d) {
+    if (!d) return 0;
+    const a = new Date(d + 'T00:00:00'); const b = new Date(VO.todayISO() + 'T00:00:00');
+    return Math.round((b - a) / 86400000);
+  }
+
+  const SERVICE_LINES = [
+    'تنظيم وإدارة المؤتمر (فريق تشغيل)', 'قاعة العرض والمسرح', 'صوت وإضاءة', 'شاشات LED',
+    'بث مباشر للجلسات', 'استوديو تصوير', 'ترجمة فورية (سماعات)', 'تسجيل الجلسات',
+    'كشك تسجيل QR والباركود', 'طباعة وتغليف المطبوعات', 'شهادات حضور', 'تغذية وضيافة',
+    'تصوير فوتوغرافي', 'مونتاج فيديو نهائي'
+  ];
+
+  function detectKind(t) {
+    const s = ((t.title || '') + ' ' + (t.output || '') + ' ' + (t.notes || '')).toLowerCase();
+    if (/ملخص|تقرير|موقف|حالة|مراجعة حالة|تجميع/.test(s)) return 'summary';
+    if (/عرض سعر|تكلفة|ميزانية|فاتورة|جدول|أسعار/.test(s)) return 'table';
+    if (/قايمة|قائمة|تحقق|تشيك|خطة|خطوات|إجراءات/.test(s)) return 'checklist';
+    if (/متابعة|تذكير|عملاء|تواصل|متابعات/.test(s)) return 'followup';
+    if (/ايميل|إيميل|رسالة|إعلان|بوست|محتوى|بروفايل|مسودة|نص|خطاب/.test(s)) return 'draft';
+    return 'memo';
+  }
+
+  function genSummary(t, state) {
+    const projectId = t.project;
+    const list = projTasks(state, projectId);
+    const open = list.filter((x) => x.status !== 'done');
+    const over = open.filter((x) => x.dueDate && x.dueDate < VO.todayISO());
+    const review = open.filter((x) => x.status === 'review' || x.awaitingOwner);
+    const byPerson = {};
+    open.forEach((x) => { byPerson[x.ownerId] = (byPerson[x.ownerId] || 0) + 1; });
+    const load = Object.keys(byPerson).map((k) => who(state, k) + ': ' + byPerson[k] + ' مهمة مفتوحة');
+    return {
+      kind: 'summary',
+      title: 'تقرير حالة' + (projectId ? ' — ' + VO.q.projectName(projectId) : ' للمكتب'),
+      sections: [
+        { h: 'الملخص', p: 'المشروع فيه ' + list.length + ' مهمة، منهم ' + open.length + ' مفتوحة و' + (list.length - open.length) + ' مكتملة. المتأخر ' + over.length + '، والمستني مراجعة ' + review.length + '.' },
+        { h: 'المتأخر', items: over.length ? over.map((x) => '«' + x.title + '» — ' + who(state, x.ownerId) + ' — متأخر ' + daysLate(x.dueDate) + ' يوم') : ['مفيش متأخرات'] },
+        { h: 'مستني قرار', items: review.length ? review.map((x) => '«' + x.title + '» — ' + who(state, x.ownerId)) : ['مفيش حاجة مستنية قرار'] },
+        { h: 'توزيع الشغل', items: load.length ? load : ['مفيش مهام مفتوحة'] },
+        { h: 'اللي محتاج منك', items: over.length ? ['تحديد موعد جديد للمتأخرات أو سحبها', 'قرار في اللي مستني مراجعة'] : ['مفيش حاجة عاجلة'] }
+      ],
+      limits: 'الأرقام دي من بيانات المقر نفسها لحظة التنفيذ — لو حد عدّل بعدها، شغّلها تاني.'
+    };
+  }
+
+  function genTable(t, state) {
+    const rows = SERVICE_LINES.map((s) => [s, '[ ]', '[ ]', '[ ]', '']);
+    rows.push(['الإجمالي', '', '', '[ ]', '']);
+    return {
+      kind: 'table',
+      title: 'جدول بنود' + (t.project ? ' — ' + VO.q.projectName(t.project) : ''),
+      sections: [
+        { h: 'البنود', p: 'البنود دي مقترحة على شغل أيديا المعتاد. الأسعار والكميات فاضية عن قصد — التسعير عندك إنت أو عند المحاسب علي.', rows: rows, cols: ['البند', 'الكمية', 'سعر الوحدة', 'الإجمالي', 'ملاحظات'] },
+        { h: 'شروط مقترحة', items: ['مقدم [ ]% عند التوقيع', 'الباقي قبل يوم الحدث بـ[ ] يوم', 'أي بند إضافي بعد الاعتماد بيتسعّر لوحده', 'الأسعار سارية [ ] يوم'] },
+        { h: 'اللي محتاج منك', items: ['الكميات', 'أسعار الوحدة', 'اسم العميل وتاريخ الحدث'] }
+      ],
+      limits: 'سند مش بيعرف أسعار. الجدول هيكل جاهز، والأرقام لازم تتكتب.'
+    };
+  }
+
+  function genChecklist(t, state) {
+    const s = ((t.title || '') + ' ' + (t.output || '')).toLowerCase();
+    const base = ['تأكيد الموعد والمكان مع العميل', 'قايمة الأجهزة والمعدات المطلوبة', 'توزيع المهام على الفنيين قبل اليوم', 'تجربة كاملة قبل الحدث بـ24 ساعة', 'خطة بديلة (باك أب) لكل جهاز أساسي', 'أرقام تواصل الطوارئ'];
+    if (/بث|استوديو|كاميرا/.test(s)) base.push('اختبار سرعة النت وخط البث الاحتياطي', 'تشييك الكاميرات والصوت والتسجيل', 'نسخة تسجيل احتياطية');
+    if (/تسجيل|كشك|باركود|حضور/.test(s)) base.push('تجربة كشك التسجيل على موبايل', 'طباعة أكواد احتياطية', 'شخص مسؤول عن الكشك طول اليوم');
+    if (/شهاد|طباع/.test(s)) base.push('مراجعة البيانات على الشهادة', 'تجربة طباعة عينة', 'عدد نسخ احتياطي');
+    if (/مؤتمر|قاعة|مسرح/.test(s)) base.push('توزيع المقاعد واللافتات', 'تأكيد الضيافة والقهوة', 'تأكيد المتحدثين وأوقاتهم');
+    return {
+      kind: 'checklist',
+      title: 'قايمة تحقق — ' + (t.title || ''),
+      sections: [
+        { h: 'الخطوات', items: base.map((x, i) => (i + 1) + '. ' + x) },
+        { h: 'المسؤول المقترح', items: [who(state, t.ownerId === aiId() ? 'p-hamido' : t.ownerId) + ' (مسؤول المهمة)', 'كريم طه (اعتماد)', 'المحاسب علي (أي مصروف)'] },
+        { h: 'اللي محتاج منك', items: ['تأكيد الموعد النهائي', 'ميزانية المصروفات'] }
+      ],
+      limits: 'القايمة تشغيلية عامة على شغل المؤتمرات — عدّلها على الحدث نفسه.'
+    };
+  }
+
+  function genFollowup(t, state) {
+    const today = VO.todayISO();
+    const leads = (state.leads || []).filter((l) => l.nextActionDate && l.nextActionDate <= VO.dayOffset(3) && l.stage !== 'مقفول');
+    const over = (state.tasks || []).filter((x) => x.status !== 'done' && x.dueDate && x.dueDate < today);
+    const items = [];
+    leads.forEach((l) => items.push('«' + l.name + '» — ' + (l.company || '') + ' — ' + (l.nextAction || 'متابعة') + ' — الموعد ' + fmt(l.nextActionDate) + (l.nextActionDate < today ? ' (فات)' : '')));
+    const tasks = over.slice(0, 8).map((x) => 'مهمة «' + x.title + '» — ' + who(state, x.ownerId) + ' — متأخرة ' + daysLate(x.dueDate) + ' يوم');
+    return {
+      kind: 'followup',
+      title: 'قايمة متابعات — ' + fmt(today),
+      needsApproval: true,
+      sections: [
+        { h: 'عملاء محتاجين متابعة', items: items.length ? items : ['مفيش عملاء مستحقين خلال 3 أيام'] },
+        { h: 'مهام متأخرة', items: tasks.length ? tasks : ['مفيش مهام متأخرة'] },
+        { h: 'مسودة رسالة متابعة', p: 'السلام عليكم [الاسم]،\nبنطمن عليك وبنتابع معاك بخصوص [الموضوع]. لو تحب نبعت التفاصيل النهائية أو نحدد مكالمة قصيرة، قول لنا الوقت المناسب.\nشكرًا،\nIDEA' },
+        { h: 'اللي محتاج منك', items: ['لو عايز تبعتها: قولي وأنا أجهّز النسخة النهائية للاسم والموضوع', 'الموافقة على الإرسال من بره التطبيق'] }
+      ],
+      limits: 'سند مش بيبعت أي رسالة. المسودة دي بس، والإرسال قرارك.'
+    };
+  }
+
+  function genDraft(t, state) {
+    const proj = t.project ? VO.q.projectName(t.project) : '';
+    const owner = who(state, t.ownerId);
+    const out = t.output || 'المخرج المطلوب';
+    return {
+      kind: 'draft',
+      title: 'مسودة — ' + (t.title || ''),
+      needsApproval: true,
+      sections: [
+        { h: 'المسودة', p: 'الموضوع: ' + (t.title || '') + (proj ? ' — ' + proj : '') + '\n\nالسلام عليكم [الاسم]،\n\n' +
+          'بنكتبلك بخصوص ' + (t.title || 'الموضوع') + '. ' + (t.notes ? t.notes + '\n\n' : '') +
+          'اللي بنشتغل عليه:\n- ' + (out) + '\n- [نقطة تانية]\n- [نقطة تالتة]\n\n' +
+          'لو محتاج أي تفاصيل إضافية أو تعديل، قول لنا ونظبطها.\n\nشكرًا،\nIDEA — ' + (state.office.tagline || '') },
+        { h: 'ملاحظات على المسودة', items: ['الاسم والموضوع بين قوسين محتاجين تعبئة', 'المسودة عامة عن قصد — مش بتدّعي تفاصيل مش موجودة في المقر', 'المسؤول عن المهمة: ' + owner] },
+        { h: 'اللي محتاج منك', items: ['اسم الشخص والموضوع', 'موافقتك على الإرسال'] }
+      ],
+      limits: 'سند مش بيبعت بريد ولا رسايل. النسخة دي مسودة للاعتماد.'
+    };
+  }
+
+  function genMemo(t, state) {
+    const owner = who(state, t.ownerId);
+    const proj = t.project ? VO.q.projectName(t.project) : 'شغل داخلي';
+    return {
+      kind: 'memo',
+      title: 'مذكرة تنفيذ — ' + (t.title || ''),
+      sections: [
+        { h: 'المهمة', p: (t.title || '') + '\nالمشروع: ' + proj + '\nالمخرج المطلوب: ' + (t.output || 'مش محدد') + '\nالموعد: ' + (t.dueDate ? fmt(t.dueDate) : 'مش محدد') + '\nالمسؤول: ' + owner },
+        { h: 'خطوات مقترحة', items: ['تثبيت المخرج النهائي والموعد مع صاحب المهمة', 'تجميع اللي موجود من بيانات ومرفقات', 'تنفيذ النسخة الأولى', 'مراجعة داخلية سريعة', 'تسليم المخرج واعتماده'] },
+        { h: 'اللي محتاج منك', items: ['أي بيانات ناقصة عن المهمة', 'الاعتماد بعد المراجعة'] }
+      ],
+      limits: 'المذكرة من بيانات المهمة نفسها — مش بتضيف معلومات مش متسجلة.'
+    };
+  }
+
+  function generate(t, state) {
+    const k = detectKind(t);
+    let d;
+    if (k === 'summary') d = genSummary(t, state);
+    else if (k === 'table') d = genTable(t, state);
+    else if (k === 'checklist') d = genChecklist(t, state);
+    else if (k === 'followup') d = genFollowup(t, state);
+    else if (k === 'draft') d = genDraft(t, state);
+    else d = genMemo(t, state);
+    d.at = VO.nowISO();
+    d.by = aiId();
+    d.needsApproval = !!d.needsApproval;
+    return d;
+  }
+
+  VOAI.generate = generate;
+
+  VOAI.run = async function (announce) {
+    const s = VO.S.state;
+    if (!s || VO.S.aiRunning) return 0;
+    const ai = VO.q.ai();
+    if (!ai) return 0;
+    const pending = (s.tasks || []).filter((t) => t.ownerId === ai.id && t.status !== 'done' && !t.deliverable);
+    if (!pending.length) { if (announce) U.toast('مفيش مهام جديدة عنده'); return 0; }
+    VO.S.aiRunning = true;
+    try {
+      for (const t of pending) {
+        const d = generate(t, s);
+        VO.mutate((state) => {
+          const tt = state.tasks.find((x) => x.id === t.id);
+          if (!tt) return;
+          const from = tt.status;
+          tt.deliverable = d;
+          tt.status = 'review';
+          tt.awaitingOwner = true;
+          tt.updatedAt = VO.todayISO();
+          tt.history = tt.history || [];
+          tt.history.push({
+            at: VO.nowISO(), by: ai.id, fromStatus: from, toStatus: 'review',
+            fromDeptId: tt.deptId, toDeptId: tt.deptId,
+            note: 'سلّم: ' + d.title + (d.needsApproval ? ' — فيه جزء خارجي مستني موافقة' : ''),
+            nextOwnerId: state.office.ownerId || ''
+          });
+          const p = state.people.find((x) => x.id === ai.id);
+          if (p) p.lastUpdate = { text: 'سلّم «' + d.title + '» — مستني مراجعتك', at: VO.todayISO() };
+        }, 'الموظف الافتراضي سلّم «' + t.title + '»', ai.id);
+      }
+    } finally {
+      VO.S.aiRunning = false;
+    }
+    if (announce) U.render();
+    return pending.length;
+  };
+
+  VOAI.autoStart = function () {
+    setTimeout(async function () {
+      const s = VO.S.state;
+      if (!s || s.office.aiAuto === false) return;
+      const ai = VO.q.ai();
+      if (!ai) return;
+      const pending = (s.tasks || []).filter((t) => t.ownerId === ai.id && t.status !== 'done' && !t.deliverable);
+      if (!pending.length) return;
+      const n = await VOAI.run(false);
+      if (n) { U.render(); U.toast(ai.name + ' خلّص ' + n + ' مهمة — افتح كارت المهمة تشوف التسليم'); }
+    }, 1800);
+  };
+})();
+
+</script>
+<script>window.VOAUTH.start();</script>
 </body>
 </html>
