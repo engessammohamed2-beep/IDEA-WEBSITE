@@ -2535,6 +2535,17 @@ main { padding: 0; }
     }, 40);
   }, true);
 
+  /* wipe the sample tasks (people are all real now) */
+  document.addEventListener('click', function (ev) {
+    const el = ev.target.closest('[data-act="clear-demo"]');
+    if (!el) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    if (!confirm('امسح المهام التجريبية؟ المهام الحقيقية مش هتتأثر.')) return;
+    VO.mutate(function (state) { state.tasks = state.tasks.filter(function (t) { return !t.demo; }); }, 'مسح المهام التجريبية');
+    U.render(); U.toast('المهام التجريبية اتمسحت');
+  }, true);
+
   /* ---------- account menu + password change ---------- */
   function openAccountMenu() {
     const me = U.me() || {};
@@ -2646,6 +2657,9 @@ main { padding: 0; }
 
   async function bootApp() {
     await U.boot();
+    if (VO.S.session && VO.S.session.role === 'admin') {
+      try { await VO.usersList(); U.render(); } catch (e) {}
+    }
     if (VO.S.session && VO.S.session.mustChange) openPasswordChange(true);
     VOAI.autoStart();
   }
