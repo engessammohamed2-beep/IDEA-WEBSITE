@@ -939,7 +939,7 @@ main { padding: 0; }
   const M = {
     scene: null, camera: null, renderer: null, raycaster: null, pointer: null,
     labelsEl: null, canvas: null, root: null, pickables: [], labels: [],
-    cam: { az: 0.30, polar: 0.95, radius: 38, target: null },
+    cam: { az: 0.30, polar: 0.88, radius: 29, target: null },
     target: null, cur: null, anim: 0, hover: null, selected: null,
     onPick: null, ready: false, dirty: true
   };
@@ -1095,7 +1095,7 @@ main { padding: 0; }
     edge.position.set(p.x, 0.04, p.z);
     M.dyn.add(edge);
 
-    addLabel(d.name, new THREE.Vector3(p.x, 0.22, p.z + h / 2 + 0.55), 'dept-label',
+    addLabel(d.name, new THREE.Vector3(p.x, 0.22, p.z + h / 2 + 1.0), 'dept-label',
       () => M.onPick && M.onPick('dept', d.id), people.length ? people.length + ' شخص' : '');
   }
 
@@ -1147,7 +1147,7 @@ main { padding: 0; }
       tag.position.y = 1.9; g.add(tag);
     }
 
-    g.scale.set(1.3, 1.3, 1.3);
+    g.scale.set(1.55, 1.55, 1.55);
     g.position.set(x, 0, z);
     g.userData = { type: 'person', id: p.id };
     g.traverse((o) => { o.userData = { type: 'person', id: p.id }; });
@@ -1155,7 +1155,7 @@ main { padding: 0; }
     M.pickables.push(g);
 
     const statusTxt = (window.VO && VO.AVAIL[p.status] ? VO.AVAIL[p.status].label : '');
-    addLabel(p.name, new THREE.Vector3(x, 2.45, z), 'person-label ' + (p.status || ''),
+    addLabel(p.name, new THREE.Vector3(x, 2.9, z), 'person-label ' + (p.status || ''),
       () => M.onPick && M.onPick('person', p.id), statusTxt);
     return g;
   }
@@ -1209,7 +1209,7 @@ main { padding: 0; }
         const col = i % Math.max(cols, 1);
         const row = Math.floor(i / Math.max(cols, 1));
         const ox = (col - (cols - 1) / 2) * 2.9;
-        const oz = row * 2.6 - 0.6;
+        const oz = row * 2.6 - 1.7;
         const ax = p.x + ox, az = p.z + oz;
         if (d.kind !== 'meeting') M.dyn.add(makeDesk(ax, az - 0.9, Math.PI));
         makeAvatar(pp, d, ax, az);
@@ -1251,7 +1251,7 @@ main { padding: 0; }
 
   function resetView() {
     M.target.set(0, 0, -0.5);
-    M.cam = { az: 0.30, polar: 0.95, radius: 38, target: null };
+    M.cam = { az: 0.30, polar: 0.88, radius: 29, target: null };
     M.dirty = true;
   }
 
