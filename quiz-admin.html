@@ -321,7 +321,7 @@
         <div id="team-leaderboard-box" style="margin-bottom:6px"></div>
 
         <h3 style="margin-top:22px">تصدير النتائج</h3>
-        <button class="mini-btn" onclick="exportExcel()">تحميل Excel</button>
+        <button class="mini-btn" onclick="exportExcel(this)">تحميل Excel</button>
       </div>
     </div>
   </div>
@@ -331,7 +331,23 @@
 <script src="js/supabase-init.js"></script>
 <script src="js/qrcode-lib.js"></script>
 <script src="js/qr.js"></script>
-<script src="js/xlsx.full.min.js"></script>
+<script>
+/* xlsx.full.min.js is ~880KB and only ever needed for the Excel export button,
+   so it's loaded on demand instead of on every page load/refresh. */
+var _xlsxLoad=null;
+function loadXlsx(){
+  if(window.XLSX)return Promise.resolve();
+  if(_xlsxLoad)return _xlsxLoad;
+  _xlsxLoad=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='js/xlsx.full.min.js';
+    s.onload=function(){res();};
+    s.onerror=function(){_xlsxLoad=null;rej(new Error('load failed'));};
+    document.head.appendChild(s);
+  });
+  return _xlsxLoad;
+}
+</script>
 <script>
 var $=function(i){return document.getElementById(i);};
 function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1124,7 +1140,17 @@ async function spinWheel(){
   });
 }
 
-async function exportExcel(){
+async function exportExcel(btn){
+  var old=btn&&btn.textContent;
+  try{
+    if(btn){btn.disabled=true;btn.textContent='بيحمّل...';}
+    await loadXlsx();
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent=old;}
+    alert('مش قادر أحمّل مكتبة الإكسيل دلوقتي، جرب تاني.');
+    return;
+  }
+  if(btn){btn.disabled=false;btn.textContent=old;}
   var parts=await fetchPaged('quiz_participants','id,name,phone,specialty,email,team_id','id');
   var teams=(await sb.from('quiz_teams').select('id,name').eq('session_id',SESS.id)).data||[];
   var d=await getRankData(true);
