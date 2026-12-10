@@ -757,7 +757,15 @@ async function restartSession(){
 }
 
 var _autoFiredFor=null;
+var _runTickBusy=false;
 async function runTick(){
+  /* Guard against overlapping polls: on a slow/congested connection (common at a
+     live event with many phones on the same network) these queries can take
+     longer than the 3s poll interval, so without this a new round stacks on top
+     of the still-pending one every tick, piling up concurrent traffic. */
+  if(_runTickBusy)return;
+  _runTickBusy=true;
+  try{
   if(!SESS)return;
   var r=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();
   if(r.error||!r.data)return;SESS=r.data;
@@ -796,6 +804,9 @@ async function runTick(){
   }
   $('run-current').innerHTML=html;
   renderPerfect();
+  }finally{
+    _runTickBusy=false;
+  }
 }
 function tot_open(a){return a.length;}
 

@@ -109,14 +109,24 @@ async function boot(){
   POLL=setInterval(tick,3000);
 }
 
+var _tickBusy=false;
 async function tick(){
-  var r=await sb.rpc('host_get_state',{p_session:SID,p_token:TOKEN});
-  if(r.error){return;}
-  if(r.data.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
-  ST=r.data;
-  applyLangDir();
-  applyHostBg();
-  render();
+  /* Guard against overlapping polls: on a slow/congested connection an RPC can
+     take longer than the 3s poll interval, so without this a new request stacks
+     on top of the still-pending one every tick. */
+  if(_tickBusy)return;
+  _tickBusy=true;
+  try{
+    var r=await sb.rpc('host_get_state',{p_session:SID,p_token:TOKEN});
+    if(r.error){return;}
+    if(r.data.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
+    ST=r.data;
+    applyLangDir();
+    applyHostBg();
+    render();
+  }finally{
+    _tickBusy=false;
+  }
 }
 function applyHostBg(){
   var bg=$('bgLayer');if(!bg||!ST)return;
