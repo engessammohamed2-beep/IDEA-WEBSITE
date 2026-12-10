@@ -216,6 +216,23 @@ function renderForm(){
   $('app').innerHTML=html;
 }
 
+/* Retries an RPC a couple of times on a genuine network/transport failure
+   (never on an application-level error like "already_answered" or
+   "registration_closed" - those are correct answers, not glitches) with a
+   short backoff. Used for one-shot actions where losing the call matters
+   (registering, submitting an answer) - a dropped connection in a crowded
+   venue shouldn't cost someone their registration or their answer. */
+async function rpcRetry(fn,params,tries){
+  tries=tries||3;
+  var r;
+  for(var i=0;i<tries;i++){
+    r=await sb.rpc(fn,params);
+    if(!r.error)return r;
+    if(i<tries-1)await new Promise(function(res){setTimeout(res,400*(i+1));});
+  }
+  return r;
+}
+
 window.submitReg=async function(){
   var fields=(SESSION.participant_fields||[]);
   var data={};
@@ -225,7 +242,7 @@ window.submitReg=async function(){
     if(f.required&&!data[f.key]){$('regErr').textContent=T('pleaseFill')+fieldLabel(f);return;}
   }
   $('regErr').textContent='';
-  var r=await sb.rpc('register_quiz_participant',{p_session:SESSION.id,p_device:DEVICE,p_data:data,p_team_slug:TEAM_SLUG});
+  var r=await rpcRetry('register_quiz_participant',{p_session:SESSION.id,p_device:DEVICE,p_data:data,p_team_slug:TEAM_SLUG});
   if(r.error||!r.data||r.data.error){
     $('regErr').textContent=(r.data&&r.data.error==='registration_closed')?T('registrationClosed'):T('genericError');
     return;
@@ -335,12 +352,12 @@ function renderQuestion(st,q){
 window.pickOpt=async function(id){
   if(ANSWERED_LOCAL)return;ANSWERED_LOCAL=true;PICK=id;
   var t0=window.__qStart||Date.now();
-  var r=await sb.rpc('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:id,p_text:null,p_ms:Date.now()-t0});
+  var r=await rpcRetry('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:id,p_text:null,p_ms:Date.now()-t0});
   tick();
 };
 window.sendOpen=async function(){
   var v=($('openAns')||{}).value||'';if(!v.trim())return;
-  var r=await sb.rpc('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:null,p_text:v.trim(),p_ms:0});
+  var r=await rpcRetry('submit_quiz_answer',{p_session:SESSION.id,p_device:DEVICE,p_question:LAST_QID,p_option:null,p_text:v.trim(),p_ms:0});
   tick();
 };
 
