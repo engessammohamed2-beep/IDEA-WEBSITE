@@ -184,6 +184,10 @@ window.ctDelSelected=async function(){var ids=Object.keys(SEL).filter(function(k
   if(!confirm('Delete '+ids.length+' selected contact(s) from the doctors database? This cannot be undone.'))return;
   var r=await sb.from('reg_contacts').delete().in('id',ids);if(r.error)return say(r.error.message,true);
   ids.forEach(function(id){delete SEL[id];});say('تم مسح '+ids.length+' - Deleted '+ids.length);selN();ctLoad();};
+window.ctSetTitleSelected=async function(){var ids=Object.keys(SEL).filter(function(k){return SEL[k];});if(!ids.length)return say('اختار جهة اتصال واحدة على الأقل - Select at least one contact first',true);
+  var v=$('ct-bulk-title').value;
+  var r=await sb.from('reg_contacts').update({title:v}).in('id',ids);if(r.error)return say(r.error.message,true);
+  say('تم تحديث التيتل لـ '+ids.length+' - Title set for '+ids.length);ctLoad();};
 window.ctCopyEmails=function(){var e=filt().map(function(x){return x.email;}).filter(Boolean);if(!e.length)return say('No emails in this list',true);var t=e.join(', ');var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();say('Copied '+e.length+' emails - paste them in BCC');};
 window.ctExport=function(){var L=filt();var rows=L.map(function(x){return {Title:x.title,Name:x.name,Email:x.email,Phone:x.phone,Country:x.country,Organization:x.organization,Notes:x.notes,Message:msgFor(x)};});if(!rows.length)return say('Nothing to export',true);var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Contacts');XLSX.writeFile(wb,'contacts-invitations.xlsx');};
 window.ctTemplate=function(){var f=document.createElement('a');var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Title','Name','Email','Phone','Country','Organization','Category','Notes'],['Dr.','Ahmed Ali','ahmed@example.com','01012345678','Egypt','Cairo University','Faculty','']]),'Contacts');XLSX.writeFile(wb,'contacts-template.xlsx');};
