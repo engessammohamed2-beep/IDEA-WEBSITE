@@ -232,6 +232,7 @@ window.qrToggle=function(){if($('rg-badge_show_qr').checked)BPK='qr';else if(BPK
 function pname(id){var p=PKS.filter(function(x){return x.id===id;})[0];return p?(p.name_en||p.name_ar):'';}
 function renderRegs(){
   var list=filtered();
+  var selHead=$('rg-sel-head');if(selHead){selHead.checked=false;selHead.indeterminate=false;}
   var c={confirmed:0,waitlist:0,cancelled:0,attended:0,walkin:0,paid:0,arr:0};REGS.forEach(function(x){c[x.status]++;if(x.arrived_at&&x.status==='confirmed')c.arr++;if(x.source==='walkin')c.walkin++;if(x.payment_status==='paid')c.paid++;});
   $('rg-stats').textContent='Total '+REGS.length+' · Confirmed '+c.confirmed+' · Attended '+c.attended+' · Waitlist '+c.waitlist+' · Cancelled '+c.cancelled+' · Walk-in '+c.walkin+' · Paid '+c.paid;
   newCountries();
@@ -239,18 +240,26 @@ function renderRegs(){
   $('rg-counter').innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline"><b style="font-size:1.15rem">Attended '+c.attended+' of '+tot+' ('+pc+'%) - حضر '+c.attended+' من '+tot+'</b><span style="color:#B77900">Arrived, waiting tag - وصلوا ومستنيين: '+c.arr+'</span><span style="color:#C0392B">Not yet - لسه ما حضروش: '+(c.confirmed-c.arr)+'</span><span>Walk-in - تسجيل في المكان: '+c.walkin+'</span></div><div style="height:8px;background:#eee;border-radius:4px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:#22C55E;transition:width .4s"></div></div>';
   var ST=['confirmed','waitlist','cancelled','attended'],PY=['unpaid','paid','free'],PM=['','cash','card','instapay','other'],TT=['','Dr.','Prof.','Mr.','Ms.','Mrs.'];
   function sel(arr,val,fn){return '<select onchange="'+fn+'">'+arr.map(function(s){return '<option value="'+s+'"'+(s===val?' selected':'')+'>'+(s||'—')+'</option>';}).join('')+'</select>';}
-  $('rg-tbody').innerHTML=list.map(function(x){var id="'"+x.id+"'";return '<tr><td dir="ltr" style="font-size:.82rem;word-break:keep-all"><b>'+h(x.code)+'</b></td>'+
+  $('rg-tbody').innerHTML=list.map(function(x){var id="'"+x.id+"'";return '<tr><td class="pm-edit"><input type="checkbox" class="rg-sel" value="'+h(x.id)+'" onchange="rgSelSync()"></td><td dir="ltr" style="font-size:.82rem;word-break:keep-all"><b>'+h(x.code)+'</b></td>'+
    '<td><div style="display:flex;gap:4px"><span style="flex:0 0 auto">'+sel(TT,x.title||'','rgSet('+id+',\'title\',this.value)')+'</span><input value="'+h(x.name)+'" dir="ltr" onchange="rgSet('+id+',\'name\',this.value)" style="padding:5px;border:1px solid var(--line);border-radius:5px;flex:1;min-width:0"></div><div style="margin-top:5px">'+catSel(x.category||'Delegate','rgSet('+id+',\'category\',this.value)')+'</div>'+(itemsOn()?'<div style="margin-top:4px">'+itemChips(x)+'</div>':'')+'</td>'+
    '<td dir="ltr" style="font-size:.8rem"><input value="'+h(x.email)+'" dir="ltr" onchange="rgSetField('+id+',\'email\',this)" style="width:100%;min-width:160px;padding:4px 5px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"><input value="'+h(x.phone)+'" dir="ltr" onchange="rgSetField('+id+',\'phone\',this)" style="margin-top:4px;width:100%;min-width:160px;padding:4px 5px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"></td>'+
    '<td style="font-size:.8rem">'+h(pname(x.package_id))+'<div style="color:var(--ink-soft);font-size:.72rem;margin-top:3px">'+(x.source==='walkin'?'walk-in':'online')+'<br>'+new Date(x.created_at).toLocaleString()+'</div></td>'+
    '<td><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:.78rem;font-weight:600;color:'+(x.status==='attended'?'#1a8f55':(x.arrived_at&&x.status==='confirmed'?'#B77900':'#C0392B'))+'"><span style="width:11px;height:11px;border-radius:50%;flex:none;background:'+(x.status==='attended'?'#22C55E;box-shadow:0 0 6px 2px rgba(34,197,94,.7)':(x.arrived_at&&x.status==='confirmed'?'#F59E0B;box-shadow:0 0 6px 2px rgba(245,158,11,.7)':'#E5382B;box-shadow:0 0 5px 1px rgba(229,56,43,.5)'))+'"></span>'+(x.status==='attended'?'Attended - حضر':(x.arrived_at&&x.status==='confirmed'?'Arrived - وصل (مستني النيم تاج)':'Not attended - لم يحضر'))+'</div>'+sel(ST,x.status,'rgSet('+id+',\'status\',this.value)')+'</td>'+
    '<td>'+sel(PY,x.payment_status,'rgSet('+id+',\'payment_status\',this.value)')+'<div style="margin-top:4px">'+sel(PM,x.payment_method||'','rgSet('+id+',\'payment_method\',this.value)')+'</div></td>'+
-   '<td class="act"><button class="mini-btn" title="Copy ticket link" onclick="rgCopyLink(\''+x.code+'\')">Copy link</button>'+tagBtn(x)+''+prBtn(x,'cert')+'<button class="mini-btn" title="Send the confirmation email again" onclick="rgResendEmail(\''+x.code+'\')">Resend email</button><button class="mini-btn pm-edit" onclick="rgDelReg('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="7" style="color:var(--ink-soft)">No registrations</td></tr>';
+   '<td class="act"><button class="mini-btn" title="Copy ticket link" onclick="rgCopyLink(\''+x.code+'\')">Copy link</button>'+tagBtn(x)+''+prBtn(x,'cert')+'<button class="mini-btn" title="Send the confirmation email again" onclick="rgResendEmail(\''+x.code+'\')">Resend email</button><button class="mini-btn pm-edit" onclick="rgDelReg('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="8" style="color:var(--ink-soft)">No registrations</td></tr>';
 }
 window.rgRender=renderRegs;
 window.rgSet=async function(id,k,v){var o={};o[k]=v;if(k==='status')o.attended_at=v==='attended'?new Date().toISOString():null;var r=await sb.from('reg_registrations').update(o).eq('id',id);if(r.error)msg(regErr(r.error),true);else msg('تم الحفظ');loadRegs();};
 window.rgResendEmail=async function(code){if(!confirm('Send the confirmation email for '+code+' again?'))return;var r=await sb.rpc('resend_registration_email',{p_code:code});if(r.error)return msg(r.error.message,true);if(r.data&&r.data.ok===false)return msg('Not sent: '+(r.data.error||'error')+' ('+code+')',true);msg('Email queued - '+code);};
 window.rgDelReg=async function(id){if(!confirm('Delete registration?'))return;var r=await sb.from('reg_registrations').delete().eq('id',id);if(r.error)msg(regErr(r.error),true);else{msg('تم المسح');loadRegs();}};
+window.rgSelAll=function(checked){var boxes=document.querySelectorAll('#rg-tbody .rg-sel');for(var i=0;i<boxes.length;i++)boxes[i].checked=checked;};
+window.rgSelSync=function(){var boxes=document.querySelectorAll('#rg-tbody .rg-sel'),head=$('rg-sel-head');if(!head)return;var total=boxes.length,sel=0;for(var i=0;i<boxes.length;i++)if(boxes[i].checked)sel++;head.checked=total>0&&sel===total;head.indeterminate=sel>0&&sel<total;};
+window.rgDelSelected=async function(){var boxes=document.querySelectorAll('#rg-tbody .rg-sel:checked');if(!boxes.length){alert('اختار تسجيل واحد على الأقل / Select at least one registration first');return;}
+  var ids=[];for(var i=0;i<boxes.length;i++)ids.push(boxes[i].value);
+  if(!confirm('Delete '+ids.length+' selected registration(s)? This cannot be undone.'))return;
+  var r=await sb.from('reg_registrations').delete().in('id',ids);
+  if(r.error){msg(regErr(r.error),true);return;}
+  msg('تم مسح '+ids.length+' تسجيل');loadRegs();};
 
 /* ---- export ---- */
 function rows(){

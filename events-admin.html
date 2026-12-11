@@ -158,7 +158,7 @@
             <div style="margin-top:8px;font-size:.82rem;color:var(--ink-soft)">Suggested - اقتراحات: <span id="rg-item-sugg"></span></div></div>
           <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rg-cert_scope_all"> Certificates for all registrants (unchecked = attended only)</label>
           <div style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px"><b>Certificate search</b> (one public link for everyone) — search by:
-            <label style="display:inline-flex;gap:5px;margin:0 8px;opacity:.45"><input type="checkbox" id="rg-cert_search_phone" disabled> Phone</label><label style="display:inline-flex;gap:5px;margin-right:8px"><input type="checkbox" id="rg-cert_search_code"> Code</label><label style="display:inline-flex;gap:5px;opacity:.45"><input type="checkbox" id="rg-cert_search_email" disabled> Email</label><span style="color:var(--ink-soft)">— code only (email and phone are off by design)</span>
+            <label style="display:inline-flex;gap:5px;margin:0 8px"><input type="checkbox" id="rg-cert_search_phone" onchange="rgSave(true)"> Phone</label><label style="display:inline-flex;gap:5px;margin-right:8px"><input type="checkbox" id="rg-cert_search_code" onchange="rgSave(true)"> Code</label><label style="display:inline-flex;gap:5px" onchange="rgSave(true)"><input type="checkbox" id="rg-cert_search_email"> Email</label><span style="color:var(--ink-soft)">— phone/email let anyone who knows that contact pull up that person's certificate; keep at least Code on if unsure</span>
             <div style="margin-top:6px"><input id="rg-cert-link" readonly dir="ltr" onclick="this.select()" style="width:70%;padding:6px;border:1px solid var(--line);border-radius:5px;font-size:.8rem"> <button class="mini-btn" type="button" onclick="rgCopyCertLink()">Copy link</button></div></div>
           <label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="rg-cert_online"> Open certificates online (registrants can view and download from their link)</label>
           <div style="grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:8px"><b>رابط شاشة الطباعة — Print Station link</b>
@@ -248,6 +248,7 @@
         </div>
         <div data-tab="regs" class="pm-view"><h4>5. Registrations</h4>
         <p id="rg-stats" style="color:var(--ink-soft);font-size:.88rem"></p>
+        <button class="mini-btn pm-edit" style="color:#C0392B;border-color:#C0392B" onclick="rgDelSelected()">Delete selected</button>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
           <select id="rg-f-status" style="padding:7px;border:1px solid var(--line);border-radius:5px"><option value="">All status</option><option>confirmed</option><option>waitlist</option><option>attended</option><option>cancelled</option></select>
           <select id="rg-f-pkg" style="padding:7px;border:1px solid var(--line);border-radius:5px"></select>
@@ -260,7 +261,7 @@
         </div>
         <div id="rg-newcc"></div>
         <div id="rg-counter" style="margin:8px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff"></div>
-        <div><table class="admin-table ct-table"><colgroup><col style="width:11%"><col style="width:22%"><col style="width:16%"><col style="width:12%"><col style="width:13%"><col style="width:10%"><col style="width:16%"></colgroup><thead><tr><th>Code</th><th>Title / Name / Category</th><th>Contact</th><th>Package · Source</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead><tbody id="rg-tbody"></tbody></table></div>
+        <div><table class="admin-table ct-table"><colgroup><col style="width:3%"><col style="width:10%"><col style="width:20%"><col style="width:15%"><col style="width:11%"><col style="width:12%"><col style="width:10%"><col style="width:16%"></colgroup><thead><tr><th class="pm-edit"><input type="checkbox" id="rg-sel-head" onchange="rgSelAll(this.checked)"></th><th>Code</th><th>Title / Name / Category</th><th>Contact</th><th>Package · Source</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead><tbody id="rg-tbody"></tbody></table></div>
         </div>
       </div>
     </div>
