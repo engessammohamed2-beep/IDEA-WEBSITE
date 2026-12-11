@@ -265,7 +265,22 @@ function renderRegs(){
    '<td class="act"><button class="mini-btn" title="Copy ticket link" onclick="rgCopyLink(\''+x.code+'\')">Copy link</button>'+tagBtn(x)+''+prBtn(x,'cert')+'<button class="mini-btn" title="Send the confirmation email again" onclick="rgResendEmail(\''+x.code+'\')">Resend email</button><button class="mini-btn pm-edit" onclick="rgDelReg('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="8" style="color:var(--ink-soft)">No registrations</td></tr>';
 }
 window.rgRender=renderRegs;
-window.rgSet=async function(id,k,v){var o={};o[k]=v;if(k==='status')o.attended_at=v==='attended'?new Date().toISOString():null;var r=await sb.from('reg_registrations').update(o).eq('id',id);if(r.error)msg(regErr(r.error),true);else msg('تم الحفظ');loadRegs();};
+var rgSetTimers={};
+window.rgSet=function(id,k,v){
+  // Debounced per (row,field): a quick second change to the same cell cancels the
+  // still-pending save for the first one instead of racing it on the server — two
+  // overlapping saves to the same cell can otherwise commit out of order and leave
+  // the earlier (unintended) value as the one that sticks.
+  var key=id+'|'+k;
+  if(rgSetTimers[key])clearTimeout(rgSetTimers[key]);
+  rgSetTimers[key]=setTimeout(async function(){
+    delete rgSetTimers[key];
+    var o={};o[k]=v;if(k==='status')o.attended_at=v==='attended'?new Date().toISOString():null;
+    var r=await sb.from('reg_registrations').update(o).eq('id',id);
+    if(r.error)msg(regErr(r.error),true);else msg('تم الحفظ');
+    loadRegs();
+  },350);
+};
 window.rgResendEmail=async function(code){if(!confirm('Send the confirmation email for '+code+' again?'))return;var r=await sb.rpc('resend_registration_email',{p_code:code});if(r.error)return msg(r.error.message,true);if(r.data&&r.data.ok===false)return msg('Not sent: '+(r.data.error||'error')+' ('+code+')',true);msg('Email queued - '+code);};
 window.rgDelReg=async function(id){if(!confirm('Delete registration?'))return;var r=await sb.from('reg_registrations').delete().eq('id',id);if(r.error)msg(regErr(r.error),true);else{msg('تم المسح');loadRegs();}};
 window.rgSelAll=function(checked){var boxes=document.querySelectorAll('#rg-tbody .rg-sel');for(var i=0;i<boxes.length;i++)boxes[i].checked=checked;};
