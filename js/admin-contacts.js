@@ -100,19 +100,20 @@ window.ctLoad=async function(){
 };
 function link(){return $('ct-link').value.trim();}
 function regEmails(){var R=window._rg?window._rg.regs():[],m={},p={};R.forEach(function(x){if(x.status==='cancelled')return;if(x.email)m[x.email.toLowerCase()]=1;if(x.phone)p[x.phone.replace(/\D/g,'').slice(-10)]=1;});return {m:m,p:p};}
+function localDateStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function filt(){
   var q=($('ct-f-q').value||'').toLowerCase(),c=$('ct-f-country').value,mode=$('ct-f-mode').value,re=regEmails();
-  var fromV=$('ct-f-from')?$('ct-f-from').value:'',toV=$('ct-f-to')?$('ct-f-to').value:'';
+  var dateV=$('ct-f-date')?$('ct-f-date').value:'';
   return CT.filter(function(x){
     if(c&&x.country!==c)return false;
     if(q&&(x.name+' '+x.email+' '+x.phone+' '+x.organization+' '+x.country).toLowerCase().indexOf(q)<0)return false;
     var reg=(x.email&&re.m[x.email.toLowerCase()])||(x.phone&&re.p[x.phone.replace(/\D/g,'').slice(-10)]);
     if(mode==='notreg'&&reg)return false;if(mode==='reg'&&!reg)return false;
-    if(fromV||toV){var d=(x.created_at||'').slice(0,10);if(fromV&&d<fromV)return false;if(toV&&d>toV)return false;}
+    if(dateV){var d=x.created_at?localDateStr(new Date(x.created_at)):'';if(d!==dateV)return false;}
     return true;});
 }
-window.ctFilterToday=function(){var t=new Date().toISOString().slice(0,10);$('ct-f-from').value=t;$('ct-f-to').value=t;ctRender();};
-window.ctClearDates=function(){$('ct-f-from').value='';$('ct-f-to').value='';ctRender();};
+window.ctFilterToday=function(){$('ct-f-date').value=localDateStr(new Date());ctRender();};
+window.ctClearDates=function(){$('ct-f-date').value='';ctRender();};
 function msgFor(x){var nm=((x.title?x.title+' ':'')+x.name).trim();return $('ct-body').value.split('{name}').join(nm).split('{link}').join(link());}
 function waNum(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);else if(/^01\d{9}$/.test(d))d='2'+d;return d;}
 window.ctRender=function(){
@@ -121,7 +122,7 @@ window.ctRender=function(){
   $('ct-tbody').innerHTML=L.slice(0,200).map(function(x){var id="'"+x.id+"'";
     function inp(k,w){return '<input type="text" value="'+h(x[k])+'" onchange="ctSet('+id+',\''+k+'\',this.value)" style="width:'+w+';padding:4px;border:1px solid var(--line);border-radius:4px;font-size:.8rem">';}
     var wa=waNum(x.phone);
-    return '<tr><td><input type="checkbox" '+(SEL[x.id]?'checked ':'')+'onchange="ctSel(\''+x.id+'\',this.checked)"></td><td><div style="display:flex;gap:4px"><span style="flex:0 0 34%">'+inp('title','100%')+'</span><span style="flex:1;min-width:0">'+inp('name','100%')+'</span></div></td><td dir="ltr">'+inp('email','100%')+'</td><td dir="ltr">'+inp('phone','100%')+'</td><td>'+inp('country','100%')+'</td><td>'+inp('organization','100%')+'</td><td style="font-size:.78rem;color:var(--ink-soft);white-space:nowrap">'+h((x.created_at||'').slice(0,10))+'</td><td class="act">'+(wa?'<a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(msgFor(x))+'">WhatsApp</a> ':'')+(x.email?'<a class="mini-btn" href="mailto:'+encodeURIComponent(x.email).replace('%40','@')+'?subject='+encodeURIComponent($('ct-subject').value)+'&body='+encodeURIComponent(msgFor(x))+'">Email</a> ':'')+'<button class="mini-btn" onclick="ctDel('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="8" style="color:var(--ink-soft)">No contacts</td></tr>';
+    return '<tr><td><input type="checkbox" '+(SEL[x.id]?'checked ':'')+'onchange="ctSel(\''+x.id+'\',this.checked)"></td><td><div style="display:flex;gap:4px"><span style="flex:0 0 34%">'+inp('title','100%')+'</span><span style="flex:1;min-width:0">'+inp('name','100%')+'</span></div></td><td dir="ltr">'+inp('email','100%')+'</td><td dir="ltr">'+inp('phone','100%')+'</td><td>'+inp('country','100%')+'</td><td>'+inp('organization','100%')+'</td><td style="font-size:.78rem;color:var(--ink-soft);white-space:nowrap">'+h(x.created_at?localDateStr(new Date(x.created_at)):'')+'</td><td class="act">'+(wa?'<a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(msgFor(x))+'">WhatsApp</a> ':'')+(x.email?'<a class="mini-btn" href="mailto:'+encodeURIComponent(x.email).replace('%40','@')+'?subject='+encodeURIComponent($('ct-subject').value)+'&body='+encodeURIComponent(msgFor(x))+'">Email</a> ':'')+'<button class="mini-btn" onclick="ctDel('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="8" style="color:var(--ink-soft)">No contacts</td></tr>';
   if(L.length>200)$('ct-count').textContent+=' (showing the first 200, use search or filters; Copy/Export use all '+L.length+')';
 };
 function selN(){var n=Object.keys(SEL).filter(function(k){return SEL[k];}).length;var e=$('ct-sel-n');if(e)e.textContent=n;}
