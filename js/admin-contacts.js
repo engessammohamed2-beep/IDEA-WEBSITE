@@ -3,7 +3,7 @@
 var sb=window.getSupabaseClient();
 function $(i){return document.getElementById(i);}
 function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function say(t,bad){var e=$('ct-msg');if(!e)return;e.style.color=bad?'#C0392B':'#1a8f55';e.textContent=t;if(!bad)setTimeout(function(){e.textContent='';},4000);}
+function say(t,bad,persist){var e=$('ct-msg');if(!e)return;e.style.color=bad?'#C0392B':(persist?'#B77900':'#1a8f55');e.textContent=t;if(!bad&&!persist)setTimeout(function(){e.textContent='';},4000);}
 var FIELDS=[['name','Name - الاسم'],['first','First name'],['last','Last name'],['title','Title - اللقب'],['email','Email - الإيميل'],['phone','Phone - التليفون'],['country','Country - الدولة'],['organization','Organization - الجهة'],['notes','Notes - ملاحظات'],['category','Category - التصنيف'],['extra','Keep as extra data'],['skip','Ignore this column']];
 var SYN={name:['name','full name','fullname','doctor','doctor name','dr name','الاسم','اسم','الاسم بالكامل','الاسم الكامل','اسم الدكتور'],first:['first name','firstname','first','given name','الاسم الاول','الاسم الأول'],last:['last name','lastname','last','surname','family name','العائلة','اسم العائلة','الاسم الاخير','اللقب العائلي'],title:['title','prefix','degree','لقب','اللقب','الدرجة'],email:['email','e-mail','e mail','mail','email address','الايميل','الإيميل','البريد','البريد الالكتروني','البريد الإلكتروني','ايميل','إيميل'],phone:['phone','mobile','tel','telephone','whatsapp','phone number','mobile number','cell','موبايل','الموبايل','تليفون','التليفون','رقم','هاتف','الهاتف','جوال','رقم الموبايل','رقم الهاتف','رقم التليفون','واتساب'],country:['country','nation','nationality','الدولة','البلد','دولة','بلد'],organization:['organization','organisation','hospital','company','institution','affiliation','workplace','university','الجهة','المستشفى','جهة العمل','الشركة','الجامعة','مكان العمل'],category:['category','attendee category','type','attendee type','registration type','role','التصنيف','الصفة','النوع','الفئة'],notes:['notes','note','comments','comment','remarks','ملاحظات','ملاحظة']};
 function norm(s){return String(s||'').toLowerCase().replace(/[ً-ٟ_\-\.:]/g,' ').replace(/\s+/g,' ').trim();}
@@ -37,22 +37,24 @@ window.ctFile=async function(inp){
   if(isImg||isPdf){
     if(f.size>15*1024*1024)return say('الملف كبير جدًا (الحد الأقصى 15 ميجا) - File too large (max 15MB)',true);
     $('ct-map').innerHTML='';
-    say('بيحلل الملف بالذكاء الاصطناعي... قد ياخد شوية وقت - Analyzing with AI, this can take a moment...');
+    inp.disabled=true;
+    say('🔄 بيستخرج البيانات بالذكاء الاصطناعي... قد ياخد شوية وقت - Extracting data with AI, this can take a moment...',false,true);
     try{
       var buf=await f.arrayBuffer();
       var b64=arrayBufferToBase64(buf);
       var mime=isPdf?'application/pdf':(/^image\//.test(f.type)?f.type:'image/jpeg');
       var r=await sb.functions.invoke('import-ocr',{body:{mime:mime,data:b64}});
-      if(r.error){say('OCR error: '+(r.error.message||String(r.error)),true);return;}
+      if(r.error){say('❌ فشل الاستخراج - Extraction failed: '+(r.error.message||String(r.error)),true);return;}
       var out=r.data||{};
-      if(out.error){say('OCR error: '+out.error+(out.detail?(' - '+out.detail):''),true);return;}
-      if(!out.headers||!out.headers.length){say('مقدرش يقرا بيانات من الملف ده - Could not read any data from this file',true);return;}
+      if(out.error){say('❌ فشل الاستخراج - Extraction failed: '+out.error+(out.detail?(' - '+out.detail):''),true);return;}
+      if(!out.headers||!out.headers.length){say('❌ فشل الاستخراج - مقدرش يقرا بيانات من الملف ده - Extraction failed: could not read any data from this file',true);return;}
       HEAD=out.headers.map(function(x,i){return String(x||'').trim()||('Column '+(i+1));});
       ROWS=(out.rows||[]).map(function(row){while(row.length<HEAD.length)row.push('');return row;});
-      if(!ROWS.length)return say('الملف مكنش فيه صفوف بيانات - The file had no data rows',true);
-      say(ROWS.length+' rows read from the file by AI - راجعها قبل الاستيراد');
+      if(!ROWS.length)return say('❌ فشل الاستخراج - الملف مكنش فيه صفوف بيانات - Extraction failed: the file had no data rows',true);
+      say('✅ تم الاستخراج - '+ROWS.length+' rows read by AI, review them below - Extraction done',false,true);
       finishMap();
-    }catch(e){say(e.message||String(e),true);}
+    }catch(e){say('❌ فشل الاستخراج - Extraction failed: '+(e.message||String(e)),true);}
+    finally{inp.disabled=false;}
     return;
   }
   try{var wb;if(/\.csv$/i.test(f.name))wb=XLSX.read(await f.text(),{type:'string'});else wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
