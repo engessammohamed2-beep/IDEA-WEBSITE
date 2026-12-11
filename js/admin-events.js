@@ -205,6 +205,19 @@ var DEFCATS=[{label:'Delegate',color:'#2563EB'},{label:'Faculty',color:'#7C3AED'
 var SUGG=[{label:'VIP',color:'#B91C1C'},{label:'Chairperson',color:'#0F766E'},{label:'Moderator',color:'#0369A1'},{label:'Exhibitor',color:'#9333EA'},{label:'Guest',color:'#475569'},{label:'Student',color:'#0EA5E9'},{label:'Staff',color:'#334155'},{label:'Volunteer',color:'#65A30D'},{label:'Technical Team',color:'#92400E'},{label:'Workshop',color:'#BE185D'}];
 var CATS=DEFCATS.slice();
 function catList(){return CATS.length?CATS:DEFCATS;}
+function titleOpts(){
+  var out=[''],seen={};
+  function add(v){v=String(v||'').trim();if(!v||seen[v.toLowerCase()])return;seen[v.toLowerCase()]=1;out.push(v);}
+  (EV&&EV.form_fields||[]).forEach(function(fl){
+    if(fl.type!=='select')return;
+    var isTitle=fl.key==='title'||/title|لقب|اللقب/i.test((fl.label_en||'')+' '+(fl.label_ar||''));
+    if(!isTitle)return;
+    String(fl.options_en||'').split(',').forEach(add);
+    String(fl.options_ar||'').split(',').forEach(add);
+  });
+  catList().forEach(function(c){add(c.label);});
+  return out;
+}
 function catColor(l){var c=catList().filter(function(x){return x.label===l;})[0];return c?c.color:'#64748B';}
 function catChip(l){return '<span style="background:'+catColor(l)+';color:#fff;border-radius:99px;padding:2px 10px;font-size:.72rem;font-weight:700;letter-spacing:.03em;white-space:nowrap">'+h(l||'-')+'</span>';}
 function catOpts(val){var L=catList().map(function(c){return c.label;});if(val&&L.indexOf(val)<0)L.push(val);return L.map(function(l){return '<option value="'+h(l)+'"'+(l===val?' selected':'')+'>'+h(l)+'</option>';}).join('');}
@@ -238,7 +251,7 @@ function renderRegs(){
   newCountries();
   var tot=c.confirmed+c.attended,pc=tot?Math.round(c.attended*100/tot):0;
   $('rg-counter').innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline"><b style="font-size:1.15rem">Attended '+c.attended+' of '+tot+' ('+pc+'%) - حضر '+c.attended+' من '+tot+'</b><span style="color:#B77900">Arrived, waiting tag - وصلوا ومستنيين: '+c.arr+'</span><span style="color:#C0392B">Not yet - لسه ما حضروش: '+(c.confirmed-c.arr)+'</span><span>Walk-in - تسجيل في المكان: '+c.walkin+'</span></div><div style="height:8px;background:#eee;border-radius:4px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+pc+'%;background:#22C55E;transition:width .4s"></div></div>';
-  var ST=['confirmed','waitlist','cancelled','attended'],PY=['unpaid','paid','free'],PM=['','cash','card','instapay','other'],TT=['','Dr.','Prof.','Mr.','Ms.','Mrs.'];
+  var ST=['confirmed','waitlist','cancelled','attended'],PY=['unpaid','paid','free'],PM=['','cash','card','instapay','other'],TT=titleOpts();
   function sel(arr,val,fn){return '<select onchange="'+fn+'">'+arr.map(function(s){return '<option value="'+s+'"'+(s===val?' selected':'')+'>'+(s||'—')+'</option>';}).join('')+'</select>';}
   $('rg-tbody').innerHTML=list.map(function(x){var id="'"+x.id+"'";return '<tr><td class="pm-edit"><input type="checkbox" class="rg-sel" value="'+h(x.id)+'" onchange="rgSelSync()"></td><td dir="ltr" style="font-size:.82rem;word-break:keep-all"><b>'+h(x.code)+'</b></td>'+
    '<td><div style="display:flex;gap:4px"><span style="flex:0 0 auto">'+sel(TT,x.title||'','rgSet('+id+',\'title\',this.value)')+'</span><input value="'+h(x.name)+'" dir="ltr" onchange="rgSet('+id+',\'name\',this.value)" style="padding:5px;border:1px solid var(--line);border-radius:5px;flex:1;min-width:0"></div><div style="margin-top:5px">'+catSel(x.category||'Delegate','rgSet('+id+',\'category\',this.value)')+'</div>'+(itemsOn()?'<div style="margin-top:4px">'+itemChips(x)+'</div>':'')+'</td>'+
@@ -445,7 +458,7 @@ window.rgQuickFind=function(){
   var m=REGS.filter(function(x){var ph=(x.phone||'').replace(/\D/g,'');return (d.length>=4&&ph&&ph.indexOf(d.slice(-10))>-1)||x.code.toLowerCase()===q||(x.name||'').toLowerCase().indexOf(q)>-1||(x.email||'').toLowerCase()===q;}).slice(0,8);
   out.innerHTML=m.map(function(x){var id="'"+x.id+"'",at=x.status==='attended';return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:6px;margin-top:6px"><span style="width:10px;height:10px;border-radius:50%;background:'+(at?'#22C55E':'#E5382B')+'"></span><b>'+h((x.title?x.title+' ':'')+x.name)+'</b>'+catChip(x.category||'Delegate')+'<span dir="ltr" style="color:var(--ink-soft)">'+h(x.phone||'')+' - '+h(x.code)+'</span><span style="flex:1"></span>'+(at?'':'<button class="mini-btn pm-checkin" onclick="checkin(\''+x.code+'\');setTimeout(rgQuickFind,600)">Check-in</button>')+'<button class="mini-btn pm-print" onclick="rgBadgeOne('+id+')">Name tag</button><button class="mini-btn pm-print" onclick="rgCertOne('+id+')">Certificate</button></div>';}).join('')||'<p style="color:var(--ink-soft);font-size:.85rem">No match</p>';};
 window.checkin=checkin;
-window._rg={cats:function(){return catList();},ev:function(){return EV;},regs:function(){return REGS;},pks:function(){return PKS;},reload:function(){return loadRegs();}};
+window._rg={cats:function(){return catList();},ev:function(){return EV;},regs:function(){return REGS;},pks:function(){return PKS;},reload:function(){return loadRegs();},titleOpts:function(){return titleOpts();}};
 var CCX=null;
 async function newCountries(){
   var el=$('rg-newcc');if(!el||!EV)return;

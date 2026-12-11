@@ -201,17 +201,7 @@ window.ctTemplate=function(){var f=document.createElement('a');var wb=XLSX.utils
 window.ctSaveInvite=async function(){var EV=window._rg&&window._rg.ev();if(!EV)return say('Select an event first',true);var r=await sb.from('reg_events').update({invite_subject:$('ct-subject').value,invite_body:$('ct-body').value}).eq('id',EV.id);if(r.error)return say(r.error.message,true);EV.invite_subject=$('ct-subject').value;EV.invite_body=$('ct-body').value;say('Invitation saved for this event - تم حفظ الدعوة');};
 window.ctPreview=function(){var x=filt()[0]||{name:'Ahmed Ali',title:'Dr.'};$('ct-preview').textContent=msgFor(x);};
 function titleSuggestions(EV){
-  var out=[],seen={};
-  function add(v){v=String(v||'').trim();if(!v||seen[v.toLowerCase()])return;seen[v.toLowerCase()]=1;out.push(v);}
-  (EV.form_fields||[]).forEach(function(fl){
-    if(fl.type!=='select')return;
-    var isTitle=fl.key==='title'||/title|لقب|اللقب/i.test((fl.label_en||'')+' '+(fl.label_ar||''));
-    if(!isTitle)return;
-    String(fl.options_en||'').split(',').forEach(add);
-    String(fl.options_ar||'').split(',').forEach(add);
-  });
-  (window._rg&&window._rg.cats?window._rg.cats():[]).forEach(function(c){add(c.label);});
-  return out;
+  return (window._rg&&window._rg.titleOpts?window._rg.titleOpts():[]).filter(Boolean);
 }
 window.ctInit=function(){
   var EV=window._rg&&window._rg.ev();if(!EV)return;
