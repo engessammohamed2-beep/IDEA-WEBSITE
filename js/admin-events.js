@@ -250,7 +250,7 @@ function renderRegs(){
 window.rgRender=renderRegs;
 window.rgSet=async function(id,k,v){var o={};o[k]=v;if(k==='status')o.attended_at=v==='attended'?new Date().toISOString():null;var r=await sb.from('reg_registrations').update(o).eq('id',id);if(r.error)msg(regErr(r.error),true);else msg('تم الحفظ');loadRegs();};
 window.rgResendEmail=async function(code){if(!confirm('Send the confirmation email for '+code+' again?'))return;var r=await sb.rpc('resend_registration_email',{p_code:code});if(r.error)return msg(r.error.message,true);if(r.data&&r.data.ok===false)return msg('Not sent: '+(r.data.error||'error')+' ('+code+')',true);msg('Email queued - '+code);};
-window.rgDelReg=async function(id){if(!confirm('Delete registration?'))return;await sb.from('reg_registrations').delete().eq('id',id);loadRegs();};
+window.rgDelReg=async function(id){if(!confirm('Delete registration?'))return;var r=await sb.from('reg_registrations').delete().eq('id',id);if(r.error)msg(regErr(r.error),true);else{msg('تم المسح');loadRegs();}};
 
 /* ---- export ---- */
 function rows(){
