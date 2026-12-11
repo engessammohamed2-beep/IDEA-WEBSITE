@@ -200,12 +200,26 @@ window.ctExport=function(){var L=filt();var rows=L.map(function(x){return {Title
 window.ctTemplate=function(){var f=document.createElement('a');var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Title','Name','Email','Phone','Country','Organization','Category','Notes'],['Dr.','Ahmed Ali','ahmed@example.com','01012345678','Egypt','Cairo University','Faculty','']]),'Contacts');XLSX.writeFile(wb,'contacts-template.xlsx');};
 window.ctSaveInvite=async function(){var EV=window._rg&&window._rg.ev();if(!EV)return say('Select an event first',true);var r=await sb.from('reg_events').update({invite_subject:$('ct-subject').value,invite_body:$('ct-body').value}).eq('id',EV.id);if(r.error)return say(r.error.message,true);EV.invite_subject=$('ct-subject').value;EV.invite_body=$('ct-body').value;say('Invitation saved for this event - تم حفظ الدعوة');};
 window.ctPreview=function(){var x=filt()[0]||{name:'Ahmed Ali',title:'Dr.'};$('ct-preview').textContent=msgFor(x);};
+function titleSuggestions(EV){
+  var out=[],seen={};
+  function add(v){v=String(v||'').trim();if(!v||seen[v.toLowerCase()])return;seen[v.toLowerCase()]=1;out.push(v);}
+  (EV.form_fields||[]).forEach(function(fl){
+    if(fl.type!=='select')return;
+    var isTitle=fl.key==='title'||/title|لقب|اللقب/i.test((fl.label_en||'')+' '+(fl.label_ar||''));
+    if(!isTitle)return;
+    String(fl.options_en||'').split(',').forEach(add);
+    String(fl.options_ar||'').split(',').forEach(add);
+  });
+  (window._rg&&window._rg.cats?window._rg.cats():[]).forEach(function(c){add(c.label);});
+  return out;
+}
 window.ctInit=function(){
   var EV=window._rg&&window._rg.ev();if(!EV)return;
   $('ct-link').value=location.origin+'/event.html?e='+EV.slug;
   $('ct-subject').value=EV.invite_subject||('Invitation: '+(EV.title_en||EV.title_ar||''));
   $('ct-body').value=EV.invite_body||('Dear {name},\n\nWe would be delighted to invite you to '+(EV.title_en||EV.title_ar||'our conference')+'.\nPlease register using this link:\n{link}\n\nBest regards,\nIDEA-EG');
   var pk=window._rg.pks();$('ct-pkg').innerHTML=pk.map(function(p){return '<option value="'+p.id+'">'+h(p.name_en||p.name_ar)+'</option>';}).join('')||'<option value="">No packages</option>';
+  var sugg=$('ct-bulk-title-sugg');if(sugg)sugg.innerHTML=titleSuggestions(EV).map(function(v){return '<option value="'+h(v)+'">';}).join('');
   ctRender();
 };
 var t=setInterval(function(){if($('ct-tbody')&&$('dashboard')&&$('dashboard').style.display!=='none'||($('ct-tbody')&&document.querySelector('#rg-main')&&document.querySelector('#rg-main').style.display!=='none')){clearInterval(t);ctLoad();ctInit();}},700);
