@@ -1,9 +1,23 @@
 {
   "redirects": [
-    { "source": "/idea-eg-website/:path*", "destination": "/:path*", "permanent": true },
+    {
+      "source": "/idea-eg-website/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/idea-eg-website/:path*",
+      "destination": "/:path*",
+      "permanent": true
+    },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.ideaeg.online" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.ideaeg.online"
+        }
+      ],
       "destination": "https://ideaeg.online/:path*",
       "permanent": true
     }
@@ -11,11 +25,21 @@
   "headers": [
     {
       "source": "/:file(admin|events-admin|quiz-admin|quiz-host|quiz|scan|print-station|vote|vote-stage|vote-template).html",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     },
     {
       "source": "/virtual-office/:path*",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }
