@@ -24,6 +24,37 @@
 <meta name="theme-color" content="#111A26">
 <link rel="stylesheet" href="css/style.css">
 
+
+<style>
+  /* Client wall: uniform cells, one treatment, sector groups */
+  .cw-proof { font-size:.92rem; color:#6B6A66; margin: 0 0 26px; }
+  .cw-group { margin-bottom: 30px; }
+  .cw-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding-bottom:9px; margin-bottom:16px; }
+  .cw-head h2 { margin:0; font-size:1.02rem; letter-spacing:.01em; }
+  .cw-count { font-size:.78rem; color:#6B6A66; white-space:nowrap; }
+  .cw-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  @media (max-width:1000px){ .cw-grid { grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:640px){ .cw-grid { grid-template-columns:repeat(2,1fr); gap:10px; } }
+  .cw-cell { height:86px; display:flex; align-items:center; justify-content:center; padding:14px; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  .cw-cell-name { font-size:.88rem; font-weight:600; text-align:center; line-height:1.25; color:#3A3436; }
+  .cw-cell img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; filter:grayscale(1); opacity:.72; transform:scale(var(--s,1)); transition:filter .18s ease, opacity .18s ease; }
+  .cw-cell:hover img { filter:none; opacity:1; }
+  .cw-names { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 22px; }
+  @media (max-width:760px){ .cw-names { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:460px){ .cw-names { grid-template-columns:1fr; } }
+  .cw-name-item { font-size:.9rem; line-height:1.45; color:#3A3436; border-bottom:1px solid var(--line); padding-bottom:8px; }
+  .cw-name-item span { color:#9A9691; font-size:.78rem; display:block; }
+  .cw-ontic { display:grid; grid-template-columns:1.15fr 1fr; gap:34px; align-items:start; background:#fff; border:1px solid var(--line); border-radius:12px; padding:30px; }
+  @media (max-width:820px){ .cw-ontic { grid-template-columns:1fr; gap:22px; padding:22px; } }
+  .cw-ontic h2 { margin:6px 0 10px; font-size:1.5rem; }
+  .cw-ontic p { color:#3A3436; }
+  .cw-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:0; }
+  @media (max-width:460px){ .cw-stats { grid-template-columns:repeat(2,1fr); } }
+  .cw-stats div { border-top:2px solid var(--orange); padding-top:8px; }
+  .cw-stats b { display:block; font-size:1.25rem; color:var(--orange-dark); line-height:1.1; }
+  .cw-stats span { font-size:.74rem; color:#6B6A66; }
+  .cw-src { font-size:.76rem; color:#9A9691; margin-top:14px; }
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -58,180 +89,39 @@
 </section>
 <section>
   <div class="wrap">
-    <div id="clients-grid" class="grid-3" style="gap:16px">
-      <div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#7F77DD,#3C3489)">S</div>
-  <div class="cname">Sanofi</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#5DCAA5,#085041)">B</div>
-  <div class="cname">Bayer</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#F0997B,#712B13)">H</div>
-  <div class="cname">Hikma</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#85B7EB,#0C447C)">EP</div>
-  <div class="cname">EVA Pharma</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#85B7EB,#042C53)">E</div>
-  <div class="cname">EIPICO</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#FAC775,#633806)">PP</div>
-  <div class="cname">Pharco Pharmaceuticals</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#B4B2A9,#444441)">OP</div>
-  <div class="cname">October Pharma</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#97C459,#27500A)">AP</div>
-  <div class="cname">APEX Pharma</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#378ADD,#0C447C)">A</div>
-  <div class="cname">ADWIA</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#2C2C2A,#000000)">U</div>
-  <div class="cname">Utopia</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#D4537E,#72243E)">B</div>
-  <div class="cname">BioMED</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#888780,#444441)">M</div>
-  <div class="cname">Marcyrl</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#D4537E,#4B1528)">BP</div>
-  <div class="cname">Biomedical Pharmaceutical Industries</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#F0997B,#4A1B0C)">P</div>
-  <div class="cname">PharmaDar</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#97C459,#173404)">E</div>
-  <div class="cname">EgyCongress</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#378ADD,#042C53)">AA</div>
-  <div class="cname">AO Arab Organizers</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#888780,#2C2C2A)">TC</div>
-  <div class="cname">Tanzeem for Conferences</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#5DCAA5,#04342C)">E</div>
-  <div class="cname">Eventi</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#1D9E75,#04342C)">F</div>
-  <div class="cname">Fawry</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#85B7EB,#042C53)">UN</div>
-  <div class="cname">United Nations</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#2C2C2A,#000000)">N</div>
-  <div class="cname">NEOM</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#378ADD,#042C53)">H</div>
-  <div class="cname">HP</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#E24B4A,#501313)">PE</div>
-  <div class="cname">Petromin Express</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#B4B2A9,#2C2C2A)">H</div>
-  <div class="cname">Hasoub</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#639922,#173404)">TG</div>
-  <div class="cname">Tawasol Group</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#D85A30,#4A1B0C)">ES</div>
-  <div class="cname">Egyptian Society of Cardiology</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#378ADD,#0C447C)">EH</div>
-  <div class="cname">Egyptian Hypertension Society</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#7F77DD,#26215C)">EU</div>
-  <div class="cname">Egyptian Urological Association</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#D4537E,#4B1528)">E</div>
-  <div class="cname">ESEGO</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#185FA5,#042C53)">MT</div>
-  <div class="cname">Master Travel Group</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#A32D2D,#501313)">NI</div>
-  <div class="cname">National Institute Cairo University</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#185FA5,#042C53)">CU</div>
-  <div class="cname">Capital University</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#3B6D11,#173404)">AS</div>
-  <div class="cname">Ain Shams University Hospitals</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#E24B4A,#501313)">MH</div>
-  <div class="cname">Ministry of Health & Population</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#1D9E75,#04342C)">U</div>
-  <div class="cname">UHIA</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#BA7517,#412402)">MT</div>
-  <div class="cname">Ministry of Tourism & Antiquities</div>
-</div>
-<div class="client-card">
-  <div class="badge" style="background:linear-gradient(135deg,#854F0B,#412402)">MT</div>
-  <div class="cname">Ministry of Trade and Industry</div>
-</div>
+    <p class="cw-proof" id="cw-proof" data-en="" data-ar=""></p>
+    <div id="cw-groups"></div>
+    <p class="cw-src" data-en="Every name here is a client or partner of IDEA-EG, listed by sector. Logos are added only where the client has approved their use." data-ar="كل اسم هنا عميل أو شريك لأيديا-إيجي، مرتب حسب القطاع. واللوجو بيتضاف بس بعد موافقة العميل على استخدامه.">Every name here is a client or partner of IDEA-EG, listed by sector. Logos are added only where the client has approved their use.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cw-ontic">
+      <div>
+        <div class="eyebrow" data-en="A congress we organise" data-ar="مؤتمر بننظّمه">A congress we organise</div>
+        <h2>ONTiC — Best of Lung Cancer Congress</h2>
+        <p data-en="The 9th edition ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced." data-ar="النسخة التاسعة اتقامت في القاهرة يوم 3 و4 ديسمبر 2026 بالتعاون مع مركز جيمس الشامل للسرطان بجامعة ولاية أوهايو. والنسخة العاشرة بترجع القاهرة في 2027، والمواعيد هتتعلن قريب.">The 9th edition ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced.</p>
+        <div class="cw-stats" style="margin:18px 0 16px">
+          <div><b>37</b><span data-en="international speakers" data-ar="متحدث دولي">international speakers</span></div>
+          <div><b>20</b><span data-en="countries represented" data-ar="دولة مشاركة">countries represented</span></div>
+          <div><b>350+</b><span data-en="delegates in the room" data-ar="حضور في القاعة">delegates in the room</span></div>
+          <div><b>9</b><span data-en="editions since 2019" data-ar="نسخ من 2019">editions since 2019</span></div>
+          <div><b>2</b><span data-en="days of sessions" data-ar="أيام جلسات">days of sessions</span></div>
+          <div><b>3</b><span data-en="hands-on workshops" data-ar="ورش عمل تطبيقية">hands-on workshops</span></div>
+        </div>
+        <a class="btn btn-primary btn-arrow" href="https://ontic-eg.org" target="_blank" rel="noopener" data-en="See ONTiC" data-ar="شوف ONTiC">See ONTiC</a>
+        <p class="cw-src" data-en="Figures and dates as published on ontic-eg.org, read 12 December 2026." data-ar="الأرقام والمواعيد كما هي منشورة على ontic-eg.org، بتاريخ 12 ديسمبر 2026.">Figures and dates as published on ontic-eg.org, read 12 December 2026.</p>
+      </div>
+      <div>
+        <div class="eyebrow" data-en="Why this sits on this page" data-ar="ليه ده موجود في الصفحة دي">Why this sits on this page</div>
+        <p style="font-size:.95rem" data-en="ONTiC is not a client. It is a congress IDEA-EG organises end to end, which is the clearest evidence of what the company actually does: the scientific programme, the registration platform, the broadcast and the exhibition floor." data-ar="ONTiC مش عميل. ده مؤتمر أيديا-إيجي بتنظّمه من أوله لآخره، وده أوضح دليل على اللي الشركة بتعمله فعلاً: البرنامج العلمي، ومنصة التسجيل، والبث، وأرض المعرض.">ONTiC is not a client. It is a congress IDEA-EG organises end to end, which is the clearest evidence of what the company actually does: the scientific programme, the registration platform, the broadcast and the exhibition floor.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/supabase-init.js"></script>
-<script>
-(async function() {
-  try {
-    var sb = window.getSupabaseClient();
-    var { data: clients } = await sb.from('website_clients').select('*').order('sort_order');
-    if (clients && clients.length) {
-      function initials(name) {
-        var words = name.replace('&','').split(' ').filter(Boolean);
-        return words.slice(0,2).map(function(w){return w[0];}).join('').toUpperCase();
-      }
-      document.getElementById('clients-grid').innerHTML = clients.map(function(c) {
-        var logoBadge = c.logo_url
-          ? '<img src="'+c.logo_url+'" alt="'+c.name+'" style="width:38px;height:38px;object-fit:contain;border-radius:9px;background:#fff">'
-          : '<div class="badge" style="background:linear-gradient(135deg,'+c.color_from+','+c.color_to+')">'+initials(c.name)+'</div>';
-        return '<div class="client-card">'+logoBadge+'<div class="cname">'+c.name+'</div></div>';
-      }).join('');
-    }
-  } catch(e) { console.log('CMS live data unavailable, showing static clients.', e); }
-})();</script>
+
 
 <footer>
   <div class="wrap">
@@ -287,5 +177,99 @@
 <script src="js/supabase-init.js"></script>
 <script src="js/i18n.js?v=20261212"></script>
 <script src="js/main.js"></script>
+
+<script>
+(function () {
+  var GROUPS = [
+    { id: 'pharma',    en: 'Pharmaceutical & life sciences', ar: 'شركات الأدوية وعلوم الحياة' },
+    { id: 'societies', en: 'Medical societies & associations', ar: 'الجمعيات والروابط الطبية' },
+    { id: 'public',    en: 'Government & public sector', ar: 'القطاع الحكومي والعام' },
+    { id: 'academic',  en: 'Universities & hospitals', ar: 'الجامعات والمستشفيات' },
+    { id: 'corporate', en: 'Corporate & technology', ar: 'الشركات والتقنية' },
+    { id: 'partners',  en: 'Event & travel partners', ar: 'شركاء الفعاليات والسفر' },
+    { id: 'other',     en: 'Clients & partners', ar: 'عملاء وشركاء' }
+  ];
+  var SECTOR = {
+    'Sanofi':'pharma','Bayer':'pharma','Hikma':'pharma','EVA Pharma':'pharma','EIPICO':'pharma',
+    'Pharco Pharmaceuticals':'pharma','October Pharma':'pharma','APEX Pharma':'pharma','ADWIA':'pharma',
+    'Utopia':'pharma','BioMED':'pharma','Marcyrl':'pharma','Biomedical Pharmaceutical Industries':'pharma','PharmaDar':'pharma',
+    'Egyptian Society of Cardiology':'societies','Egyptian Hypertension Society':'societies',
+    'Egyptian Urological Association':'societies','ESEGO':'societies','EgyCongress':'societies','The Egyptian Psychiatric Association':'societies',
+    'Ministry of Health & Population':'public','Ministry of Tourism & Antiquities':'public',
+    'Ministry of Trade and Industry':'public','UHIA':'public','United Nations':'public',
+    'National Institute Cairo University':'academic','Capital University':'academic','Ain Shams University Hospitals':'academic',
+    'Fawry':'corporate','NEOM':'corporate','HP':'corporate','Petromin Express':'corporate','Hasoub':'corporate','Tawasol Group':'corporate',
+    'Arab Organizers':'partners','AO Arab Organizers':'partners','Tanzeem for Conferences':'partners','Eventi':'partners','Master Travel Group':'partners'
+  };
+  var DISPLAY = { 'AO Arab Organizers': 'Arab Organizers' };
+  var LOGO = {
+    'ADWIA': 'images/clients/adwia.png',
+    'APEX Pharma': 'images/clients/apex-pharma.png',
+    'BioMED': 'images/clients/biomed.png',
+    'EIPICO': 'images/clients/eipico.png',
+    'Fawry': 'images/clients/fawry.png',
+    'Marcyrl': 'images/clients/marcyrl.png',
+    'Petromin Express': 'images/clients/petromin-express.png',
+    'Tawassol Group': 'images/clients/tawassol-group.png',
+    'Utopia': 'images/clients/utopia.png',
+    'Egyptian Society of Cardiology': 'images/clients/egsc.png',
+    'Egyptian Hypertension Society': 'images/clients/ehs.png'
+  };
+  var host = document.getElementById('cw-groups');
+  var proof = document.getElementById('cw-proof');
+  function lang() { return document.documentElement.getAttribute('lang') || 'en'; }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+  function paint() {
+    var ar = lang() === 'ar';
+    if (proof.getAttribute('data-en')) proof.textContent = ar ? proof.getAttribute('data-ar') : proof.getAttribute('data-en');
+    host.querySelectorAll('[data-en][data-ar]').forEach(function (el) {
+      el.textContent = ar ? el.getAttribute('data-ar') : el.getAttribute('data-en');
+    });
+  }
+
+  function render(items) {
+    var withLogo = items.filter(function (i) { return i.logo_url || LOGO[i.name]; }).length;
+    proof.setAttribute('data-en', items.length + ' organisations across ' + GROUPS.filter(function (g) {
+      return items.some(function (i) { return i.sector === g.id; });
+    }).length + ' sectors.' + (withLogo ? '' : ''));
+    proof.setAttribute('data-ar', items.length + ' جهة في ' + GROUPS.filter(function (g) {
+      return items.some(function (i) { return i.sector === g.id; });
+    }).length + ' قطاعات.');
+
+    host.innerHTML = GROUPS.map(function (g) {
+      var rows = items.filter(function (i) { return i.sector === g.id; });
+      if (!rows.length) return '';
+      var body = rows.map(function (i) {
+        var name = esc(DISPLAY[i.name] || i.name);
+        var src = i.logo_url || LOGO[i.name] || null;
+        if (src) {
+          return '<div class="cw-cell"><img src="' + esc(src) + '" alt="' + name + '" loading="lazy" style="--s:' + (i.scale || 1) + '"></div>';
+        }
+        return '<div class="cw-cell cw-cell-name"><span>' + name + '</span></div>';
+      }).join('');
+      return '<div class="cw-group">' +
+        '<div class="cw-head"><h2 data-en="' + esc(g.en) + '" data-ar="' + esc(g.ar) + '">' + esc(g.en) + '</h2>' +
+        '<span class="cw-count">' + rows.length + '</span></div>' +
+        '<div class="cw-grid">' + body + '</div></div>';
+    }).join('');
+    paint();
+  }
+
+  document.addEventListener('langchange', paint);
+
+  try {
+    var sb = window.getSupabaseClient();
+    sb.from('website_clients').select('*').order('sort_order').then(function (res) {
+      var rows = (res && res.data) || [];
+      if (!rows.length) return;
+      var items = rows.map(function (c) {
+        return { name: c.name, logo_url: c.logo_url || null, scale: c.scale || 1, sector: SECTOR[c.name] || 'other' };
+      });
+      render(items);
+    });
+  } catch (e) { /* keep the page as it is if the client list cannot load */ }
+})();
+</script>
 </body>
 </html>
