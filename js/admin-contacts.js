@@ -67,8 +67,8 @@ window.ctCancelImport=function(){$('ct-map').innerHTML='';$('ct-file').value='';
 function cleanPhone(v){v=String(v||'').trim();if(!v)return '';var d=v.replace(/\D/g,'');if(/^1\d{9}$/.test(d)&&v.replace(/[\s\-]/g,'')===d)return '0'+d;return v.replace(/\s+/g,' ');}
 window.ctImport=async function(){
   var map={};document.querySelectorAll('#ct-map select[data-col]').forEach(function(s){map[s.getAttribute('data-col')]=s.value;});
-  var out=[],emails={},phones={};CT.forEach(function(c){if(c.email)emails[c.email.toLowerCase()]=1;if(c.phone)phones[c.phone.replace(/\D/g,'').slice(-10)]=1;});
-  var dup=0,bad=0;
+  var existingEmails={},existingPhones={};CT.forEach(function(c){if(c.email)existingEmails[c.email.toLowerCase()]=c.id;var p=c.phone?c.phone.replace(/\D/g,'').slice(-10):'';if(p)existingPhones[p]=c.id;});
+  var seenEmails={},seenPhones={},touched={},out=[],dup=0,bad=0;
   ROWS.forEach(function(r){
     var o={name:'',title:'',email:'',phone:'',country:'',organization:'',notes:'',data:{},source:'import'},first='',last='';
     HEAD.forEach(function(hd,i){var v=String(r[i]==null?'':r[i]).trim();if(!v)return;var f=map[i];
@@ -78,11 +78,16 @@ window.ctImport=async function(){
     if(o.country){var nz=window.countryNormalize(o.country);o.country=nz.value;}
     if(!o.name&&!o.email&&!o.phone){bad++;return;}
     var pk=o.phone?o.phone.replace(/\D/g,'').slice(-10):'';
-    if((o.email&&emails[o.email])||(!o.email&&pk&&phones[pk])){dup++;return;}
-    if(o.email)emails[o.email]=1;if(pk)phones[pk]=1;out.push(o);});
-  if(!out.length)return say('Nothing new to import ('+dup+' duplicates, '+bad+' empty rows)',true);
+    var exId=(o.email&&existingEmails[o.email])||(!o.email&&pk&&existingPhones[pk]);
+    if(exId){dup++;touched[exId]=1;return;}
+    var seenBefore=(o.email&&seenEmails[o.email])||(!o.email&&pk&&seenPhones[pk]);
+    if(seenBefore){dup++;return;}
+    if(o.email)seenEmails[o.email]=1;if(pk)seenPhones[pk]=1;out.push(o);});
+  var touchedIds=Object.keys(touched);
+  if(!out.length&&!touchedIds.length)return say('Nothing new to import ('+dup+' duplicates, '+bad+' empty rows)',true);
   for(var i=0;i<out.length;i+=200){var r=await sb.from('reg_contacts').insert(out.slice(i,i+200));if(r.error)return say(r.error.message,true);}
-  say('Imported '+out.length+' - تم استيراد '+out.length+' (skipped '+dup+' duplicates'+(bad?', '+bad+' empty':'')+')');ctCancelImport();ctLoad();
+  if(touchedIds.length){var now=new Date().toISOString();for(var j=0;j<touchedIds.length;j+=200){var r2=await sb.from('reg_contacts').update({last_seen_at:now}).in('id',touchedIds.slice(j,j+200));if(r2.error)return say(r2.error.message,true);}}
+  say('Imported '+out.length+' new, touched '+touchedIds.length+' existing - استورد '+out.length+' جديد ولمس '+touchedIds.length+' موجود'+(bad?' ('+bad+' empty skipped)':''));ctCancelImport();ctLoad();
 };
 window.ctAdd=async function(){
   var o={};['name','title','email','phone','country','organization','notes'].forEach(function(k){o[k]=$('ct-n-'+k).value.trim();});
@@ -93,7 +98,7 @@ window.ctAdd=async function(){
 };
 window.ctLoad=async function(){
   var all=[],from=0;
-  while(true){var r=await sb.from('reg_contacts').select('*').order('created_at',{ascending:false}).range(from,from+999);if(r.error){say(r.error.message,true);break;}all=all.concat(r.data||[]);if(!r.data||r.data.length<1000)break;from+=1000;}
+  while(true){var r=await sb.from('reg_contacts').select('*').order('last_seen_at',{ascending:false}).range(from,from+999);if(r.error){say(r.error.message,true);break;}all=all.concat(r.data||[]);if(!r.data||r.data.length<1000)break;from+=1000;}
   CT=all;var cs={};CT.forEach(function(c){if(c.country)cs[c.country]=1;});
   var cur=$('ct-f-country').value;$('ct-f-country').innerHTML='<option value="">All countries</option>'+Object.keys(cs).sort().map(function(c){return '<option>'+h(c)+'</option>';}).join('');$('ct-f-country').value=cur;
   ctRender();
@@ -109,7 +114,7 @@ function filt(){
     if(q&&(x.name+' '+x.email+' '+x.phone+' '+x.organization+' '+x.country).toLowerCase().indexOf(q)<0)return false;
     var reg=(x.email&&re.m[x.email.toLowerCase()])||(x.phone&&re.p[x.phone.replace(/\D/g,'').slice(-10)]);
     if(mode==='notreg'&&reg)return false;if(mode==='reg'&&!reg)return false;
-    if(dateV){var d=x.created_at?localDateStr(new Date(x.created_at)):'';if(d!==dateV)return false;}
+    if(dateV){var d=x.last_seen_at?localDateStr(new Date(x.last_seen_at)):'';if(d!==dateV)return false;}
     return true;});
 }
 window.ctFilterToday=function(){$('ct-f-date').value=localDateStr(new Date());ctRender();};
@@ -122,7 +127,7 @@ window.ctRender=function(){
   $('ct-tbody').innerHTML=L.slice(0,200).map(function(x){var id="'"+x.id+"'";
     function inp(k,w){return '<input type="text" value="'+h(x[k])+'" onchange="ctSet('+id+',\''+k+'\',this.value)" style="width:'+w+';padding:4px;border:1px solid var(--line);border-radius:4px;font-size:.8rem">';}
     var wa=waNum(x.phone);
-    return '<tr><td><input type="checkbox" '+(SEL[x.id]?'checked ':'')+'onchange="ctSel(\''+x.id+'\',this.checked)"></td><td><div style="display:flex;gap:4px"><span style="flex:0 0 34%">'+inp('title','100%')+'</span><span style="flex:1;min-width:0">'+inp('name','100%')+'</span></div></td><td dir="ltr">'+inp('email','100%')+'</td><td dir="ltr">'+inp('phone','100%')+'</td><td>'+inp('country','100%')+'</td><td>'+inp('organization','100%')+'</td><td style="font-size:.78rem;color:var(--ink-soft);white-space:nowrap">'+h(x.created_at?localDateStr(new Date(x.created_at)):'')+'</td><td class="act">'+(wa?'<a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(msgFor(x))+'">WhatsApp</a> ':'')+(x.email?'<a class="mini-btn" href="mailto:'+encodeURIComponent(x.email).replace('%40','@')+'?subject='+encodeURIComponent($('ct-subject').value)+'&body='+encodeURIComponent(msgFor(x))+'">Email</a> ':'')+'<button class="mini-btn" onclick="ctDel('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="8" style="color:var(--ink-soft)">No contacts</td></tr>';
+    return '<tr><td><input type="checkbox" '+(SEL[x.id]?'checked ':'')+'onchange="ctSel(\''+x.id+'\',this.checked)"></td><td><div style="display:flex;gap:4px"><span style="flex:0 0 34%">'+inp('title','100%')+'</span><span style="flex:1;min-width:0">'+inp('name','100%')+'</span></div></td><td dir="ltr">'+inp('email','100%')+'</td><td dir="ltr">'+inp('phone','100%')+'</td><td>'+inp('country','100%')+'</td><td>'+inp('organization','100%')+'</td><td style="font-size:.78rem;color:var(--ink-soft);white-space:nowrap">'+h(x.last_seen_at?localDateStr(new Date(x.last_seen_at)):'')+'</td><td class="act">'+(wa?'<a class="mini-btn" target="_blank" rel="noopener" href="https://wa.me/'+wa+'?text='+encodeURIComponent(msgFor(x))+'">WhatsApp</a> ':'')+(x.email?'<a class="mini-btn" href="mailto:'+encodeURIComponent(x.email).replace('%40','@')+'?subject='+encodeURIComponent($('ct-subject').value)+'&body='+encodeURIComponent(msgFor(x))+'">Email</a> ':'')+'<button class="mini-btn" onclick="ctDel('+id+')">Delete</button></td></tr>';}).join('')||'<tr><td colspan="8" style="color:var(--ink-soft)">No contacts</td></tr>';
   if(L.length>200)$('ct-count').textContent+=' (showing the first 200, use search or filters; Copy/Export use all '+L.length+')';
 };
 function selN(){var n=Object.keys(SEL).filter(function(k){return SEL[k];}).length;var e=$('ct-sel-n');if(e)e.textContent=n;}
