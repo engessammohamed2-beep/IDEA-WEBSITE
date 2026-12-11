@@ -191,8 +191,11 @@ window.rgSavePkg=async function(id,auto){
 window.rgDelPkg=async function(id){if(!confirm('Delete package?'))return;await sb.from('reg_packages').delete().eq('id',id);await loadPkgs();rgPreview();};
 
 /* ---- registrations ---- */
+var regsSeq=0;
 async function loadRegs(){
+  var seq=++regsSeq;
   var r=await sb.from('reg_registrations').select('*').eq('event_id',EV.id).order('created_at',{ascending:false});
+  if(seq!==regsSeq)return; // a newer load started (or finished) while this one was in flight — drop this stale result so it can't overwrite a more recent edit
   REGS=r.data||[];renderRegs();renderArrivals();
 }
 function filtered(){
