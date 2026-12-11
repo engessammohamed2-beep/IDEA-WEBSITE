@@ -27,18 +27,18 @@
 
 <style>
   /* Client wall: uniform cells, one treatment, sector groups */
-  .cw-proof { font-size:.92rem; color:#6B6A66; margin: 0 0 26px; }
+  .cw-proof { font-size:1.02rem; color:#3A3436; margin: 0 0 26px; }
   .cw-group { margin-bottom: 30px; }
   .cw-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding-bottom:9px; margin-bottom:16px; }
-  .cw-head h2 { margin:0; font-size:1.02rem; letter-spacing:.01em; }
-  .cw-count { font-size:.78rem; color:#6B6A66; white-space:nowrap; }
+  .cw-head h2 { margin:0; font-size:1.18rem; letter-spacing:-.005em; }
+  .cw-count { font-size:.95rem; font-weight:600; color:#3A3436; white-space:nowrap; }
   .cw-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
   @media (max-width:1000px){ .cw-grid { grid-template-columns:repeat(3,1fr); } }
   @media (max-width:640px){ .cw-grid { grid-template-columns:repeat(2,1fr); gap:10px; } }
   .cw-cell { height:86px; display:flex; align-items:center; justify-content:center; padding:14px; border:1px solid var(--line); border-radius:8px; background:#fff; }
   .cw-cell-name { font-size:.88rem; font-weight:600; text-align:center; line-height:1.25; color:#3A3436; }
-  .cw-cell img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; filter:grayscale(1); opacity:.72; transform:scale(var(--s,1)); transition:filter .18s ease, opacity .18s ease; }
-  .cw-cell:hover img { filter:none; opacity:1; }
+  .cw-cell img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; transform:scale(var(--s,1)); }
+  .cw-cell:hover img { transform:scale(calc(var(--s,1) * 1.04)); }
   .cw-names { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 22px; }
   @media (max-width:760px){ .cw-names { grid-template-columns:repeat(2,1fr); } }
   @media (max-width:460px){ .cw-names { grid-template-columns:1fr; } }
@@ -99,9 +99,10 @@
   <div class="wrap">
     <div class="cw-ontic">
       <div>
-        <div class="eyebrow" data-en="A congress we organise" data-ar="مؤتمر بننظّمه">A congress we organise</div>
-        <h2>ONTiC — Best of Lung Cancer Congress</h2>
-        <p data-en="The 9th edition ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced." data-ar="النسخة التاسعة اتقامت في القاهرة يوم 3 و4 ديسمبر 2026 بالتعاون مع مركز جيمس الشامل للسرطان بجامعة ولاية أوهايو. والنسخة العاشرة بترجع القاهرة في 2027، والمواعيد هتتعلن قريب.">The 9th edition ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced.</p>
+        <img src="images/clients/ontic.png" alt="ONTiC" style="height:44px;width:auto;margin-bottom:14px;display:block">
+        <div class="eyebrow" data-en="Client" data-ar="عميل">Client</div>
+        <h2>ONTiC — OncoThoracic International Cancer Association</h2>
+        <p data-en="Abbreviation ONTiC. IDEA-EG organised its congress end to end: the 9th Best of Lung Cancer Congress ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced." data-ar="اختصاره ONTiC. أيديا-إيجي نظّمت مؤتمره من أوله لآخره: النسخة التاسعة من مؤتمر أفضل ممارسات سرطان الرئة اتقامت في القاهرة يوم 3 و4 ديسمبر 2026 بالتعاون مع مركز جيمس الشامل للسرطان بجامعة ولاية أوهايو. والنسخة العاشرة بترجع القاهرة في 2027، والمواعيد هتتعلن قريب.">The 9th edition ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced.</p>
         <div class="cw-stats" style="margin:18px 0 16px">
           <div><b>37</b><span data-en="international speakers" data-ar="متحدث دولي">international speakers</span></div>
           <div><b>20</b><span data-en="countries represented" data-ar="دولة مشاركة">countries represented</span></div>
@@ -114,8 +115,8 @@
         <p class="cw-src" data-en="Figures and dates as published on ontic-eg.org, read 12 December 2026." data-ar="الأرقام والمواعيد كما هي منشورة على ontic-eg.org، بتاريخ 12 ديسمبر 2026.">Figures and dates as published on ontic-eg.org, read 12 December 2026.</p>
       </div>
       <div>
-        <div class="eyebrow" data-en="Why this sits on this page" data-ar="ليه ده موجود في الصفحة دي">Why this sits on this page</div>
-        <p style="font-size:.95rem" data-en="ONTiC is not a client. It is a congress IDEA-EG organises end to end, which is the clearest evidence of what the company actually does: the scientific programme, the registration platform, the broadcast and the exhibition floor." data-ar="ONTiC مش عميل. ده مؤتمر أيديا-إيجي بتنظّمه من أوله لآخره، وده أوضح دليل على اللي الشركة بتعمله فعلاً: البرنامج العلمي، ومنصة التسجيل، والبث، وأرض المعرض.">ONTiC is not a client. It is a congress IDEA-EG organises end to end, which is the clearest evidence of what the company actually does: the scientific programme, the registration platform, the broadcast and the exhibition floor.</p>
+        <div class="eyebrow" data-en="What we did for them" data-ar="عملنا إيه معاهم">What we did for them</div>
+        <p style="font-size:.95rem" data-en="IDEA-EG ran the congress as organiser: the scientific programme, the registration platform, the broadcast and the exhibition floor. A client relationship and a delivered congress in one entry." data-ar="أيديا-إيجي نفّذت المؤتمر كمنظّم: البرنامج العلمي، ومنصة التسجيل، والبث، وأرض المعرض. علاقة عميل ومؤتمر متسلّم في سطر واحد.">IDEA-EG ran the congress as organiser: the scientific programme, the registration platform, the broadcast and the exhibition floor. A client relationship and a delivered congress in one entry.</p>
       </div>
     </div>
   </div>
@@ -269,6 +270,7 @@
       var items = rows.map(function (c) {
         return { name: c.name, logo_url: c.logo_url || null, scale: c.scale || 1, sector: SECTOR[c.name] || 'other' };
       });
+      items.push({ name: 'ONTiC — OncoThoracic International Cancer Association', logo_url: 'images/clients/ontic.png', sector: 'societies' });
       render(items);
     });
   } catch (e) { /* keep the page as it is if the client list cannot load */ }
