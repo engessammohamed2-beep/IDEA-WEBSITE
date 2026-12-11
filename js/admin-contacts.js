@@ -19,17 +19,48 @@ function detect(head,rows){
     if(em>.6&&!used.email){map[i]='email';used.email=1;}else if(ph>.6&&!used.phone){map[i]='phone';used.phone=1;}else map[i]='extra';});
   return map;
 }
+function arrayBufferToBase64(buf){
+  var bytes=new Uint8Array(buf),chunk=0x8000,parts=[];
+  for(var i=0;i<bytes.length;i+=chunk)parts.push(String.fromCharCode.apply(null,bytes.subarray(i,i+chunk)));
+  return btoa(parts.join(''));
+}
+function finishMap(){
+  var map=detect(HEAD,ROWS);
+  $('ct-map').innerHTML='<div style="margin:8px 0"><b>'+ROWS.length+' rows found.</b> الخانات اتعرفت تلقائي. راجع الربط وغيّره من القائمة لو في غلط، وبعدين اضغط Import.</div><div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Column in your file</th><th>Example</th><th>Goes to (our field)</th></tr></thead><tbody>'+
+    HEAD.map(function(hd,i){var ex=ROWS.slice(0,3).map(function(r){return String(r[i]==null?'':r[i]);}).filter(Boolean).join(' | ');return '<tr><td><b>'+h(hd)+'</b></td><td style="font-size:.8rem;color:var(--ink-soft);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+h(ex)+'</td><td><select data-col="'+i+'" style="padding:5px;border:1px solid var(--line);border-radius:5px">'+FIELDS.map(function(o){return '<option value="'+o[0]+'"'+(map[i]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></td></tr>';}).join('')+
+    '</tbody></table></div><div style="margin-top:8px"><button class="mini-btn primary" onclick="ctImport()">Import '+ROWS.length+' rows</button> <button class="mini-btn" onclick="ctCancelImport()">Cancel</button></div>';
+}
 window.ctFile=async function(inp){
   var f=inp.files[0];if(!f)return;
+  var isImg=/^image\//.test(f.type)||/\.(jpe?g|jpg|png|webp|heic|heif)$/i.test(f.name);
+  var isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  if(isImg||isPdf){
+    if(f.size>15*1024*1024)return say('الملف كبير جدًا (الحد الأقصى 15 ميجا) - File too large (max 15MB)',true);
+    $('ct-map').innerHTML='';
+    say('بيحلل الملف بالذكاء الاصطناعي... قد ياخد شوية وقت - Analyzing with AI, this can take a moment...');
+    try{
+      var buf=await f.arrayBuffer();
+      var b64=arrayBufferToBase64(buf);
+      var mime=isPdf?'application/pdf':(/^image\//.test(f.type)?f.type:'image/jpeg');
+      var r=await sb.functions.invoke('import-ocr',{body:{mime:mime,data:b64}});
+      if(r.error){say('OCR error: '+(r.error.message||String(r.error)),true);return;}
+      var out=r.data||{};
+      if(out.error){say('OCR error: '+out.error+(out.detail?(' - '+out.detail):''),true);return;}
+      if(!out.headers||!out.headers.length){say('مقدرش يقرا بيانات من الملف ده - Could not read any data from this file',true);return;}
+      HEAD=out.headers.map(function(x,i){return String(x||'').trim()||('Column '+(i+1));});
+      ROWS=(out.rows||[]).map(function(row){while(row.length<HEAD.length)row.push('');return row;});
+      if(!ROWS.length)return say('الملف مكنش فيه صفوف بيانات - The file had no data rows',true);
+      say(ROWS.length+' rows read from the file by AI - راجعها قبل الاستيراد');
+      finishMap();
+    }catch(e){say(e.message||String(e),true);}
+    return;
+  }
   try{var wb;if(/\.csv$/i.test(f.name))wb=XLSX.read(await f.text(),{type:'string'});else wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
     var data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
     data=data.filter(function(r){return r.some(function(c){return String(c).trim()!=='';});});
     if(data.length<2)return say('The file has no data rows',true);
     HEAD=data[0].map(function(x,i){return String(x||'').trim()||('Column '+(i+1));});ROWS=data.slice(1);
-    var map=detect(HEAD,ROWS);
-    $('ct-map').innerHTML='<div style="margin:8px 0"><b>'+ROWS.length+' rows found.</b> الخانات اتعرفت تلقائي. راجع الربط وغيّره من القائمة لو في غلط، وبعدين اضغط Import.</div><div style="overflow-x:auto"><table class="admin-table"><thead><tr><th>Column in your file</th><th>Example</th><th>Goes to (our field)</th></tr></thead><tbody>'+
-      HEAD.map(function(hd,i){var ex=ROWS.slice(0,3).map(function(r){return String(r[i]==null?'':r[i]);}).filter(Boolean).join(' | ');return '<tr><td><b>'+h(hd)+'</b></td><td style="font-size:.8rem;color:var(--ink-soft);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+h(ex)+'</td><td><select data-col="'+i+'" style="padding:5px;border:1px solid var(--line);border-radius:5px">'+FIELDS.map(function(o){return '<option value="'+o[0]+'"'+(map[i]===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></td></tr>';}).join('')+
-      '</tbody></table></div><div style="margin-top:8px"><button class="mini-btn primary" onclick="ctImport()">Import '+ROWS.length+' rows</button> <button class="mini-btn" onclick="ctCancelImport()">Cancel</button></div>';
+    finishMap();
   }catch(e){say(e.message||String(e),true);}
 };
 window.ctCancelImport=function(){$('ct-map').innerHTML='';$('ct-file').value='';ROWS=[];};
