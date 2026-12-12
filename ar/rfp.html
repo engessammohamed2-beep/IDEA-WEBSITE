@@ -287,11 +287,11 @@
     var name = v('rfp-name'), org = v('rfp-org'), email = v('rfp-email'), phone = v('rfp-phone');
     var type = v('rfp-type'), brief = v('rfp-brief');
     if (!name || !org || !email || !type || !brief) {
-      say('Fill in your name, organisation, email, what it is, and the brief.', 'املأ الاسم والجهة والإيميل ونوع الفعالية والبريف.', 'var(--orange-dark)');
+      say('Fill in your name, organisation, email, what it is, and the brief.', 'املأ الاسم، والجهة، والبريد الإلكتروني، ونوع الفعالية، والبريف.', 'var(--orange-dark)');
       return;
     }
     btn.disabled = true;
-    say('Sending…', 'بيتبعت…', '#6B6A66');
+    say('Sending…', 'جارٍ الإرسال…', '#6B6A66');
     var lines = [
       'RFP — request for proposal',
       'Organisation: ' + org,
@@ -314,10 +314,10 @@
       var sb = window.getSupabaseClient();
       var res = await sb.from('website_contact_messages').insert({ name: name, phone: phone, email: email, message: lines.join('\n') });
       if (res.error) throw res.error;
-      say('Brief sent. We will reply to ' + email + '.', 'البريف وصل. هنرد على ' + email + '.', '#2FBE7A');
+      say('Brief sent. We will reply to ' + email + '.', 'وصل البريف. وسنرد على ' + email + '.', '#2FBE7A');
       form.reset();
     } catch (err) {
-      say('Could not send. Email it to info@ideaeg.online and we will pick it up there.', 'مش عارفين نبعته. ابعته على info@ideaeg.online وهناخده من هناك.', 'var(--orange-dark)');
+      say('Could not send. Email it to info@ideaeg.online and we will pick it up there.', 'تعذّر الإرسال. أرسله إلى info@ideaeg.online وسنستلمه من هناك.', 'var(--orange-dark)');
     } finally {
       btn.disabled = false;
     }
