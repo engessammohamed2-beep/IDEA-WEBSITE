@@ -46,15 +46,6 @@
   @media (max-width:460px){ .cw-names { grid-template-columns:1fr; } }
   .cw-name-item { font-size:.9rem; line-height:1.45; color:#3A3436; border-bottom:1px solid var(--line); padding-bottom:8px; }
   .cw-name-item span { color:#9A9691; font-size:.78rem; display:block; }
-  .cw-ontic { display:grid; grid-template-columns:1.15fr 1fr; gap:34px; align-items:start; background:#fff; border:1px solid var(--line); border-radius:12px; padding:30px; }
-  @media (max-width:820px){ .cw-ontic { grid-template-columns:1fr; gap:22px; padding:22px; } }
-  .cw-ontic h2 { margin:6px 0 10px; font-size:1.5rem; }
-  .cw-ontic p { color:#3A3436; }
-  .cw-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:0; }
-  @media (max-width:460px){ .cw-stats { grid-template-columns:repeat(2,1fr); } }
-  .cw-stats div { border-top:2px solid var(--orange); padding-top:8px; }
-  .cw-stats b { display:block; font-size:1.25rem; color:var(--orange-dark); line-height:1.1; }
-  .cw-stats span { font-size:.74rem; color:#6B6A66; }
   .cw-src { font-size:.76rem; color:#9A9691; margin-top:14px; }
 </style>
 </head>
@@ -96,35 +87,6 @@
     <p class="cw-src" data-en="Every name here is a client or partner of IDEA-EG, listed by sector. Logos are added only where the client has approved their use." data-ar="كل اسم هنا عميل أو شريك لأيديا-إيجي، مرتب حسب القطاع. واللوجو بيتضاف بس بعد موافقة العميل على استخدامه.">Every name here is a client or partner of IDEA-EG, listed by sector. Logos are added only where the client has approved their use.</p>
   </div>
 </section>
-
-<section>
-  <div class="wrap">
-    <div class="cw-ontic">
-      <div>
-        <img src="images/clients/ontic.png" alt="ONTiC" style="height:44px;width:auto;margin-bottom:14px;display:block">
-        <div class="eyebrow" data-en="Client" data-ar="عميل">Client</div>
-        <h2>ONTiC — OncoThoracic International Cancer Association</h2>
-        <p data-en="Abbreviation ONTiC. IDEA-EG organised its congress end to end: the 9th Best of Lung Cancer Congress ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced." data-ar="اختصاره ONTiC. أيديا-إيجي نظّمت مؤتمره من أوله لآخره: النسخة التاسعة من مؤتمر أفضل ممارسات سرطان الرئة اتقامت في القاهرة يوم 3 و4 ديسمبر 2026 بالتعاون مع مركز جيمس الشامل للسرطان بجامعة ولاية أوهايو. والنسخة العاشرة بترجع القاهرة في 2027، والمواعيد هتتعلن قريب.">The 9th edition ran in Cairo on 3–4 December 2026 in collaboration with The Ohio State University's James Comprehensive Cancer Center. The 10th edition returns to Cairo in 2027, with dates to be announced.</p>
-        <div class="cw-stats" style="margin:18px 0 16px">
-          <div><b>37</b><span data-en="international speakers" data-ar="متحدث دولي">international speakers</span></div>
-          <div><b>20</b><span data-en="countries represented" data-ar="دولة مشاركة">countries represented</span></div>
-          <div><b>350+</b><span data-en="delegates in the room" data-ar="حضور في القاعة">delegates in the room</span></div>
-          <div><b>9</b><span data-en="editions since 2019" data-ar="نسخ من 2019">editions since 2019</span></div>
-          <div><b>2</b><span data-en="days of sessions" data-ar="أيام جلسات">days of sessions</span></div>
-          <div><b>3</b><span data-en="hands-on workshops" data-ar="ورش عمل تطبيقية">hands-on workshops</span></div>
-        </div>
-        <a class="btn btn-primary btn-arrow" href="https://ontic-eg.org" target="_blank" rel="noopener" data-en="See ONTiC" data-ar="شوف ONTiC">See ONTiC</a>
-        <p class="cw-src" data-en="Figures and dates as published on ontic-eg.org, read 12 December 2026." data-ar="الأرقام والمواعيد كما هي منشورة على ontic-eg.org، بتاريخ 12 ديسمبر 2026.">Figures and dates as published on ontic-eg.org, read 12 December 2026.</p>
-      </div>
-      <div>
-        <div class="eyebrow" data-en="What we did for them" data-ar="عملنا إيه معاهم">What we did for them</div>
-        <p style="font-size:.95rem" data-en="IDEA-EG ran the congress as organiser: the scientific programme, the registration platform, the broadcast and the exhibition floor. A client relationship and a delivered congress in one entry." data-ar="أيديا-إيجي نفّذت المؤتمر كمنظّم: البرنامج العلمي، ومنصة التسجيل، والبث، وأرض المعرض. علاقة عميل ومؤتمر متسلّم في سطر واحد.">IDEA-EG ran the congress as organiser: the scientific programme, the registration platform, the broadcast and the exhibition floor. A client relationship and a delivered congress in one entry.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-
 
 <footer>
   <div class="wrap">
@@ -301,7 +263,6 @@
       var items = rows.map(function (c) {
         return { name: c.name, logo_url: c.logo_url || null, scale: c.scale || 1, sector: SECTOR[c.name] || 'other' };
       });
-      items.push({ name: 'ONTiC — OncoThoracic International Cancer Association', logo_url: 'images/clients/ontic.png', sector: 'societies' });
       items.push({ name: 'Pioneer Pharma', logo_url: 'images/clients/pioneer-pharma.png', sector: 'pharma' });
       render(items);
     });
