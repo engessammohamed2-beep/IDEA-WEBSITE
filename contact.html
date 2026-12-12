@@ -6,6 +6,9 @@
 <meta name="facebook-domain-verification" content="3cmmu447zefrwyxcmiev6oq96y8y5f" />
 <title>Contact IDEA-EG | Cairo, Port Said & Jeddah</title>
 <meta name="description" content="Get in touch with IDEA-EG for event management, broadcast technology, or software development projects. Offices in Cairo, Port Said and Jeddah.">
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/contact.html">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/contact.html">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/contact.html">
 <link rel="canonical" href="https://ideaeg.online/contact.html">
 <meta property="og:title" content="Contact IDEA-EG | Cairo, Port Said & Jeddah">
 <meta property="og:description" content="Get in touch with IDEA-EG for event management, broadcast technology, or software development projects. Offices in Cairo, Port Said and Jeddah.">
@@ -205,12 +208,12 @@ document.getElementById('contact-form').addEventListener('submit', async functio
     }
 
     statusEl.style.color = '#2FBE7A';
-    statusEl.textContent = (lang === 'ar') ? 'تم إرسال رسالتك بنجاح، هنتواصل معاك قريب.' : 'Message sent — we will get back to you soon.';
+    statusEl.textContent = (lang === 'ar') ? 'تم إرسال رسالتك، وسنتواصل معك قريبًا.' : 'Message sent — we will get back to you soon.';
     form.reset();
   } catch (err) {
     statusEl.style.color = 'var(--orange-dark)';
     statusEl.innerHTML = (lang === 'ar')
-      ? 'حصلت مشكلة في الإرسال. ابعتلنا مباشرة على <a href="mailto:info@ideaeg.online">info@ideaeg.online</a>'
+      ? 'تعذّر إرسال الرسالة. راسلنا مباشرة على <a href="mailto:info@ideaeg.online">info@ideaeg.online</a>'
       : 'Something went wrong. Please email us directly at <a href="mailto:info@ideaeg.online">info@ideaeg.online</a>';
   } finally {
     btn.disabled = false;
