@@ -33,6 +33,30 @@
   "description": "Custom web platform, mobile app and business automation software development by IDEA-EG's in-house engineering team."
 }
 </script>
+
+<style>
+/* Service page depth blocks: process + pre-commitment */
+.sv-steps{list-style:none;margin:26px 0 0;padding:0}
+.sv-step{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.sv-step:first-child{border-top:0;padding-top:6px}
+.sv-num{font-family:var(--font-mono);font-size:.95rem;font-weight:600;color:var(--orange-dark);padding-top:4px}
+.sv-step h3{margin:0 0 6px;font-size:1.1rem}
+.sv-step p{margin:0 0 8px;color:var(--ink-soft);max-width:72ch}
+.sv-inhand{margin:0!important;font-size:.88rem;color:var(--ink-soft)}
+.sv-inhand strong{color:var(--ink)}
+.sv-faq{margin-top:24px;border-top:1px solid var(--line)}
+.sv-faq details{border-bottom:1px solid var(--line);padding:15px 0}
+.sv-faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.sv-faq summary::-webkit-details-marker{display:none}
+.sv-faq summary:after{content:"+";color:var(--orange-dark);font-weight:600;flex-shrink:0}
+.sv-faq details[open] summary:after{content:"\2013"}
+.sv-faq p{margin:10px 0 0;color:var(--ink-soft);max-width:72ch}
+.sv-settle{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.sv-settle h3{margin:0 0 10px;font-size:1rem}
+.sv-settle ul{margin:0;padding-left:18px;color:var(--ink-soft)}
+.sv-settle li{margin:7px 0}
+@media(max-width:640px){.sv-step{grid-template-columns:44px 1fr;gap:12px}.sv-step h3{font-size:1.02rem}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -100,6 +124,26 @@
 03. <span class="s">Deploy</span> — hosting, domain, DNS<br>
 04. <span class="s">Support</span> — updates &amp; monitoring<br>
 </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How a job runs</div>
+    <h2>What happens between the quote and the handover</h2>
+    <p class="lead">The screens are the last thing designed. This is the route we run once a project is agreed, and what you are holding at the end of each stage.</p>
+    <ol class="sv-steps"><li class="sv-step"><span class="sv-num">01</span><div><h3>Discovery and the data model</h3><p>First what the system has to remember, who may see it, and what the tools you already use hold. Then the screens, which are the easy part once the data is settled.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a written scope with the data model, and an explicit list of what is not being built.</p></div></li><li class="sv-step"><span class="sv-num">02</span><div><h3>Build in slices</h3><p>Working software in your environment as the build goes, rather than a demonstration at the end. Each slice is something you can log into and use.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a system you have already been using for weeks by the time it is called finished.</p></div></li><li class="sv-step"><span class="sv-num">03</span><div><h3>Test with real data</h3><p>Your data, your awkward cases: the record from 1998, the Arabic name, the invoice in two currencies, the user who does the thing nobody documented.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a list of what was tested, what broke, and what was fixed.</p></div></li><li class="sv-step"><span class="sv-num">04</span><div><h3>Deploy</h3><p>Hosting, domain, DNS, backups and monitoring, with the accounts and access settled in the way the proposal describes.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a system that is live, backed up, and watched.</p></div></li><li class="sv-step"><span class="sv-num">05</span><div><h3>Support and handover</h3><p>Fixes, extensions and documentation, written so that somebody other than the person who built it can pick it up.</p><p class="sv-inhand"><strong>In hand at the end:</strong> documentation, and a named route for support after the handover.</p></div></li></ol>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <div class="eyebrow">Before you commit</div>
+    <h2>The questions that come before a signature</h2>
+    <p class="lead">The ones we are asked most often, answered the way we would answer them on a call.</p>
+    <div class="sv-faq"><details><summary>Do you build with our stack, or yours?</summary><p>With what the job needs. The stack is named in the proposal with the reason for it, and we say plainly whether your team will be able to maintain it.</p></details><details><summary>Can our team take over later?</summary><p>That is decided at the start rather than at the end: documentation, repository access and where the system runs are part of the proposal.</p></details><details><summary>How do you price a project?</summary><p>Against the written scope, stage by stage, rather than a single number for an unknown job.</p></details><details><summary>What happens when requirements change mid-build?</summary><p>A change is priced as a change, in writing, before it is built, and the original scope stays visible so you can see what it costs against it.</p></details><details><summary>Do you support what you build?</summary><p>Yes. We maintain and extend our own systems, and we support live events on the night of the show, which is the same discipline.</p></details><details><summary>Can you take over a system somebody else built?</summary><p>Sometimes. It starts with a reading of the code and the data, and an honest answer if the cheaper route is a rebuild.</p></details></div>
+    <div class="sv-settle"><h3>What gets settled in writing before we start</h3><ul><li>Who owns the source code, the domain and the accounts.</li><li>Where it is hosted, and who can reach production.</li><li>What support covers, and for how long after handover.</li><li>What happens to the data if you move to another supplier.</li><li>How change requests are priced against the original scope.</li></ul></div>
   </div>
 </section>
 

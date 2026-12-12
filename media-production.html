@@ -24,6 +24,30 @@
 <meta name="theme-color" content="#111A26">
 <link rel="stylesheet" href="css/style.css">
 
+
+<style>
+/* Service page depth blocks: process + pre-commitment */
+.sv-steps{list-style:none;margin:26px 0 0;padding:0}
+.sv-step{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.sv-step:first-child{border-top:0;padding-top:6px}
+.sv-num{font-family:var(--font-mono);font-size:.95rem;font-weight:600;color:var(--orange-dark);padding-top:4px}
+.sv-step h3{margin:0 0 6px;font-size:1.1rem}
+.sv-step p{margin:0 0 8px;color:var(--ink-soft);max-width:72ch}
+.sv-inhand{margin:0!important;font-size:.88rem;color:var(--ink-soft)}
+.sv-inhand strong{color:var(--ink)}
+.sv-faq{margin-top:24px;border-top:1px solid var(--line)}
+.sv-faq details{border-bottom:1px solid var(--line);padding:15px 0}
+.sv-faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.sv-faq summary::-webkit-details-marker{display:none}
+.sv-faq summary:after{content:"+";color:var(--orange-dark);font-weight:600;flex-shrink:0}
+.sv-faq details[open] summary:after{content:"\2013"}
+.sv-faq p{margin:10px 0 0;color:var(--ink-soft);max-width:72ch}
+.sv-settle{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.sv-settle h3{margin:0 0 10px;font-size:1rem}
+.sv-settle ul{margin:0;padding-left:18px;color:var(--ink-soft)}
+.sv-settle li{margin:7px 0}
+@media(max-width:640px){.sv-step{grid-template-columns:44px 1fr;gap:12px}.sv-step h3{font-size:1.02rem}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -87,6 +111,26 @@
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4M13 6l-2 12"/></svg></div>
   <div><h3 data-en="Event tech solutions" data-ar="حلول تقنية للفعاليات">Event tech solutions</h3><p data-en="Custom software for event-specific needs, secure VPS hosting for event sites and data, and a dedicated on-site IT help desk." data-ar="برمجيات مخصصة حسب احتياج كل فعالية، واستضافة آمنة لمواقعها وبياناتها، ودعم فني متواجد على أرض الحدث طول الوقت.">Custom software for event-specific needs, secure VPS hosting for event sites and data, and a dedicated on-site IT help desk.</p></div>
 </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How a job runs</div>
+    <h2>From signal plan to archive</h2>
+    <p class="lead">A broadcast is decided by the signal plan and proved in the rehearsal. This is the route we run, and what you are holding at the end of each stage.</p>
+    <ol class="sv-steps"><li class="sv-step"><span class="sv-num">01</span><div><h3>What has to be seen, and by whom</h3><p>Hall screens, overflow rooms, an operating room, a remote audience, a recording for later: each is a different signal with a different way of failing. We map them before anything is ordered.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a signal plan: sources, destinations, resolution, and the path between them.</p></div></li><li class="sv-step"><span class="sv-num">02</span><div><h3>Survey and rig plan</h3><p>Power, rigging points, sightlines, load-in windows and the weight the building will actually allow. Stage, LED and sound are set against those limits rather than against a catalogue.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a rig plan the venue can approve, with load-in and load-out times the building has agreed to.</p></div></li><li class="sv-step"><span class="sv-num">03</span><div><h3>Build and test</h3><p>Screens, sound, cameras, control room and encoders are installed and tested on site, and the stream is tested end to end from the real source days before the event, not on the morning of it.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a tested chain from source to audience, and a list of what was tested and by whom.</p></div></li><li class="sv-step"><span class="sv-num">04</span><div><h3>Show</h3><p>Direction from the control room: multi-source switching, screen splits, live content, camera positions and audio, operated by the team that built the chain.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a show that holds when a source fails, because the fallback was rehearsed.</p></div></li><li class="sv-step"><span class="sv-num">05</span><div><h3>Record and hand over</h3><p>Camera masters, session recordings, same-day highlights and the full archive are delivered in the formats your CME file, your press office or your own channels need.</p><p class="sv-inhand"><strong>In hand at the end:</strong> the archive, organized by session and named so somebody else can find a clip in a year.</p></div></li></ol>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <div class="eyebrow">Before you commit</div>
+    <h2>The questions that come before a signature</h2>
+    <p class="lead">The ones we are asked most often, answered the way we would answer them on a call.</p>
+    <div class="sv-faq"><details><summary>Can you broadcast live from an operating room into a conference hall?</summary><p>Yes. It is the work the company was built on: more than 200 live surgical procedures broadcast, and six operating rooms linked to a single hall at once.</p></details><details><summary>What do you need from the hospital side?</summary><p>An operating room and a schedule the surgical team controls, a camera position agreed with the surgeon, the path for the link into the building, and the biomedical and infection-control sign-off the hospital requires. We plan around the operating room, not the other way round.</p></details><details><summary>We already have an AV supplier, or the venue has house AV.</summary><p>Then we scope the part that has to be ours, usually the broadcast chain, the control room and the recording, and interface with the house system instead of duplicating it.</p></details><details><summary>What happens if the stream drops mid-session?</summary><p>The recording continues locally and the hall keeps the program, and the fallback path is part of the signal plan you approve rather than something invented on the day.</p></details><details><summary>Can a remote speaker present into the room?</summary><p>Yes. Remote speaker integration and hybrid delivery are routine, and the remote presenter is tested on the same chain as the room.</p></details><details><summary>What do we get afterwards?</summary><p>Session recordings and camera masters, same-day highlights where the schedule allows, and the archive organized by session.</p></details></div>
+    <div class="sv-settle"><h3>What gets settled in writing before we start</h3><ul><li>Who owns the footage, and for how long it is kept.</li><li>The rights to use the recording in your own marketing, and any limits on it.</li><li>What happens if a hospital withdraws a case on the day.</li><li>How our chain interfaces with the venue's house AV.</li><li>The payment schedule, tied to the milestones above.</li></ul></div>
   </div>
 </section>
 

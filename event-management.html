@@ -24,6 +24,30 @@
 <meta name="theme-color" content="#111A26">
 <link rel="stylesheet" href="css/style.css">
 
+
+<style>
+/* Service page depth blocks: process + pre-commitment */
+.sv-steps{list-style:none;margin:26px 0 0;padding:0}
+.sv-step{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.sv-step:first-child{border-top:0;padding-top:6px}
+.sv-num{font-family:var(--font-mono);font-size:.95rem;font-weight:600;color:var(--orange-dark);padding-top:4px}
+.sv-step h3{margin:0 0 6px;font-size:1.1rem}
+.sv-step p{margin:0 0 8px;color:var(--ink-soft);max-width:72ch}
+.sv-inhand{margin:0!important;font-size:.88rem;color:var(--ink-soft)}
+.sv-inhand strong{color:var(--ink)}
+.sv-faq{margin-top:24px;border-top:1px solid var(--line)}
+.sv-faq details{border-bottom:1px solid var(--line);padding:15px 0}
+.sv-faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.sv-faq summary::-webkit-details-marker{display:none}
+.sv-faq summary:after{content:"+";color:var(--orange-dark);font-weight:600;flex-shrink:0}
+.sv-faq details[open] summary:after{content:"\2013"}
+.sv-faq p{margin:10px 0 0;color:var(--ink-soft);max-width:72ch}
+.sv-settle{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.sv-settle h3{margin:0 0 10px;font-size:1rem}
+.sv-settle ul{margin:0;padding-left:18px;color:var(--ink-soft)}
+.sv-settle li{margin:7px 0}
+@media(max-width:640px){.sv-step{grid-template-columns:44px 1fr;gap:12px}.sv-step h3{font-size:1.02rem}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -91,6 +115,26 @@
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg></div>
   <div><h3 data-en="Compliance &amp; protocol" data-ar="الالتزام والبروتوكول">Compliance & protocol</h3><p data-en="Ensuring full adherence to governmental, medical and corporate regulations for high-profile events." data-ar="ضمان الالتزام الكامل بكل اللوائح الحكومية والطبية وقواعد الشركات في الفعاليات رفيعة المستوى.">Ensuring full adherence to governmental, medical and corporate regulations for high-profile events.</p></div>
 </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How a job runs</div>
+    <h2>From brief to closing report</h2>
+    <p class="lead">A conference is decided in the first week and proved in the last forty-eight hours. This is the route we run, and what you are holding at the end of each stage.</p>
+    <ol class="sv-steps"><li class="sv-step"><span class="sv-num">01</span><div><h3>Brief and feasibility</h3><p>Your brief arrives through the request-for-proposal form, on a call, or as a document your team already has. We read it against the date, the venue, the audience and the authority that has to sign off, and we come back with the questions that decide the shape of the job rather than a price with assumptions attached.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a written scope that names the team and lists its assumptions, or a straight answer if the job is not one we should take.</p></div></li><li class="sv-step"><span class="sv-num">02</span><div><h3>Plan and costing</h3><p>Program, venue, registration flow, VIP and protocol list, catering, staffing and the exhibition floor are planned together, because changing one changes the others. Every line in the budget is attributed: what we supply, what the venue supplies, what a third party supplies.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a costed plan you can take to a board, and one named owner on our side from here to the closing report.</p></div></li><li class="sv-step"><span class="sv-num">03</span><div><h3>Build</h3><p>Registration and abstract systems are configured and tested, speaker and VIP arrangements are confirmed in writing, suppliers are contracted, and the run of show is drafted session by session with the program chair.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a run of show every supplier works from, and a registration system already taking real registrations.</p></div></li><li class="sv-step"><span class="sv-num">04</span><div><h3>Rehearsal and delivery</h3><p>The technical rehearsal happens in the hall, on the equipment that will be used, with the people who will operate it. On the day the event runs from a control room staffed by the team that planned it, with one number for you to call.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a show that has already been run once before it is run for the audience.</p></div></li><li class="sv-step"><span class="sv-num">05</span><div><h3>Close and report</h3><p>Delegate data, attendance, session analytics, supplier reconciliations and the final account are pulled together, with what worked and what we would change next time.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a post-event report you can send upward without editing, and delegate data in a form you can use next year.</p></div></li></ol>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <div class="eyebrow">Before you commit</div>
+    <h2>The questions that come before a signature</h2>
+    <p class="lead">The ones we are asked most often, answered the way we would answer them on a call.</p>
+    <div class="sv-faq"><details><summary>Can you work with the venue and the suppliers we have already booked?</summary><p>Yes. We plan around what is contracted and say plainly where something already booked will not carry the program, while there is still time to change it rather than on the day.</p></details><details><summary>Who do I deal with, and who is in the room?</summary><p>One owner on our side from the proposal to the closing report, and a control-room lead on the day. The team that plans the event is the team that runs it; your event is not handed to a subcontractor at the door.</p></details><details><summary>What do you need from us before you can price it?</summary><p>The ten fields on the request-for-proposal form: what the event is, when, where, how many, who signs off, and what you need us to own. Anything already contracted helps. The reply is a scope with the team named, not a brochure.</p></details><details><summary>What happens when a speaker cancels or the program slips?</summary><p>Every session in the run of show carries a fallback, and the protocol for a late or missing speaker is agreed with your program chair before the event rather than improvised on stage.</p></details><details><summary>Do you work outside Cairo?</summary><p>Our offices are in Cairo, Port Said and Jeddah, and the events we run are across Egypt and Saudi Arabia.</p></details><details><summary>We are a government body or a ministry. What changes?</summary><p>Protocol, security clearance and the sign-off chain come first: seating and speaking order, ministerial arrivals, and the approvals that have to exist in writing before the day. Those requirements sit in the plan itself, not in a separate annex nobody reads.</p></details></div>
+    <div class="sv-settle"><h3>What gets settled in writing before we start</h3><ul><li>Scope: what is ours, what the venue supplies, what a third party supplies.</li><li>The payment schedule, tied to the milestones above.</li><li>Who holds the registration data, and who may access it.</li><li>Cancellation and postponement terms, including what is already committed to suppliers.</li><li>The named project owner on each side.</li></ul></div>
   </div>
 </section>
 

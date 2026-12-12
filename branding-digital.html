@@ -24,6 +24,30 @@
 <meta name="theme-color" content="#111A26">
 <link rel="stylesheet" href="css/style.css">
 
+
+<style>
+/* Service page depth blocks: process + pre-commitment */
+.sv-steps{list-style:none;margin:26px 0 0;padding:0}
+.sv-step{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.sv-step:first-child{border-top:0;padding-top:6px}
+.sv-num{font-family:var(--font-mono);font-size:.95rem;font-weight:600;color:var(--orange-dark);padding-top:4px}
+.sv-step h3{margin:0 0 6px;font-size:1.1rem}
+.sv-step p{margin:0 0 8px;color:var(--ink-soft);max-width:72ch}
+.sv-inhand{margin:0!important;font-size:.88rem;color:var(--ink-soft)}
+.sv-inhand strong{color:var(--ink)}
+.sv-faq{margin-top:24px;border-top:1px solid var(--line)}
+.sv-faq details{border-bottom:1px solid var(--line);padding:15px 0}
+.sv-faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.sv-faq summary::-webkit-details-marker{display:none}
+.sv-faq summary:after{content:"+";color:var(--orange-dark);font-weight:600;flex-shrink:0}
+.sv-faq details[open] summary:after{content:"\2013"}
+.sv-faq p{margin:10px 0 0;color:var(--ink-soft);max-width:72ch}
+.sv-settle{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.sv-settle h3{margin:0 0 10px;font-size:1rem}
+.sv-settle ul{margin:0;padding-left:18px;color:var(--ink-soft)}
+.sv-settle li{margin:7px 0}
+@media(max-width:640px){.sv-step{grid-template-columns:44px 1fr;gap:12px}.sv-step h3{font-size:1.02rem}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -54,6 +78,26 @@
     <div class="eyebrow" data-i18n="brand.eyebrow"><span class="flag"></span>Service 03</div>
     <h1 data-i18n="brand.h1">Branding, digital &amp; experiential design</h1>
     <p class="lead" data-i18n="brand.lead">Identity, physical space and digital reach, designed together so an event looks and feels consistent from the invitation to the exhibition floor.</p>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">How a job runs</div>
+    <h2>From message to measurement</h2>
+    <p class="lead">Identity, space and campaign are one system, decided in that order. This is the route we run, and what you are holding at the end of each stage.</p>
+    <ol class="sv-steps"><li class="sv-step"><span class="sv-num">01</span><div><h3>What the event has to say</h3><p>Before a logo: who the audience is, what the event is for, the one sentence everyone should leave with, and what a sponsor, a scientific committee or a ministry will not accept.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a message platform: the line, the proof, and the tone, agreed by whoever signs off on the brand.</p></div></li><li class="sv-step"><span class="sv-num">02</span><div><h3>Identity system</h3><p>Event mark, palette, typography and the templates that follow: badges, certificates, slides, signage, social. Built for the sizes it will really appear in, from a lanyard to a six-metre backdrop.</p><p class="sv-inhand"><strong>In hand at the end:</strong> files your team can use without calling us, and the rules for using them.</p></div></li><li class="sv-step"><span class="sv-num">03</span><div><h3>Space and print</h3><p>Stage, entrance gate, exhibition booths, registration desks and podiums are designed with the identity, then produced and installed.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a floor that looks like the same event as the invitation.</p></div></li><li class="sv-step"><span class="sv-num">04</span><div><h3>Campaign</h3><p>Pre-event content and paid campaigns, live coverage on site, and follow-up after, run against registrations rather than impressions.</p><p class="sv-inhand"><strong>In hand at the end:</strong> registration and engagement numbers, by channel.</p></div></li><li class="sv-step"><span class="sv-num">05</span><div><h3>Measure and report</h3><p>What was spent, what it produced, and what to change next time.</p><p class="sv-inhand"><strong>In hand at the end:</strong> a short report with the numbers and the decision they support.</p></div></li></ol>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <div class="eyebrow">Before you commit</div>
+    <h2>The questions that come before a signature</h2>
+    <p class="lead">The ones we are asked most often, answered the way we would answer them on a call.</p>
+    <div class="sv-faq"><details><summary>We already have a corporate identity. Can you work inside it?</summary><p>Yes, and usually that is the job: an event identity that is recognizably yours, inside the guidelines you already have to follow.</p></details><details><summary>Do you design only, or also produce and print?</summary><p>Both. Design that cannot be produced is a drawing, so production is planned with the design: materials, sizes, installation, and who is on site to fix it when something arrives wrong.</p></details><details><summary>Who writes the copy?</summary><p>The plan names who writes each piece, us or your team. On medical and governmental events the copy has to pass a scientific or a protocol review, so that review is in the timeline from the start.</p></details><details><summary>Can you brand a venue we have already booked?</summary><p>Yes. The existing signage, the building's restrictions and the installation window are the first things we check.</p></details><details><summary>Do you run the paid campaigns yourselves?</summary><p>Yes, on LinkedIn, Instagram and Facebook, and you get the numbers by channel rather than a reach figure.</p></details><details><summary>How early do we need to start before the event?</summary><p>The sign-off chain decides that more than the design does. Tell us who approves and how many rounds they need, and the plan is built backwards from that date.</p></details></div>
+    <div class="sv-settle"><h3>What gets settled in writing before we start</h3><ul><li>Ownership of the design files, and the right to reuse the event identity afterwards.</li><li>Who approves creative, and how many rounds are included.</li><li>Media spend kept separate from the design fee.</li><li>Print quantities, and who owns what is left over.</li><li>What happens if the event is postponed after the print run.</li></ul></div>
   </div>
 </section>
 
