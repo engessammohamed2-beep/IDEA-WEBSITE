@@ -39,6 +39,8 @@
   .cw-cell-name { font-size:.88rem; font-weight:600; text-align:center; line-height:1.25; color:#3A3436; }
   .cw-cell img { max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; transform:scale(var(--s,1)); }
   .cw-cell:hover img { transform:scale(calc(var(--s,1) * 1.04)); }
+  .cw-cell-portrait { height:120px; }
+  @media (max-width:640px){ .cw-cell-portrait { height:104px; } }
   .cw-names { display:grid; grid-template-columns:repeat(3,1fr); gap:10px 22px; }
   @media (max-width:760px){ .cw-names { grid-template-columns:repeat(2,1fr); } }
   @media (max-width:460px){ .cw-names { grid-template-columns:1fr; } }
@@ -81,7 +83,7 @@
 
 <section class="page-hero">
   <div class="wrap">
-    <div class="crumb"><a href="index.html">Home</a> / Clients</div>
+    <div class="crumb"><a href="index.html" data-i18n="nav.home">Home</a> / <span data-i18n="nav.clients">Clients</span></div>
     <div class="eyebrow" data-i18n="clients.eyebrow"><span class="flag"></span>Trusted by</div>
     <h1 data-i18n="clients.h1">Clients & partners</h1>
     <p class="lead" data-i18n="clients.lead">Pharmaceutical leaders, medical societies, universities, hospitals and government ministries across Egypt and the region.</p>
@@ -195,14 +197,14 @@
     'Pharco Pharmaceuticals':'pharma','October Pharma':'pharma','APEX Pharma':'pharma','ADWIA':'pharma',
     'Utopia':'pharma','BioMED':'pharma','Marcyrl':'pharma','Biomedical Pharmaceutical Industries':'pharma','PharmaDar':'pharma',
     'Egyptian Society of Cardiology':'societies','Egyptian Hypertension Society':'societies',
-    'Egyptian Urological Association':'societies','ESEGO':'societies','EgyCongress':'societies','The Egyptian Psychiatric Association':'societies',
+    'Egyptian Urological Association':'societies','ESEGO':'societies','The Egyptian Psychiatric Association':'societies',
     'Ministry of Health & Population':'public','Ministry of Tourism & Antiquities':'public',
     'Ministry of Trade and Industry':'public','UHIA':'public','United Nations':'public',
     'National Institute Cairo University':'academic','Capital University':'academic','Ain Shams University Hospitals':'academic',
     'Fawry':'corporate','NEOM':'corporate','HP':'corporate','Petromin Express':'corporate','Hasoub':'corporate','Tawasol Group':'corporate',
-    'Arab Organizers':'partners','AO Arab Organizers':'partners','Tanzeem for Conferences':'partners','Eventi':'partners','Master Travel Group':'partners'
+    'Arab Organizers':'partners','AO Arab Organizers':'partners','Tanzeem for Conferences':'partners','Eventi':'partners','EgyCongress':'partners','Master Travel Group':'partners'
   };
-  var DISPLAY = { 'AO Arab Organizers': 'Arab Organizers' };
+  var DISPLAY = { 'AO Arab Organizers': 'Arab Organizers', 'National Institute Cairo University': 'National Cancer Institute, Cairo University' };
   var LOGO = {
     'ADWIA': 'images/clients/adwia.png',
     'APEX Pharma': 'images/clients/apex-pharma.png',
@@ -217,8 +219,35 @@
     'Egyptian Society of Cardiology': 'images/clients/egsc.png',
     'Hikma': 'images/clients/hikma.svg',
     'United Nations': 'images/clients/un.png',
-    'Egyptian Hypertension Society': 'images/clients/ehs.png'
+    'Egyptian Hypertension Society': 'images/clients/ehs.png',
+    'Sanofi': 'images/clients/sanofi.png',
+    'Bayer': 'images/clients/bayer.svg',
+    'EVA Pharma': 'images/clients/eva-pharma.svg',
+    'Pharco Pharmaceuticals': 'images/clients/pharco-pharmaceuticals.png',
+    'October Pharma': 'images/clients/october-pharma.png',
+    'Biomedical Pharmaceutical Industries': 'images/clients/biomedical-pharmaceutical-industries.png',
+    'PharmaDar': 'images/clients/pharmadar.png',
+    'Egyptian Urological Association': 'images/clients/egyptian-urological-association.png',
+    'ESEGO': 'images/clients/esego.png',
+    'Ain Shams University Hospitals': 'images/clients/ain-shams-university-hospitals.png',
+    'Ministry of Health & Population': 'images/clients/ministry-of-health-and-population.png',
+    'Ministry of Tourism & Antiquities': 'images/clients/ministry-of-tourism-and-antiquities.png',
+    'UHIA': 'images/clients/uhia.png',
+    'AO Arab Organizers': 'images/clients/arab-organizers.png',
+    'Tanzeem for Conferences': 'images/clients/tanzeem-for-conferences.png',
+    'Eventi': 'images/clients/eventi.png',
+    'Hasoub': 'images/clients/hasoub.png',
+    'HP': 'images/clients/hp.svg',
+    'The Egyptian Psychiatric Association': 'images/clients/egyptian-psychiatric-association.png',
+    'Capital University': 'images/clients/capital-university.png',
+    'Ministry of Trade and Industry': 'images/clients/ministry-of-trade-and-industry.png',
+    'Master Travel Group': 'images/clients/master-travel-group.png',
+    'NEOM': 'images/clients/neom.png',
+    'National Institute Cairo University': 'images/clients/national-cancer-institute-cairo-university.png',
+    'Pioneer Pharma': 'images/clients/pioneer-pharma.png'
   };
+  var PORTRAIT = { 'Eventi': 1, 'ESEGO': 1 };
+  var BRAND = { 'Hasoub': '#DD6529' };
   var host = document.getElementById('cw-groups');
   var proof = document.getElementById('cw-proof');
   function lang() { return document.documentElement.getAttribute('lang') || 'en'; }
@@ -248,7 +277,9 @@
         var name = esc(DISPLAY[i.name] || i.name);
         var src = i.logo_url || LOGO[i.name] || null;
         if (src) {
-          return '<div class="cw-cell"><img src="' + esc(src) + '" alt="' + name + '" loading="lazy" style="--s:' + (i.scale || 1) + '"></div>';
+          var cls = 'cw-cell' + (PORTRAIT[i.name] ? ' cw-cell-portrait' : '');
+          var brand = BRAND[i.name] ? ' style="background:' + BRAND[i.name] + ';border-color:' + BRAND[i.name] + '"' : '';
+          return '<div class="' + cls + '"' + brand + '><img src="' + esc(src) + '" alt="' + name + '" loading="lazy" style="--s:' + (i.scale || 1) + '"></div>';
         }
         return '<div class="cw-cell cw-cell-name"><span>' + name + '</span></div>';
       }).join('');
@@ -271,6 +302,7 @@
         return { name: c.name, logo_url: c.logo_url || null, scale: c.scale || 1, sector: SECTOR[c.name] || 'other' };
       });
       items.push({ name: 'ONTiC — OncoThoracic International Cancer Association', logo_url: 'images/clients/ontic.png', sector: 'societies' });
+      items.push({ name: 'Pioneer Pharma', logo_url: 'images/clients/pioneer-pharma.png', sector: 'pharma' });
       render(items);
     });
   } catch (e) { /* keep the page as it is if the client list cannot load */ }
