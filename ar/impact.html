@@ -92,7 +92,7 @@
     document.getElementById('impact-grid').innerHTML = _rows.map(function(s) {
       var ar = (lang === 'ar');
       var label = (ar && s.label_ar) ? s.label_ar : s.label_en;
-      // "25K+" reads as English shorthand inside an Arabic page
+      // "25 ألف+" reads as English shorthand inside an Arabic page
       var value = ar ? String(s.value).replace(/K\+?$/, ' ألف+').replace(/M\+?$/, ' مليون+') : s.value;
       return '<div class="stat-tile"><div class="v">'+value+'</div><div class="l">'+label+'</div></div>';
     }).join('');
