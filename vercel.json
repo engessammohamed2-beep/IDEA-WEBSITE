@@ -19,7 +19,7 @@
         }
       ],
       "destination": "https://ideaeg.online/:path*",
-      "permanent": true
+      "statusCode": 301
     }
   ],
   "headers": [
