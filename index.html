@@ -110,10 +110,11 @@
         <a href="contact.html" class="btn btn-primary btn-arrow" data-i18n="home.cta1">Start a project</a>
         <a href="services.html" class="btn btn-ghost" data-i18n="home.cta2">Explore our services</a>
       </div>
-      <div class="stat-row">
-        <div><div class="num">650+</div><div class="lbl" data-i18n="home.stat1">Events delivered</div></div>
-        <div><div class="num">200+</div><div class="lbl" data-i18n="home.stat2">Live surgical broadcasts</div></div>
-        <div><div class="num">5</div><div class="lbl" data-i18n="home.stat3">Years in operation</div></div>
+      <div class="stat-row" id="home-stats">
+        <div><div class="num">650+</div><div class="lbl" data-en="Events delivered" data-ar="فعالية نُفّذت">Events delivered</div></div>
+        <div><div class="num">200+</div><div class="lbl" data-en="Live surgical procedures broadcast" data-ar="عملية جراحية بُثّت مباشرة">Live surgical procedures broadcast</div></div>
+        <div><div class="num">6</div><div class="lbl" data-en="Operating rooms linked at once" data-ar="غرفة عمليات متصلة في وقت واحد">Operating rooms linked at once</div></div>
+        <div><div class="num">2021</div><div class="lbl" data-en="Operating since" data-ar="نعمل منذ">Operating since</div></div>
       </div>
     </div>
     <div class="hero-photo">
@@ -258,13 +259,19 @@
       <div class="eyebrow" data-i18n="home.trusted"><span class="flag"></span>Trusted by</div>
       <h2 data-i18n="home.h2-3">Pharma, medical societies &amp; government bodies</h2>
     </div>
-    <div class="grid-3" id="home-clients-preview">
-      <div class="client-card"><div class="badge" style="background:linear-gradient(135deg,#7F77DD,#3C3489)">S</div><div class="cname">Sanofi</div></div>
-      <div class="client-card"><div class="badge" style="background:linear-gradient(135deg,#5DCAA5,#085041)">B</div><div class="cname">Bayer</div></div>
-      <div class="client-card"><div class="badge" style="background:linear-gradient(135deg,#F0997B,#712B13)">H</div><div class="cname">Hikma</div></div>
-      <div class="client-card"><div class="badge" style="background:linear-gradient(135deg,#E24B4A,#501313)">MH</div><div class="cname">Ministry of Health</div></div>
-      <div class="client-card"><div class="badge" style="background:linear-gradient(135deg,#85B7EB,#042C53)">UN</div><div class="cname">United Nations</div></div>
-      <div class="client-card"><div class="badge" style="background:linear-gradient(135deg,#378ADD,#042C53)">HP</div><div class="cname">HP</div></div>
+    <div class="cw-grid" id="home-logo-strip">
+      <div class="cw-cell"><img src="images/clients/sanofi.png" alt="Sanofi" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/bayer.svg" alt="Bayer" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/hikma.svg" alt="Hikma" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/eva-pharma.svg" alt="EVA Pharma" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/egsc.png" alt="Egyptian Society of Cardiology" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/ontic.png" alt="ONTiC" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/ministry-of-health-and-population.png" alt="Ministry of Health &amp; Population" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/un.png" alt="United Nations" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/ain-shams-university-hospitals.png" alt="Ain Shams University Hospitals" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/fawry.png" alt="Fawry" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/hp.svg" alt="HP" loading="lazy"></div>
+      <div class="cw-cell"><img src="images/clients/neom.png" alt="NEOM" loading="lazy"></div>
     </div>
     <div style="text-align:center;margin-top:26px"><a href="clients.html" class="btn btn-ghost" data-i18n="home.viewclients">View all clients &amp; partners</a></div>
   </div>
@@ -289,6 +296,7 @@
         <h4 data-i18n="foot.company">Company</h4>
         <a href="about.html">About us</a>
         <a href="team.html">Our team</a>
+        <a href="careers.html" data-en="Careers" data-ar="الوظائف">Careers</a>
         <a href="clients.html">Clients & partners</a>
         <a href="impact.html">Our impact</a>
         <a href="privacy.html" data-en="Privacy Policy" data-ar="سياسة الخصوصية">Privacy Policy</a>
@@ -332,5 +340,51 @@
 <script src="js/supabase-init.js"></script>
 <script src="js/i18n.js?v=20261213"></script>
 <script src="js/main.js"></script>
+<script>
+/* Home proof: figures from website_stats (page "home"), logos from website_clients.
+   Both are the tables impact.html and clients.html read, so the numbers and marks
+   on the home page cannot drift from those pages. The markup above is the fallback
+   if the CMS does not answer. */
+(function () {
+  var ORDER = ['Sanofi','Bayer','Hikma','EVA Pharma','Egyptian Society of Cardiology','ONTiC',
+               'Ministry of Health & Population','United Nations','Ain Shams University Hospitals',
+               'Fawry','HP','NEOM'];
+  var LOGO = {
+    'Sanofi':'images/clients/sanofi.png','Bayer':'images/clients/bayer.svg','Hikma':'images/clients/hikma.svg',
+    'EVA Pharma':'images/clients/eva-pharma.svg','Egyptian Society of Cardiology':'images/clients/egsc.png',
+    'ONTiC':'images/clients/ontic.png','Ministry of Health & Population':'images/clients/ministry-of-health-and-population.png',
+    'United Nations':'images/clients/un.png','Ain Shams University Hospitals':'images/clients/ain-shams-university-hospitals.png',
+    'Fawry':'images/clients/fawry.png','HP':'images/clients/hp.svg','NEOM':'images/clients/neom.png'
+  };
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];}); }
+  function lang(){ return document.documentElement.getAttribute('lang') || 'en'; }
+  try {
+    var sb = window.getSupabaseClient();
+    sb.from('website_stats').select('*').eq('page','home').order('sort_order').then(function (res) {
+      var rows = (res && res.data) || [];
+      if (!rows.length) return;
+      var host = document.getElementById('home-stats');
+      if (!host) return;
+      host.innerHTML = rows.map(function (s) {
+        var label = (lang()==='ar' && s.label_ar) ? s.label_ar : s.label_en;
+        return '<div><div class="num">' + esc(s.value) + '</div><div class="lbl">' + esc(label) + '</div></div>';
+      }).join('');
+    });
+    sb.from('website_clients').select('*').order('sort_order').then(function (res) {
+      var rows = (res && res.data) || [];
+      var map = {};
+      rows.forEach(function (c) { map[c.name] = c.logo_url || LOGO[c.name] || null; });
+      var host = document.getElementById('home-logo-strip');
+      if (!host) return;
+      var cells = ORDER.map(function (name) {
+        var src = map[name] || LOGO[name];
+        if (!src) return '';
+        return '<div class="cw-cell"><img src="' + esc(src) + '" alt="' + esc(name) + '" loading="lazy"></div>';
+      }).join('');
+      if (cells) host.innerHTML = cells;
+    });
+  } catch (e) { /* keep the static block */ }
+})();
+</script>
 </body>
 </html>
