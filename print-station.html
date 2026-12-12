@@ -77,6 +77,7 @@ function applyLang(){
 window.toggleLang=function(){LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('scan_lang',LANG);}catch(e){}applyLang();};
 
 var sb=window.getSupabaseClient(),ME=null,EV=null,EVS=[],booted=null,chan=null;
+function fullName(x){return x.title?x.title+((EV&&EV.title_name_sep)||' ')+x.name:x.name;}
 var LOG=[],JQ=[],printing=false;
 function toEmail(v){v=(v||'').trim();if(v.indexOf('@')>-1)return v;var d=v.replace(/\D/g,'');return 'staff-'+d+'@staff.ideaeg.online';}
 async function signIn(){$('amsg').textContent='';var r=await sb.auth.signInWithPassword({email:toEmail($('email').value),password:$('password').value});if(r.error)$('amsg').textContent=T('بيانات الدخول غلط','Wrong login');}
@@ -147,7 +148,7 @@ window.rePrint=function(id){var job=LOG.filter(function(x){return x.id===id;})[0
 function fitMm(text,W,mm){return Math.max(3,Math.min(mm,(W*0.9)/Math.max(6,String(text).length*0.55)));}
 function L2(){var g=function(k,d){var v=Number(EV[k]);return isNaN(v)||EV[k]==null?d:v;};return {nx:g('badge_name_x',50),ny:g('badge_name_y',38),nm:g('badge_name_mm',9),qx:g('badge_qr_x',50),qy:g('badge_qr_y',74),qm:g('badge_qr_mm',40)};}
 function badgeBlock(x,W,H){
-  var l=L2(),nm=(x.title?x.title+' ':'')+x.name;
+  var l=L2(),nm=fullName(x);
   return '<div class="bg" style="width:'+W+'mm;height:'+H+'mm">'+(EV.badge_bg_url?'<img src="'+h(EV.badge_bg_url)+'" alt="" style="position:absolute;inset:0;width:100%;height:100%">':'')+
    '<div style="position:absolute;top:3mm;left:0;right:0;font-size:'+(W*0.04)+'mm;color:#555">'+h(EV.title_en||EV.title_ar)+'</div>'+
    '<div style="position:absolute;left:'+l.nx+'%;top:'+l.ny+'%;transform:translate(-50%,-50%);width:94%;font-size:'+fitMm(nm,W,l.nm)+'mm;font-weight:700;line-height:1.15">'+h(nm)+'</div>'+
@@ -166,7 +167,7 @@ function printFragment(x,jobType){
   var land=EV.cert_orientation!=='portrait',W=land?297:210,H=land?210:297;
   setPageSize(W,H);
   return '<div style="position:relative;width:'+W+'mm;height:'+H+'mm;overflow:hidden;background:#fff">'+(nameOnly?'':'<img src="'+h(EV.cert_template_url)+'" alt="" style="position:absolute;inset:0;width:100%;height:100%">')+
-   '<div style="position:absolute;left:'+EV.cert_name_x+'%;top:'+EV.cert_name_y+'%;transform:translate(-50%,-50%);white-space:nowrap;font-family:'+EV.cert_font+';color:'+EV.cert_color+';font-size:'+EV.cert_font_mm+'mm">'+h((x.title?x.title+' ':'')+x.name)+'</div></div>';
+   '<div style="position:absolute;left:'+EV.cert_name_x+'%;top:'+EV.cert_name_y+'%;transform:translate(-50%,-50%);white-space:nowrap;font-family:'+EV.cert_font+';color:'+EV.cert_color+';font-size:'+EV.cert_font_mm+'mm">'+h(fullName(x))+'</div></div>';
 }
 async function handleJob(job){
   logSet(job.id,'printing');
@@ -194,7 +195,7 @@ function drawLog(){
   var box=$('log');if(!box)return;
   if(!LOG.length){box.innerHTML='<p class="muted" style="margin-top:14px">'+T('لسه مفيش أوامر طباعة وصلت','No print requests yet')+'</p>';return;}
   box.innerHTML=LOG.map(function(j){
-    var nm=j._reg?((j._reg.title?j._reg.title+' ':'')+j._reg.name):'...';
+    var nm=j._reg?fullName(j._reg):'...';
     var kind=j.job_type==='tag'?T('نيم تاج','Name tag'):T('شهادة','Certificate');
     var t=new Date(j.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
     return '<div class="job"><div class="nm"><b>'+h(nm)+'</b><small>'+kind+' · '+t+(j._err?' · '+h(j._err):'')+'</small></div>'+

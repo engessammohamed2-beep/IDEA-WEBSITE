@@ -121,7 +121,8 @@ function filt(){
 }
 window.ctFilterToday=function(){$('ct-f-date').value=localDateStr(new Date());ctRender();};
 window.ctClearDates=function(){$('ct-f-date').value='';ctRender();};
-function msgFor(x){var nm=((x.title?x.title+' ':'')+x.name).trim();return $('ct-body').value.split('{name}').join(nm).split('{link}').join(link());}
+function fullName(x){return window._rg&&window._rg.fullName?window._rg.fullName(x):(x.title?x.title+' '+x.name:x.name);}
+function msgFor(x){var nm=fullName(x).trim();return $('ct-body').value.split('{name}').join(nm).split('{link}').join(link());}
 function waNum(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('00')===0)d=d.slice(2);else if(/^01\d{9}$/.test(d))d='2'+d;return d;}
 window.ctRender=function(){
   var pk=(window._rg&&window._rg.pks())||[],ps=$('ct-pkg');if(ps&&ps.options.length!==Math.max(1,pk.length)){var cv=ps.value;ps.innerHTML=pk.map(function(p){return '<option value="'+p.id+'">'+h(p.name_en||p.name_ar)+'</option>';}).join('')||'<option value="">No packages</option>';if(cv)ps.value=cv;}
@@ -172,7 +173,7 @@ function renderDups(){
    DUPS.map(function(m,gi){return '<div style="border:1px solid #E6C200;border-radius:6px;background:#fff;padding:6px;margin-top:8px">'+m.map(function(n,mi){var c=n.c;
      if(n.t==='r')return '<div style="padding:4px;color:var(--ink-soft)"><b>Registered</b> - '+h(c.name)+' | '+h(c.email)+' | '+h(c.phone)+' ['+h(c.code)+']</div>';
      var first=mi===0||m[0].t==='r'&&mi===1;var onlyAdd=m.filter(function(z){return z.t==='r';}).length===0&&mi===0;
-     return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px"><label><input type="checkbox" data-g="'+gi+'" data-m="'+mi+'" data-a="add" '+(onlyAdd?'checked ':'')+'onchange="ctDupTog(this)"> Add</label><label><input type="checkbox" data-g="'+gi+'" data-m="'+mi+'" data-a="del" onchange="ctDupTog(this)"> Delete</label><span>'+h((c.title?c.title+' ':'')+c.name)+' | '+h(c.email)+' | '+h(c.phone)+' | '+h(c.country)+'</span></div>';}).join('')+'</div>';}).join('')+
+     return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px"><label><input type="checkbox" data-g="'+gi+'" data-m="'+mi+'" data-a="add" '+(onlyAdd?'checked ':'')+'onchange="ctDupTog(this)"> Add</label><label><input type="checkbox" data-g="'+gi+'" data-m="'+mi+'" data-a="del" onchange="ctDupTog(this)"> Delete</label><span>'+h(fullName(c))+' | '+h(c.email)+' | '+h(c.phone)+' | '+h(c.country)+'</span></div>';}).join('')+'</div>';}).join('')+
    '<div style="margin-top:8px"><button class="mini-btn primary" type="button" onclick="ctDupApply()">Apply choices</button> <button class="mini-btn" type="button" onclick="DUPS=[];renderDups()">Dismiss</button></div></div>';
 }
 window.renderDups=renderDups;
