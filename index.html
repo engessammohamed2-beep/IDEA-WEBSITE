@@ -360,15 +360,19 @@
   function lang(){ return document.documentElement.getAttribute('lang') || 'en'; }
   try {
     var sb = window.getSupabaseClient();
-    sb.from('website_stats').select('*').eq('page','home').order('sort_order').then(function (res) {
-      var rows = (res && res.data) || [];
-      if (!rows.length) return;
+    var statRows = [];
+    function paintStats() {
       var host = document.getElementById('home-stats');
-      if (!host) return;
-      host.innerHTML = rows.map(function (s) {
+      if (!host || !statRows.length) return;
+      host.innerHTML = statRows.map(function (s) {
         var label = (lang()==='ar' && s.label_ar) ? s.label_ar : s.label_en;
         return '<div><div class="num">' + esc(s.value) + '</div><div class="lbl">' + esc(label) + '</div></div>';
       }).join('');
+    }
+    document.addEventListener('langchange', paintStats);
+    sb.from('website_stats').select('*').eq('page','home').order('sort_order').then(function (res) {
+      statRows = (res && res.data) || [];
+      paintStats();
     });
     sb.from('website_clients').select('*').order('sort_order').then(function (res) {
       var rows = (res && res.data) || [];
