@@ -260,3 +260,9 @@ html[dir="rtl"] .brand{animation:logoSlideInRTL .7s ease-out}
   .cw-name-item { font-size:.9rem; line-height:1.45; color:#3A3436; border-bottom:1px solid var(--line); padding-bottom:8px; }
   .cw-name-item span { color:#9A9691; font-size:.78rem; display:block; }
   .cw-src { font-size:.76rem; color:#9A9691; margin-top:14px; }
+
+/* Impact stats: six tiles, so three per row on desktop keeps the last row full.
+   The grid carries .grid-4, whose 4 columns would leave a ragged row of two. */
+#impact-grid{grid-template-columns:repeat(3,1fr)}
+@media(max-width:880px){#impact-grid{grid-template-columns:1fr}}
+@media(max-width:640px){#impact-grid{grid-template-columns:1fr 1fr}}
