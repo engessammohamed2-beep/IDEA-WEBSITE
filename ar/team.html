@@ -138,14 +138,23 @@
 <script>
 (async function() {
   var _members = null, _meta = null;
+  // the table stores one Latin name per person; the Arabic page needs the Arabic spelling
+  var NAME_AR = {
+    'Karim Taha': 'كريم طه', 'Hossam Taha': 'حسام طه', 'Ahmed Sherif': 'أحمد شريف',
+    'Menat Allah Shawky': 'منّة الله شوقي', 'Suzy Waleed': 'سوزي وليد',
+    'Hossam Omara': 'حسام عمارة', 'Mohamed Gad': 'مهند جاد', 'Islam Naser': 'إسلام ناصر',
+    'Khater Gamal': 'خاطر جمال', 'Ahmed Hamedo': 'أحمد حامد'
+  };
   function render(lang) {
     if (_members && _members.length) {
       var grid = document.getElementById('team-grid');
       grid.innerHTML = _members.map(function(m) {
         var cls = m.is_founder ? 'team-card2 founder' : 'team-card2';
-        var badge = m.is_founder ? '<div class="founder-badge">المؤسس</div>' : '';
-        var role = (lang === 'ar' && m.role_ar) ? m.role_ar : m.role_en;
-        return '<div class="'+cls+'">'+badge+'<div class="avatar">'+m.initials+'</div><h4>'+m.name+'</h4><div class="role">'+role+'</div></div>';
+        var ar = (lang === 'ar');
+        var badge = m.is_founder ? '<div class="founder-badge">' + (ar ? 'المؤسس' : 'Founder') + '</div>' : '';
+        var role = (ar && m.role_ar) ? m.role_ar : m.role_en;
+        var name = (ar && (m.name_ar || NAME_AR[m.name])) ? (m.name_ar || NAME_AR[m.name]) : m.name;
+        return '<div class="'+cls+'">'+badge+'<div class="avatar">'+m.initials+'</div><h4>'+name+'</h4><div class="role">'+role+'</div></div>';
       }).join('');
     }
     if (_meta) {
