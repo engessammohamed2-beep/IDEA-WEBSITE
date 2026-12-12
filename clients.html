@@ -264,6 +264,7 @@
         return { name: c.name, logo_url: c.logo_url || null, scale: c.scale || 1, sector: SECTOR[c.name] || 'other' };
       });
       items.push({ name: 'Pioneer Pharma', logo_url: 'images/clients/pioneer-pharma.png', sector: 'pharma' });
+      items.push({ name: 'ONTiC', logo_url: 'images/clients/ontic.png', sector: 'societies' });
       render(items);
     });
   } catch (e) { /* keep the page as it is if the client list cannot load */ }
