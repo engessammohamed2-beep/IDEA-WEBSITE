@@ -88,8 +88,11 @@
   function render(lang) {
     if (!_rows || !_rows.length) return;
     document.getElementById('impact-grid').innerHTML = _rows.map(function(s) {
-      var label = (lang === 'ar' && s.label_ar) ? s.label_ar : s.label_en;
-      return '<div class="stat-tile"><div class="v">'+s.value+'</div><div class="l">'+label+'</div></div>';
+      var ar = (lang === 'ar');
+      var label = (ar && s.label_ar) ? s.label_ar : s.label_en;
+      // "25K+" reads as English shorthand inside an Arabic page
+      var value = ar ? String(s.value).replace(/K\+?$/, ' ألف+').replace(/M\+?$/, ' مليون+') : s.value;
+      return '<div class="stat-tile"><div class="v">'+value+'</div><div class="l">'+label+'</div></div>';
     }).join('');
   }
   try {
