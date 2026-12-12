@@ -6,6 +6,9 @@
 <meta name="facebook-domain-verification" content="3cmmu447zefrwyxcmiev6oq96y8y5f" />
 <title>تطوير البرمجيات | منصات ويب وتطبيقات وأنظمة أعمال — IDEA-EG</title>
 <meta name="description" content="منصات ويب، وتطبيقات هاتف، وأنظمة إدارة داخلية، يبنيها ويدعمها فريقنا الهندسي داخل الشركة، بنطاق عمل مكتوب وتسليم على مراحل.">
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/software-development.html">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/software-development.html">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/software-development.html">
 <link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/software-development.html">
 <link rel="alternate" hreflang="en" href="https://ideaeg.online/software-development.html">
 <link rel="alternate" hreflang="x-default" href="https://ideaeg.online/software-development.html">
@@ -92,7 +95,7 @@
     <h1>تطوير البرمجيات</h1>
     <p class="lead">أيديا مصر بيت برمجيات، بالإضافة إلى كونها شركة مؤتمرات وصوتيات وبصريات. يكتب مهندسونا المنصات وتطبيقات الهاتف وأنظمة الأعمال التي تُشغّل فعالياتنا، ويبنون مثيلها لعملاء خارجيين: منتجات SaaS، وأدوات إدارة داخلية، وأتمتة للعمليات اليدوية.</p>
     <div style="display:flex;gap:14px;margin-top:22px;flex-wrap:wrap">
-      <a href="/contact.html" class="btn btn-primary btn-arrow">ناقش معانا مشروعك البرمجي</a>
+      <a href="/contact.html" class="btn btn-primary btn-arrow">ناقش معنا مشروعك البرمجي</a>
     </div>
   </div>
 </section>
@@ -100,8 +103,8 @@
 <section>
   <div class="wrap">
     <div class="section-head">
-      <div class="eyebrow"><span class="flag"></span>إيه اللي بنبنيه</div>
-      <h2>مواقع، تطبيقات موبايل، وكل الأنظمة اللي بينهم</h2>
+      <div class="eyebrow"><span class="flag"></span>ما نبنيه</div>
+      <h2>مواقع وتطبيقات هاتف والأنظمة التي بينهما</h2>
     </div>
     <div class="grid-3">
       <div class="card"><h3>منصات ويب وبرمجيات SaaS</h3><p>تطبيقات ويب متكاملة مبنية على Next.js وReact، بصلاحيات حسب دور المستخدم، وإدارة تراخيص واشتراكات، وقواعد بيانات سحابية مثل Supabase أو Google Sheets للمشروعات التي تحتاج حلًا سريعًا ومنخفض التكلفة.</p></div>
@@ -213,5 +216,30 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/js/supabase-init.js"></script>
 <script src="/js/main.js"></script>
+
+<script>
+/* The CMS stores image paths relative to the site root, and this page sits in /ar/.
+   Normalise anything relative so the hero photo and event banner still load. */
+(function () {
+  function fix(u) { return (u && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u; }
+  function sweep() {
+    document.querySelectorAll('img').forEach(function (i) {
+      var s = i.getAttribute('src');
+      if (s) { var f = fix(s); if (f !== s) i.setAttribute('src', f); }
+    });
+  }
+  sweep();
+  document.addEventListener('DOMContentLoaded', sweep);
+  try {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.attributeName !== 'src') return;
+        var el = m.target, s = el.getAttribute('src'), f = fix(s);
+        if (f !== s) el.setAttribute('src', f);
+      });
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['src'] });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>

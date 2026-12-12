@@ -6,6 +6,9 @@
 <meta name="facebook-domain-verification" content="3cmmu447zefrwyxcmiev6oq96y8y5f" />
 <title>IDEA-EG | تنظيم الفعاليات وتقنيات البث وتطوير البرمجيات — القاهرة</title>
 <meta name="description" content="شركة مصرية تعمل في إنتاج المؤتمرات والفعاليات، وتقنيات البث والإعلام المباشر، والهوية البصرية والتصميم الرقمي، وتطوير البرمجيات. مكاتب في القاهرة وبورسعيد وجدة.">
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/">
 <link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/">
 <link rel="alternate" hreflang="en" href="https://ideaeg.online/">
 <link rel="alternate" hreflang="x-default" href="https://ideaeg.online/">
@@ -108,7 +111,7 @@
   <div class="wrap hero-grid">
     <div>
       <div class="eyebrow"><span class="flag"></span>فعاليات · تقنيات بث · برمجيات</div>
-      <h1>بننظّم الفعاليات، وبنبني أنظمة البث والبرمجيات اللي بتشغّلها من خلفها.</h1>
+      <h1>ننظّم الفعاليات، ونبني أنظمة البث، والبرمجيات التي تُشغّلها.</h1>
       <p class="lead">أيديا مصر شركة مصرية تجمع أربعة تخصصات: إنتاج المؤتمرات والفعاليات، وتقنيات البث والإعلام المباشر، والهوية البصرية والتصميم الرقمي، وتطوير البرمجيات المخصصة. منصات الويب وتطبيقات الهاتف وأنظمة الأعمال يكتبها مهندسونا.</p>
       <div style="display:flex;gap:14px;margin-top:26px;flex-wrap:wrap">
         <a href="/contact.html" class="btn btn-primary btn-arrow">ابدأ مشروعك</a>
@@ -391,6 +394,31 @@
       if (cells) host.innerHTML = cells;
     });
   } catch (e) { /* keep the static block */ }
+})();
+</script>
+
+<script>
+/* The CMS stores image paths relative to the site root, and this page sits in /ar/.
+   Normalise anything relative so the hero photo and event banner still load. */
+(function () {
+  function fix(u) { return (u && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u; }
+  function sweep() {
+    document.querySelectorAll('img').forEach(function (i) {
+      var s = i.getAttribute('src');
+      if (s) { var f = fix(s); if (f !== s) i.setAttribute('src', f); }
+    });
+  }
+  sweep();
+  document.addEventListener('DOMContentLoaded', sweep);
+  try {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.attributeName !== 'src') return;
+        var el = m.target, s = el.getAttribute('src'), f = fix(s);
+        if (f !== s) el.setAttribute('src', f);
+      });
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['src'] });
+  } catch (e) {}
 })();
 </script>
 </body>

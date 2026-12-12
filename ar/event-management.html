@@ -6,6 +6,9 @@
 <meta name="facebook-domain-verification" content="3cmmu447zefrwyxcmiev6oq96y8y5f" />
 <title>إدارة وإنتاج الفعاليات | IDEA-EG مصر</title>
 <meta name="description" content="تخطيط وتنفيذ المؤتمرات والفعاليات من تحديد الأهداف إلى تقرير ما بعد الفعالية، مع بروتوكول المتحدثين وكبار الضيوف، والتسجيل، والضيافة، والالتزام باللوائح.">
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/event-management.html">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/event-management.html">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/event-management.html">
 <link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/event-management.html">
 <link rel="alternate" hreflang="en" href="https://ideaeg.online/event-management.html">
 <link rel="alternate" hreflang="x-default" href="https://ideaeg.online/event-management.html">
@@ -232,5 +235,30 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="/js/supabase-init.js"></script>
 <script src="/js/main.js"></script>
+
+<script>
+/* The CMS stores image paths relative to the site root, and this page sits in /ar/.
+   Normalise anything relative so the hero photo and event banner still load. */
+(function () {
+  function fix(u) { return (u && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u; }
+  function sweep() {
+    document.querySelectorAll('img').forEach(function (i) {
+      var s = i.getAttribute('src');
+      if (s) { var f = fix(s); if (f !== s) i.setAttribute('src', f); }
+    });
+  }
+  sweep();
+  document.addEventListener('DOMContentLoaded', sweep);
+  try {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.attributeName !== 'src') return;
+        var el = m.target, s = el.getAttribute('src'), f = fix(s);
+        if (f !== s) el.setAttribute('src', f);
+      });
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['src'] });
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
