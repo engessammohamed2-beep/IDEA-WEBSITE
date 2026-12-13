@@ -38,6 +38,8 @@ p{margin:0 0 1em}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:var(--wrap);margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:1.15rem}
 .brand img{height:46px;width:auto}
+/* the mark is white-knockout artwork: on a light header it needs the brand ink behind it */
+.nav .brand img{height:38px;padding:5px 8px;background:var(--ink);border-radius:8px}
 .nav-links{display:flex;gap:28px;align-items:center;font-size:.94rem;font-weight:500}
 .nav-links a{position:relative;padding:4px 0;color:var(--ink)}
 .nav-links a:hover{color:var(--orange-dark)}
