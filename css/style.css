@@ -143,6 +143,7 @@ footer h4{color:#fff;font-family:var(--font-display);font-size:.95rem;margin-bot
 /* language toggle */
 .lang-toggle{border:1px solid var(--line);background:transparent;border-radius:6px;padding:8px 12px;font-size:.82rem;font-weight:600;cursor:pointer;font-family:var(--font-mono)}
 .lang-toggle:hover{border-color:var(--orange)}
+a.lang-toggle{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 html[lang="ar"] body{font-family:'Tajawal',var(--font-body);direction:rtl}
 html[lang="ar"] h1,html[lang="ar"] h2,html[lang="ar"] h3,html[lang="ar"] h4{font-family:'Tajawal',var(--font-display)}
 html[lang="ar"] .code-panel,html[lang="ar"] .eyebrow,html[lang="ar"] .crumb{direction:ltr;text-align:left}
