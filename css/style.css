@@ -38,19 +38,19 @@ p{margin:0 0 1em}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:14px 24px;max-width:var(--wrap);margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:1.15rem;flex:0 0 auto;white-space:nowrap}
 .brand img{height:64px;width:auto}
-/* laptops: keep the wordmark beside the mark without squeezing the nav */
-@media(min-width:881px) and (max-width:1200px){
-  .nav{padding:12px 16px}
-  .brand{font-size:1rem;gap:8px}
-  .brand img{height:56px}
-  .nav-links{gap:16px}
-}
 .nav-links{display:flex;gap:26px;align-items:center;font-size:.94rem;font-weight:500;flex-wrap:nowrap;justify-content:flex-end}
 .nav-links a{position:relative;padding:4px 0;color:var(--ink);white-space:nowrap}
 .nav-links a:hover{color:var(--orange-dark)}
 .nav-cta{background:var(--ink);color:#fff !important;padding:10px 18px;border-radius:6px;font-weight:600;font-size:.88rem}
 .nav-cta:hover{background:var(--orange-dark)}
 .nav-toggle{display:none;background:none;border:0;font-size:1.6rem;cursor:pointer;color:var(--ink)}
+/* laptops: keep the wordmark beside the mark without squeezing the nav */
+@media(min-width:881px) and (max-width:1200px){
+  .nav{padding:12px 16px;gap:18px}
+  .brand{font-size:1rem;gap:8px}
+  .brand img{height:56px}
+  .nav-links{gap:15px;font-size:.9rem}
+}
 @media(max-width:880px){
   .nav-links{position:fixed;inset:64px 0 0 0;background:var(--paper);flex-direction:column;align-items:stretch;padding:6px 0 24px;gap:0;display:none;overflow-y:auto}
   .nav-links.open{display:flex;animation:navSlideDown .22s ease-out}
