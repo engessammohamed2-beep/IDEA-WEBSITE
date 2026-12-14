@@ -375,6 +375,7 @@ function h(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{
 var sb=window.getSupabaseClient();
 var SESS=null, SESSIONS=[], QUESTIONS=[], FIELDS=[], RUNPOLL=null;
 
+var DASHBOARD_LOADED=false;
 async function checkSession(){
   var {data}=await sb.auth.getSession();
   if(!data.session){$('login-card').style.display='block';$('dashboard').style.display='none';return;}
@@ -385,6 +386,11 @@ async function checkSession(){
   }
   $('login-card').style.display='none';$('dashboard').style.display='block';
   $('auth-status').textContent=data.session.user.email;
+  // sb.auth.onAuthStateChange can re-fire (tab refocus, token refresh) after we already
+  // loaded once; re-running loadSessions() then would silently wipe whatever session the
+  // admin had selected in the dropdown. Only load on the first successful check this page load.
+  if(DASHBOARD_LOADED)return;
+  DASHBOARD_LOADED=true;
   loadSessions();
   loadEntryTarget();
 }
