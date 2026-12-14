@@ -73,7 +73,7 @@
       <div class="row">
         <select id="sess-select" style="padding:8px;border:1px solid var(--line);border-radius:5px;min-width:220px"></select>
         <button class="mini-btn primary" onclick="newSession()">+ جلسة جديدة</button>
-        <button class="mini-btn danger" onclick="deleteSession()">حذف الجلسة</button>
+        <button class="mini-btn danger" id="qz-del-btn" onclick="deleteSession()">حذف الجلسة</button>
         <span id="sess-msg" style="font-size:.85rem"></span>
       </div>
     </div>
@@ -401,10 +401,40 @@ async function signOut(){await sb.auth.signOut();location.reload();}
 async function loadSessions(){
   var r=await sb.from('quiz_sessions').select('id,slug,title,status').order('created_at',{ascending:false});
   SESSIONS=r.data||[];
-  $('sess-select').innerHTML=SESSIONS.map(function(s){return '<option value="'+s.id+'">'+h(s.title||s.slug)+' ('+s.status+')</option>';}).join('');
-  $('sess-select').onchange=function(){pickSession($('sess-select').value);};
-  if(SESSIONS.length){pickSession($('sess-select').value||SESSIONS[0].id);}
+  var voteList=[];
+  try{
+    var vr=await sb.rpc('vote_admin_sessions');
+    voteList=(vr&&vr.data&&vr.data.sessions)||[];
+  }catch(e){}
+  var opts=SESSIONS.map(function(s){return '<option value="quiz:'+s.id+'">🙋 '+h(s.title||s.slug)+' ('+s.status+')</option>';});
+  opts=opts.concat(voteList.map(function(s){return '<option value="vote:'+s.id+'">🗳️ '+h(s.title||'(بدون اسم)')+' ('+s.status+')</option>';}));
+  $('sess-select').innerHTML=opts.join('');
+  $('sess-select').onchange=function(){pickCombinedSession($('sess-select').value);};
+  if(opts.length){pickCombinedSession($('sess-select').value);}
   else{$('sess-body').style.display='none';}
+}
+function pickCombinedSession(value){
+  if(!value)return;
+  var i=value.indexOf(':'), kind=value.slice(0,i), id=value.slice(i+1);
+  var delBtn=$('qz-del-btn');
+  if(delBtn)delBtn.style.display=(kind==='vote')?'none':'';
+  if(kind==='vote'){
+    if(typeof window.tab==='function')window.tab('vote');
+    var tries=0;
+    var iv=setInterval(function(){
+      tries++;
+      var sel=document.getElementById('v-sess-select');
+      if(sel&&sel.querySelector('option[value="'+id+'"]')){
+        clearInterval(iv);
+        sel.value=id;
+        if(typeof window.vLoadSession==='function')window.vLoadSession();
+      }else if(tries>40){clearInterval(iv);}
+    },100);
+  }else{
+    var setupBtn=document.querySelector('#qz-tabs [data-t="setup"]');
+    if(setupBtn)setupBtn.click();
+    pickSession(id);
+  }
 }
 
 async function newSession(){
@@ -412,7 +442,10 @@ async function newSession(){
   var slug=(title+'-'+Date.now()).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
   var r=await sb.from('quiz_sessions').insert({title:title,slug:slug}).select('id').single();
   if(r.error){alert('خطأ: '+r.error.message);return;}
-  await loadSessions();$('sess-select').value=r.data.id;pickSession(r.data.id);
+  await loadSessions();$('sess-select').value='quiz:'+r.data.id;
+  var setupBtn=document.querySelector('#qz-tabs [data-t="setup"]');
+  if(setupBtn)setupBtn.click();
+  pickSession(r.data.id);
 }
 async function deleteSession(){
   if(!SESS)return;
