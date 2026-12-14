@@ -189,7 +189,7 @@
         </div>
 
         <h3 style="margin-top:22px">لينك ثابت للكل (QR واحد لكل المؤتمرات)</h3>
-        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">اللينك/الـQR ده ثابت ومتغيرش أبدًا — اطبعه مرة واحدة وخليه معلّق. لما تيجي تعمل جلسة جديدة، تيجي هنا وتدوس الزرار تحت عشان تخلي الجلسة دي هي اللي اللينك الثابت يوديها، من غير ما تغيّر ولا تطبع حاجة تاني.</p>
+        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">اللينك/الـQR ده واحد بس لكل حاجة — لما الطالب يمسحه هيشوف صفحة فيها اختيار: الأسئلة المباشرة أو التصويت. نفس اللينك بالظبط موجود كمان في تاب "التصويت". اطبعه مرة واحدة وخليه معلّق، ومتغيرش أبدًا. لما تيجي تعمل جلسة Live Q&amp;A جديدة، تيجي هنا وتدوس الزرار تحت عشان تخلي الجلسة دي هي اللي اختيار "الأسئلة المباشرة" يوديها.</p>
         <div class="qr-box">
           <img id="qrPubImg" style="width:160px;height:160px;border-radius:6px;background:#fff">
           <div>
@@ -561,7 +561,7 @@ function copyHostLink(){navigator.clipboard.writeText($('host-link').textContent
 function copyHostLink2(){navigator.clipboard.writeText($('host-link-2').textContent);}
 
 function drawPublicQR(){
-  var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz.html');
+  var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'join.html');
   $('qr-pub-link').textContent=url;
   var dataUrl=window.qrDataUrl(url,220);
   $('qrPubImg').src=dataUrl;$('qrPubImg').setAttribute('data-url',dataUrl);
@@ -569,7 +569,7 @@ function drawPublicQR(){
   if(SESS.is_public){
     btn.textContent='إلغاء — الجلسة دي هي الدايمة دلوقتي';
     btn.classList.add('danger');btn.classList.remove('primary');
-    st.textContent='✓ اللينك الثابت دلوقتي بيودّي لجلسة: '+(SESS.title||SESS.slug);
+    st.textContent='✓ اختيار "الأسئلة المباشرة" من صفحة الاختيار بيودّي دلوقتي لجلسة: '+(SESS.title||SESS.slug);
   }else{
     btn.textContent='خلي الجلسة دي هي الدايمة';
     btn.classList.remove('danger');btn.classList.add('primary');

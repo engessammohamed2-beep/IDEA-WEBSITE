@@ -104,8 +104,8 @@
       + '    </div>'
       + '    <div data-vtab="setup">'
       + '      <div class="v-card" style="border:2px solid #E8631E;margin-top:0;margin-bottom:10px">'
-      + '        <b style="font-size:.95rem">لينك التصويت الثابت (الـQR اللي في البرنامج)</b>'
-      + '        <div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 8px">اللينك ده ما بيتغيرش مع كل مؤتمر. اختار الجلسة اللي تتفتح عليه، والـQR المطبوع يفضل زي ما هو.</div>'
+      + '        <b style="font-size:.95rem">لينك التصويت الثابت (نفس QR البرنامج اللي فيه Live Q&amp;A)</b>'
+      + '        <div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 8px">ده نفس اللينك/QR الموجود في تاب الإعدادات بتاع Live Q&amp;A — واحد بس للاتنين، والطالب يختار منه إيه اللي عايز يشارك فيه. اختار هنا الجلسة اللي اختيار "التصويت" يوديها، والـQR المطبوع يفضل زي ما هو.</div>'
       + '        <div class="v-link v-copyable" onclick="vCopyRow(this)"><span>اللينك الثابت: <span id="v-pub-url">—</span></span><em class="v-cp">📋 نسخ</em></div>'
       + '        <div class="v-row" style="margin-top:10px;align-items:center;gap:14px">'
       + '          <div class="v-qr" style="width:150px;flex:0 0 150px"><img id="v-pub-qr" alt="QR" style="width:100%"></div>'
@@ -1232,7 +1232,7 @@
   window.vSyncPublic = vSyncPublic;
   // ---------------- permanent public link (/vote): one printed QR, session chosen here
   function vPublicUrl() {
-    return location.href.replace(/[?#].*$/, '').replace(/quiz-admin\.html$/, 'vote.html');
+    return location.href.replace(/[?#].*$/, '').replace(/quiz-admin\.html$/, 'join.html');
   }
   function vSyncPublic() {
     if (!VSESS) return;
