@@ -187,6 +187,7 @@
         <div id="fields-list"></div>
         <button class="mini-btn" onclick="addField()">+ إضافة حقل</button>
 
+        <div id="quiz-session-qr-block">
         <h3 style="margin-top:22px">لينك الجلسة دي بالتحديد (للتجربة فقط — مش للطباعة)</h3>
         <p class="lead" style="font-size:.82rem;color:var(--ink-soft)">ده لينك الجلسة دي لوحدها، من غير ما يمر بالـQR الثابت — استخدمه بس لو عايز تجرب الجلسة دي بنفسك. الـQR اللي تطبعه للطلبة هو الثابت تحت بالظبط.</p>
         <div class="qr-box">
@@ -198,6 +199,7 @@
             </div>
             <div class="muted" style="margin-top:6px;font-size:.85rem" id="qr-count"></div>
           </div>
+        </div>
         </div>
 
         <h3 style="margin-top:22px">لينك ثابت للكل (QR واحد لكل المؤتمرات)</h3>
@@ -221,6 +223,7 @@
           </div>
         </div>
 
+        <div id="quiz-host-links-block">
         <h3 style="margin-top:22px">رابط شاشة الدكتور / المحاضر</h3>
         <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">ادّي اللينك ده للدكتور — بيشوف السؤال الحالي، ويقدر يعدّل على السؤال الجاي قبل ما يظهر للطلبة، ويدوس "ابدأ السؤال ده" عشان يبان. مفيهوش تسجيل دخول، خليه بينك وبين الدكتور بس.</p>
         <div style="font-size:.85rem;word-break:break-all" id="host-link"></div>
@@ -233,6 +236,23 @@
         <div style="font-size:.85rem;word-break:break-all" id="host-link-2"></div>
         <div class="row" style="margin-top:8px">
           <button class="mini-btn" onclick="copyHostLink2()">نسخ لينك المساعد</button>
+        </div>
+        </div>
+
+        <div id="vote-host-links-block" style="display:none">
+        <h3 style="margin-top:22px">لينك الدخول لجلسة التصويت دي بالتحديد (للتجربة فقط)</h3>
+        <p class="lead" style="font-size:.82rem;color:var(--ink-soft)">لينك الجلسة دي لوحدها، من غير ما يمر بالـQR الثابت — للتجربة بس. الـQR اللي يتطبع هو الثابت فوق.</p>
+        <div style="font-size:.85rem;word-break:break-all" id="vote-join-link"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="mini-btn" onclick="copyVoteJoinLink()">نسخ لينك الدخول</button>
+        </div>
+
+        <h3 style="margin-top:22px">رابط شاشة عرض النتائج (الستيدج)</h3>
+        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">ادّي اللينك ده لحد يتحكم في التصويت — يقلب بين الأسئلة ويظهر النتيجة على شاشة العرض. مفيهوش تسجيل دخول، خليه بينك وبين اللي هيتحكم بس.</p>
+        <div style="font-size:.85rem;word-break:break-all" id="vote-stage-link"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="mini-btn" onclick="copyVoteStageLink()">نسخ لينك الستيدج</button>
+        </div>
         </div>
       </div>
 
@@ -685,6 +705,7 @@ async function drawPublicQR(){
   var mySeq=++PUBQR_SEQ;
   if(!cur.kind){btn.disabled=true;st.textContent='اختار جلسة الأول من الدروب داون اللي فوق.';return;}
   if(cur.kind==='quiz'){
+    showLinkBlocksFor('quiz');
     if(!SESS||SESS.id!==cur.id){btn.disabled=true;st.textContent='بيحمّل...';return;}
     renderLiveStatus(!!SESS.is_public,SESS.title||SESS.slug);
   }else{
@@ -693,8 +714,26 @@ async function drawPublicQR(){
     if(mySeq!==PUBQR_SEQ||curSel().id!==cur.id)return;
     if(r.error||!r.data||!r.data.session){st.textContent='مش قادر أقرأ جلسة التصويت دي';return;}
     renderLiveStatus(!!r.data.session.is_public,r.data.session.title||'(بدون اسم)');
+    showLinkBlocksFor('vote',r.data.session);
   }
 }
+// the "doctor/assistant link" and "this session's own QR" blocks only make sense for
+// whichever kind of session is actually selected up top — leaving the quiz ones visible
+// (and stale) while a vote session is selected is exactly what sent the wrong link before.
+function showLinkBlocksFor(kind,voteSession){
+  var qQr=$('quiz-session-qr-block'),qHost=$('quiz-host-links-block'),vBlk=$('vote-host-links-block');
+  if(qQr)qQr.style.display=(kind==='quiz')?'':'none';
+  if(qHost)qHost.style.display=(kind==='quiz')?'':'none';
+  if(vBlk)vBlk.style.display=(kind==='vote')?'':'none';
+  if(kind==='vote'&&voteSession){
+    var joinUrl=location.origin+location.pathname.replace(/quiz-admin\.html$/,'vote.html')+'?s='+encodeURIComponent(voteSession.slug||'');
+    var stageUrl=location.origin+location.pathname.replace(/quiz-admin\.html$/,'vote-stage.html')+'?s='+encodeURIComponent(voteSession.slug||'')+'&t='+encodeURIComponent(voteSession.host_token||'');
+    $('vote-join-link').textContent=joinUrl;
+    $('vote-stage-link').textContent=stageUrl;
+  }
+}
+function copyVoteJoinLink(){navigator.clipboard.writeText($('vote-join-link').textContent);}
+function copyVoteStageLink(){navigator.clipboard.writeText($('vote-stage-link').textContent);}
 async function togglePublic(){
   var cur=curSel();
   if(!cur.kind)return;
