@@ -175,14 +175,14 @@
         <div id="fields-list"></div>
         <button class="mini-btn" onclick="addField()">+ إضافة حقل</button>
 
-        <h3 style="margin-top:22px">رابط الدخول / QR Code (للطلبة)</h3>
+        <h3 style="margin-top:22px">لينك الجلسة دي بالتحديد (للتجربة فقط — مش للطباعة)</h3>
+        <p class="lead" style="font-size:.82rem;color:var(--ink-soft)">ده لينك الجلسة دي لوحدها، من غير ما يمر بالـQR الثابت — استخدمه بس لو عايز تجرب الجلسة دي بنفسك. الـQR اللي تطبعه للطلبة هو الثابت تحت بالظبط.</p>
         <div class="qr-box">
-          <img id="qrImg" style="width:160px;height:160px;border-radius:6px;background:#fff">
+          <img id="qrImg" style="display:none">
           <div>
             <div style="font-size:.85rem;word-break:break-all" id="qr-link"></div>
             <div class="row" style="margin-top:8px">
               <button class="mini-btn" onclick="copyLink()">نسخ اللينك</button>
-              <button class="mini-btn" onclick="downloadQR()">تحميل QR</button>
             </div>
             <div class="muted" style="margin-top:6px;font-size:.85rem" id="qr-count"></div>
           </div>
