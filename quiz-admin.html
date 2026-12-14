@@ -258,6 +258,13 @@
         <div class="row" style="margin-top:8px">
           <button class="mini-btn" onclick="copyVoteStageLink()">نسخ لينك الستيدج</button>
         </div>
+
+        <h3 style="margin-top:22px">لينك الأدمن</h3>
+        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">ادّي اللينك ده لحد يتحكم في الجلسة من موبايله — بيشوف كل الأسئلة، يبدأ ويوقف أي سؤال، ويظهر نتيجة أي سؤال على الشاشة الرئيسية. مفيهوش تسجيل دخول، خليه بينك وبين اللي هيتحكم بس.</p>
+        <div style="font-size:.85rem;word-break:break-all" id="vote-admin-link"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="mini-btn" onclick="copyVoteAdminLink()">نسخ لينك الأدمن</button>
+        </div>
         </div>
       </div>
 
@@ -765,10 +772,13 @@ function showLinkBlocksFor(kind,voteSession){
   if(kind==='vote'&&voteSession){
     var joinUrl=location.origin+location.pathname.replace(/quiz-admin\.html$/,'vote.html')+'?s='+encodeURIComponent(voteSession.slug||'');
     var stageUrl=location.origin+location.pathname.replace(/quiz-admin\.html$/,'vote-stage.html')+'?s='+encodeURIComponent(voteSession.slug||'')+'&t='+encodeURIComponent(voteSession.host_token||'');
+    var adminUrl=location.origin+location.pathname.replace(/quiz-admin\.html$/,'vote-host.html')+'?s='+encodeURIComponent(voteSession.slug||'')+'&t='+encodeURIComponent(voteSession.host_token||'');
     $('vote-join-link').textContent=joinUrl;
     $('vote-stage-link').textContent=stageUrl;
+    $('vote-admin-link').textContent=adminUrl;
   }
 }
+function copyVoteAdminLink(){navigator.clipboard.writeText($('vote-admin-link').textContent);}
 function copyVoteJoinLink(){navigator.clipboard.writeText($('vote-join-link').textContent);}
 function copyVoteStageLink(){navigator.clipboard.writeText($('vote-stage-link').textContent);}
 async function togglePublic(){

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="htmlRoot">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة الأدمن | تصويت مباشر</title>
+<link rel="icon" href="images/favicon-32.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 60px}
+.card{background:#1d3f7a;border-radius:16px;padding:18px;margin:12px 0}
+h2{margin:0 0 4px}
+.muted{opacity:.72;font-size:.88rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:#E8631E;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:.92rem}
+.btn.secondary{background:#2a4f8f}
+.btn.danger{background:#b3261e}
+.btn.ghost{background:#14305f}
+.btn:disabled{opacity:.4;cursor:default}
+.center{text-align:center}
+.stat{font-size:.85rem;color:#cfd9ef}
+.poll-card{background:#14305f;border-radius:12px;padding:14px;margin:10px 0;border:1px solid rgba(255,255,255,.06)}
+.poll-card.live{border-color:#E8631E;box-shadow:0 0 0 1px #E8631E inset}
+.poll-card.onstage{border-color:#2fbf71}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.ptxt{font-size:1.02rem;font-weight:700;line-height:1.5}
+.pnum{opacity:.6;font-size:.8rem;font-weight:700}
+.ptype{font-size:.72rem;opacity:.65;margin-top:2px}
+.tag{display:inline-block;border-radius:8px;padding:3px 10px;font-size:.74rem;font-weight:700;white-space:nowrap}
+.tag.draft{background:#394b6e;color:#cfd9ef}
+.tag.live{background:#E8631E;color:#fff}
+.tag.closed{background:#2a4f8f;color:#cfd9ef}
+.tag.onstage{background:#1e8a52;color:#fff}
+.err{color:#ffb4ab;font-size:.85rem;min-height:1.2em;margin-top:4px}
+a.lnk{color:#9fc2ff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="app"><div class="card center muted">جاري التحميل...</div></div>
+</div>
+
+<script src="js/supabase-js.umd.js"></script>
+<script src="js/supabase-init.js"></script>
+<script src="vote-core.js"></script>
+<script>
+var $=function(i){return document.getElementById(i);};
+var h=VQ.h;
+var SLUG=VQ.qp('s')||'', TOKEN=VQ.qp('t')||'';
+var ST=null, POLL=null, BUSY=false;
+
+function stageUrl(){
+  return location.href.split('?')[0].replace(/vote-host\.html$/,'vote-stage.html')+'?s='+encodeURIComponent(SLUG)+'&t='+encodeURIComponent(TOKEN);
+}
+
+async function boot(){
+  if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">اللينك ده ناقص. خد اللينك الصح من لوحة التحكم.</div>';return;}
+  tick();
+  POLL=setInterval(tick,3000);
+}
+
+var _busyTick=false;
+async function tick(){
+  if(_busyTick)return;_busyTick=true;
+  try{
+    var st=await VQ.api.hostState(SLUG,TOKEN);
+    if(!st||st.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">اللينك ده مش مفعّل — خده من لوحة التحكم.</div>';return;}
+    if(st.error==='not_found'){clearInterval(POLL);$('app').innerHTML='<div class="card center">الجلسة دي مش موجودة.</div>';return;}
+    ST=st;
+    render();
+  }finally{_busyTick=false;}
+}
+
+function typeLabel(t){return {mcq:'اختيار من متعدد',rating:'تقييم 1-5',text:'نص مفتوح'}[t]||t;}
+function statusTag(p,curId){
+  if(p.id===curId)return '<span class="tag onstage">ظاهر على الشاشة الآن</span>';
+  if(p.status==='live')return '<span class="tag live">شغال دلوقتي</span>';
+  if(p.status==='closed')return '<span class="tag closed">متوقف</span>';
+  return '<span class="tag draft">مسودة</span>';
+}
+
+function render(){
+  if(!ST)return;
+  var s=ST.session||{};
+  var curId=ST.poll?ST.poll.id:null;
+  var html='<div class="card">'+
+    '<h2>'+h(s.title||'')+'</h2>'+
+    '<div class="stat">مسجّلين: <b>'+(ST.total_participants||0)+'</b></div>'+
+    '<div class="row" style="margin-top:10px">'+
+      '<button class="btn secondary" onclick="window.open(stageUrl(),\'_blank\')">📺 افتح الشاشة الرئيسية</button>'+
+    '</div>'+
+  '</div>';
+
+  var polls=(ST.polls||[]).slice().sort(function(a,b){return (a.position||0)-(b.position||0);});
+  if(!polls.length){
+    html+='<div class="card center muted">لسه مفيش أسئلة في الجلسة دي.</div>';
+  }else{
+    polls.forEach(function(p,i){
+      var isCur=p.id===curId;
+      var cls='poll-card'+(p.status==='live'?' live':'')+(isCur?' onstage':'');
+      html+='<div class="'+cls+'">'+
+        '<div class="phead">'+
+          '<div><div class="pnum">سؤال '+(i+1)+'</div><div class="ptxt">'+h(p.question||'')+'</div><div class="ptype">'+typeLabel(p.ptype)+'</div></div>'+
+          statusTag(p,curId)+
+        '</div>'+
+        '<div class="row">';
+      if(p.status==='live'){
+        html+='<button class="btn danger" onclick="stopPoll(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>⏸ إيقاف التصويت</button>';
+      }else{
+        html+='<button class="btn" onclick="startPoll(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>▶ ابدأ التصويت</button>';
+      }
+      if(isCur&&p.reveal){
+        html+='<button class="btn ghost" onclick="hideResult(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>🙈 اخفي النتيجة من الشاشة</button>';
+      }else{
+        html+='<button class="btn secondary" onclick="showResult(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>📊 اعرض النتيجة على الشاشة</button>';
+      }
+      html+='</div></div>';
+    });
+  }
+  html+='<div class="err" id="hostErr"></div>';
+  $('app').innerHTML=html;
+}
+
+async function startPoll(id){
+  if(BUSY)return;BUSY=true;$('hostErr').textContent='';
+  var r=await VQ.api.adminSetPoll(id,'live',null,TOKEN);
+  BUSY=false;
+  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  tick();
+}
+async function stopPoll(id){
+  if(BUSY)return;BUSY=true;$('hostErr').textContent='';
+  var r=await VQ.api.adminSetPoll(id,'closed',null,TOKEN);
+  BUSY=false;
+  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  tick();
+}
+async function showResult(id){
+  if(BUSY)return;BUSY=true;$('hostErr').textContent='';
+  /* Whatever is currently live on stage must stop first, otherwise it keeps
+     winning over this question when the stage picks what to display. */
+  var curLive=(ST.polls||[]).filter(function(p){return p.status==='live'&&p.id!==id;})[0];
+  if(curLive){
+    var r0=await VQ.api.adminSetPoll(curLive.id,'closed',null,TOKEN);
+    if(r0&&r0.error){BUSY=false;$('hostErr').textContent='حصل خطأ، جرب تاني';tick();return;}
+  }
+  var r=await VQ.api.adminSetPoll(id,'closed',true,TOKEN);
+  BUSY=false;
+  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  tick();
+}
+async function hideResult(id){
+  if(BUSY)return;BUSY=true;$('hostErr').textContent='';
+  var r=await VQ.api.adminSetPoll(id,null,false,TOKEN);
+  BUSY=false;
+  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  tick();
+}
+
+window.stageUrl=stageUrl;
+window.startPoll=startPoll;
+window.stopPoll=stopPoll;
+window.showResult=showResult;
+window.hideResult=hideResult;
+
+boot();
+</script>
+</body>
+</html>
