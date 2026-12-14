@@ -188,6 +188,21 @@
           </div>
         </div>
 
+        <h3 style="margin-top:22px">لينك ثابت للكل (QR واحد لكل المؤتمرات)</h3>
+        <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">اللينك/الـQR ده ثابت ومتغيرش أبدًا — اطبعه مرة واحدة وخليه معلّق. لما تيجي تعمل جلسة جديدة، تيجي هنا وتدوس الزرار تحت عشان تخلي الجلسة دي هي اللي اللينك الثابت يوديها، من غير ما تغيّر ولا تطبع حاجة تاني.</p>
+        <div class="qr-box">
+          <img id="qrPubImg" style="width:160px;height:160px;border-radius:6px;background:#fff">
+          <div>
+            <div style="font-size:.85rem;word-break:break-all" id="qr-pub-link"></div>
+            <div class="row" style="margin-top:8px">
+              <button class="mini-btn" onclick="copyPublicLink()">نسخ اللينك الثابت</button>
+              <button class="mini-btn" onclick="downloadPublicQR()">تحميل QR الثابت</button>
+              <button class="mini-btn primary" id="pub-toggle-btn" onclick="togglePublic()"></button>
+            </div>
+            <div class="muted" style="margin-top:6px;font-size:.85rem" id="pub-status"></div>
+          </div>
+        </div>
+
         <h3 style="margin-top:22px">رابط شاشة الدكتور / المحاضر</h3>
         <p class="lead" style="font-size:.85rem;color:var(--ink-soft)">ادّي اللينك ده للدكتور — بيشوف السؤال الحالي، ويقدر يعدّل على السؤال الجاي قبل ما يظهر للطلبة، ويدوس "ابدأ السؤال ده" عشان يبان. مفيهوش تسجيل دخول، خليه بينك وبين الدكتور بس.</p>
         <div style="font-size:.85rem;word-break:break-all" id="host-link"></div>
@@ -428,6 +443,7 @@ async function pickSession(id){
   renderFields();
   updateStatusButtons();
   drawQR();
+  drawPublicQR();
   tab('setup');
   loadQuestions();
   resetQForm();
@@ -543,6 +559,36 @@ function drawQR(){
 function copyLink(){navigator.clipboard.writeText($('qr-link').textContent);}
 function copyHostLink(){navigator.clipboard.writeText($('host-link').textContent);}
 function copyHostLink2(){navigator.clipboard.writeText($('host-link-2').textContent);}
+
+function drawPublicQR(){
+  var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'quiz.html');
+  $('qr-pub-link').textContent=url;
+  var dataUrl=window.qrDataUrl(url,220);
+  $('qrPubImg').src=dataUrl;$('qrPubImg').setAttribute('data-url',dataUrl);
+  var btn=$('pub-toggle-btn'), st=$('pub-status');
+  if(SESS.is_public){
+    btn.textContent='إلغاء — الجلسة دي هي الدايمة دلوقتي';
+    btn.classList.add('danger');btn.classList.remove('primary');
+    st.textContent='✓ اللينك الثابت دلوقتي بيودّي لجلسة: '+(SESS.title||SESS.slug);
+  }else{
+    btn.textContent='خلي الجلسة دي هي الدايمة';
+    btn.classList.remove('danger');btn.classList.add('primary');
+    st.textContent='اللينك الثابت مش متظبط عليها دلوقتي — دوس الزرار عشان تخليها هي.';
+  }
+}
+async function togglePublic(){
+  if(!SESS)return;
+  var on=!SESS.is_public;
+  var r=await sb.rpc('quiz_set_public',{p_session:SESS.id,p_on:on});
+  if(r.error||!r.data||r.data.error){$('pub-status').textContent='حصل خطأ، جرب تاني';return;}
+  var rr=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();
+  SESS=rr.data;
+  drawPublicQR();
+}
+function copyPublicLink(){navigator.clipboard.writeText($('qr-pub-link').textContent);}
+function downloadPublicQR(){
+  var a=document.createElement('a');a.download='quiz-qr-ثابت.png';a.href=$('qrPubImg').getAttribute('data-url');a.click();
+}
 
 /* ---------- Teams ---------- */
 var TEAMS=[];

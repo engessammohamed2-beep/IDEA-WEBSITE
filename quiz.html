@@ -144,7 +144,14 @@ function getDevice(sid){
 }
 
 async function boot(){
-  if(!SLUG){$('app').innerHTML='<div class="card center">'+T('noLink')+'</div>';return;}
+  if(!SLUG){
+    try{
+      var pr=await sb.rpc('quiz_public_session');
+      var pslug=pr&&pr.data&&pr.data.slug;
+      if(pslug){location.replace(location.pathname+'?s='+encodeURIComponent(pslug));return;}
+    }catch(e){}
+    $('app').innerHTML='<div class="card center">'+T('noLink')+'</div>';return;
+  }
   var r=await sb.from('quiz_sessions').select('id,slug,title,status,participant_fields,header_image_url,footer_image_url,theme_color,sound_url,show_timer,header_text,lang,registration_minutes,live_started_at,bg_image_url,bg_opacity').eq('slug',SLUG).maybeSingle();
   if(r.error||!r.data){
     $('app').innerHTML='<div class="card center">'+T('notStarted')+'<br><span class="muted">'+T('tryAgainSoon')+'</span></div>';
