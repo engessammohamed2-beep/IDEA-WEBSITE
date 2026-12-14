@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>لوحة الأدمن | تصويت مباشر</title>
+<title id="pageTitle">لوحة الأدمن | تصويت مباشر</title>
 <link rel="icon" href="images/favicon-32.png">
 <style>
 *{box-sizing:border-box}
@@ -39,7 +39,7 @@ a.lnk{color:#9fc2ff}
 </head>
 <body>
 <div class="wrap">
-  <div id="app"><div class="card center muted">جاري التحميل...</div></div>
+  <div id="app"><div class="card center muted">جاري التحميل... / Loading...</div></div>
 </div>
 
 <script src="js/supabase-js.umd.js"></script>
@@ -49,14 +49,67 @@ a.lnk{color:#9fc2ff}
 var $=function(i){return document.getElementById(i);};
 var h=VQ.h;
 var SLUG=VQ.qp('s')||'', TOKEN=VQ.qp('t')||'';
-var ST=null, POLL=null, BUSY=false;
+var ST=null, POLL=null, BUSY=false, L='ar';
+
+/* لغة الصفحة دي بتتحدد من لغة جلسة التصويت نفسها (اللي اتظبطت من لوحة التحكم) */
+var DICT={
+  ar:{
+    pageTitle:'لوحة الأدمن | تصويت مباشر',
+    loading:'جاري التحميل...',
+    missingLink:'اللينك ده ناقص. خد اللينك الصح من لوحة التحكم.',
+    forbidden:'اللينك ده مش مفعّل — خده من لوحة التحكم.',
+    notFound:'الجلسة دي مش موجودة.',
+    registered:'مسجّلين: ',
+    openStage:'📺 افتح الشاشة الرئيسية',
+    noQuestions:'لسه مفيش أسئلة في الجلسة دي.',
+    typeMcq:'اختيار من متعدد', typeRating:'تقييم 1-5', typeText:'نص مفتوح',
+    questionN:'سؤال {n}',
+    tagOnstage:'ظاهر على الشاشة الآن',
+    tagLive:'شغال دلوقتي',
+    tagClosed:'متوقف',
+    tagDraft:'مسودة',
+    startBtn:'▶ ابدأ التصويت',
+    stopBtn:'⏸ إيقاف التصويت',
+    showResultBtn:'📊 اعرض النتيجة على الشاشة',
+    hideResultBtn:'🙈 اخفي النتيجة من الشاشة',
+    genericError:'حصل خطأ، جرب تاني'
+  },
+  en:{
+    pageTitle:'Admin panel | Live voting',
+    loading:'Loading...',
+    missingLink:'This link is incomplete. Get the correct link from the control panel.',
+    forbidden:'This link is not active — get it from the control panel.',
+    notFound:'This session does not exist.',
+    registered:'Registered: ',
+    openStage:'📺 Open main screen',
+    noQuestions:'No questions in this session yet.',
+    typeMcq:'Multiple choice', typeRating:'1-5 rating', typeText:'Open text',
+    questionN:'Question {n}',
+    tagOnstage:'Showing on screen now',
+    tagLive:'Live now',
+    tagClosed:'Stopped',
+    tagDraft:'Draft',
+    startBtn:'▶ Start voting',
+    stopBtn:'⏸ Stop voting',
+    showResultBtn:'📊 Show result on screen',
+    hideResultBtn:'🙈 Hide result from screen',
+    genericError:'Something went wrong, try again'
+  }
+};
+function T(k){var d=DICT[L]||DICT.ar;return d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k);}
+function setLang(lang){
+  L=(lang==='en')?'en':'ar';
+  var root=$('htmlRoot');
+  if(root){root.lang=L;root.dir=(L==='en')?'ltr':'rtl';}
+  document.title=T('pageTitle');
+}
 
 function stageUrl(){
   return location.href.split('?')[0].replace(/vote-host\.html$/,'vote-stage.html')+'?s='+encodeURIComponent(SLUG)+'&t='+encodeURIComponent(TOKEN);
 }
 
 async function boot(){
-  if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">اللينك ده ناقص. خد اللينك الصح من لوحة التحكم.</div>';return;}
+  if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">'+T('missingLink')+'</div>';return;}
   tick();
   POLL=setInterval(tick,3000);
 }
@@ -66,19 +119,20 @@ async function tick(){
   if(_busyTick)return;_busyTick=true;
   try{
     var st=await VQ.api.hostState(SLUG,TOKEN);
-    if(!st||st.error==='forbidden'){clearInterval(POLL);$('app').innerHTML='<div class="card center">اللينك ده مش مفعّل — خده من لوحة التحكم.</div>';return;}
-    if(st.error==='not_found'){clearInterval(POLL);$('app').innerHTML='<div class="card center">الجلسة دي مش موجودة.</div>';return;}
+    if(!st||st.error==='forbidden'){setLang(st&&st.session&&st.session.lang);clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
+    if(st.error==='not_found'){clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
     ST=st;
+    setLang(st.session&&st.session.lang);
     render();
   }finally{_busyTick=false;}
 }
 
-function typeLabel(t){return {mcq:'اختيار من متعدد',rating:'تقييم 1-5',text:'نص مفتوح'}[t]||t;}
+function typeLabel(t){return {mcq:T('typeMcq'),rating:T('typeRating'),text:T('typeText')}[t]||t;}
 function statusTag(p,curId){
-  if(p.id===curId)return '<span class="tag onstage">ظاهر على الشاشة الآن</span>';
-  if(p.status==='live')return '<span class="tag live">شغال دلوقتي</span>';
-  if(p.status==='closed')return '<span class="tag closed">متوقف</span>';
-  return '<span class="tag draft">مسودة</span>';
+  if(p.id===curId)return '<span class="tag onstage">'+T('tagOnstage')+'</span>';
+  if(p.status==='live')return '<span class="tag live">'+T('tagLive')+'</span>';
+  if(p.status==='closed')return '<span class="tag closed">'+T('tagClosed')+'</span>';
+  return '<span class="tag draft">'+T('tagDraft')+'</span>';
 }
 
 function render(){
@@ -87,34 +141,34 @@ function render(){
   var curId=ST.poll?ST.poll.id:null;
   var html='<div class="card">'+
     '<h2>'+h(s.title||'')+'</h2>'+
-    '<div class="stat">مسجّلين: <b>'+(ST.total_participants||0)+'</b></div>'+
+    '<div class="stat">'+T('registered')+'<b>'+(ST.total_participants||0)+'</b></div>'+
     '<div class="row" style="margin-top:10px">'+
-      '<button class="btn secondary" onclick="window.open(stageUrl(),\'_blank\')">📺 افتح الشاشة الرئيسية</button>'+
+      '<button class="btn secondary" onclick="window.open(stageUrl(),\'_blank\')">'+T('openStage')+'</button>'+
     '</div>'+
   '</div>';
 
   var polls=(ST.polls||[]).slice().sort(function(a,b){return (a.position||0)-(b.position||0);});
   if(!polls.length){
-    html+='<div class="card center muted">لسه مفيش أسئلة في الجلسة دي.</div>';
+    html+='<div class="card center muted">'+T('noQuestions')+'</div>';
   }else{
     polls.forEach(function(p,i){
       var isCur=p.id===curId;
       var cls='poll-card'+(p.status==='live'?' live':'')+(isCur?' onstage':'');
       html+='<div class="'+cls+'">'+
         '<div class="phead">'+
-          '<div><div class="pnum">سؤال '+(i+1)+'</div><div class="ptxt">'+h(p.question||'')+'</div><div class="ptype">'+typeLabel(p.ptype)+'</div></div>'+
+          '<div><div class="pnum">'+T('questionN').replace('{n}',(i+1))+'</div><div class="ptxt">'+h(p.question||'')+'</div><div class="ptype">'+typeLabel(p.ptype)+'</div></div>'+
           statusTag(p,curId)+
         '</div>'+
         '<div class="row">';
       if(p.status==='live'){
-        html+='<button class="btn danger" onclick="stopPoll(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>⏸ إيقاف التصويت</button>';
+        html+='<button class="btn danger" onclick="stopPoll(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>'+T('stopBtn')+'</button>';
       }else{
-        html+='<button class="btn" onclick="startPoll(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>▶ ابدأ التصويت</button>';
+        html+='<button class="btn" onclick="startPoll(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>'+T('startBtn')+'</button>';
       }
       if(isCur&&p.reveal){
-        html+='<button class="btn ghost" onclick="hideResult(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>🙈 اخفي النتيجة من الشاشة</button>';
+        html+='<button class="btn ghost" onclick="hideResult(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>'+T('hideResultBtn')+'</button>';
       }else{
-        html+='<button class="btn secondary" onclick="showResult(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>📊 اعرض النتيجة على الشاشة</button>';
+        html+='<button class="btn secondary" onclick="showResult(\''+p.id+'\')" '+(BUSY?'disabled':'')+'>'+T('showResultBtn')+'</button>';
       }
       html+='</div></div>';
     });
@@ -127,14 +181,14 @@ async function startPoll(id){
   if(BUSY)return;BUSY=true;$('hostErr').textContent='';
   var r=await VQ.api.adminSetPoll(id,'live',null,TOKEN);
   BUSY=false;
-  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  if(r&&r.error){$('hostErr').textContent=T('genericError');}
   tick();
 }
 async function stopPoll(id){
   if(BUSY)return;BUSY=true;$('hostErr').textContent='';
   var r=await VQ.api.adminSetPoll(id,'closed',null,TOKEN);
   BUSY=false;
-  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  if(r&&r.error){$('hostErr').textContent=T('genericError');}
   tick();
 }
 async function showResult(id){
@@ -144,18 +198,18 @@ async function showResult(id){
   var curLive=(ST.polls||[]).filter(function(p){return p.status==='live'&&p.id!==id;})[0];
   if(curLive){
     var r0=await VQ.api.adminSetPoll(curLive.id,'closed',null,TOKEN);
-    if(r0&&r0.error){BUSY=false;$('hostErr').textContent='حصل خطأ، جرب تاني';tick();return;}
+    if(r0&&r0.error){BUSY=false;$('hostErr').textContent=T('genericError');tick();return;}
   }
   var r=await VQ.api.adminSetPoll(id,'closed',true,TOKEN);
   BUSY=false;
-  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  if(r&&r.error){$('hostErr').textContent=T('genericError');}
   tick();
 }
 async function hideResult(id){
   if(BUSY)return;BUSY=true;$('hostErr').textContent='';
   var r=await VQ.api.adminSetPoll(id,null,false,TOKEN);
   BUSY=false;
-  if(r&&r.error){$('hostErr').textContent='حصل خطأ، جرب تاني';}
+  if(r&&r.error){$('hostErr').textContent=T('genericError');}
   tick();
 }
 
