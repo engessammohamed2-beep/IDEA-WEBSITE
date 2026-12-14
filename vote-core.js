@@ -537,6 +537,24 @@
     adminDeleteSession: async function (sessionId) {
       return { ok: true };
     },
+    adminSetPublic: async function (sessionId, on) {
+      var db = dbLoad();
+      var s = db.sessions.filter(function (x) { return x.id === sessionId; })[0];
+      if (!s) return { error: 'not_found' };
+      if (on === false) { s.is_public = false; } else {
+        db.sessions.forEach(function (x) { x.is_public = (x.id === sessionId); });
+      }
+      dbSave(db);
+      return { ok: true, is_public: on !== false };
+    },
+    adminSetStage: async function (sessionId, mode) {
+      var db = dbLoad();
+      var s = db.sessions.filter(function (x) { return x.id === sessionId; })[0];
+      if (!s) return { error: 'not_found' };
+      if (mode) s.stage_mode = mode;
+      dbSave(db);
+      return { ok: true, stage_mode: s.stage_mode || 'poll' };
+    },
     adminExportRows: async function (sessionId) {
       var db = dbLoad();
       var polls = db.polls.filter(function (p) { return p.session_id === sessionId; });
@@ -612,6 +630,12 @@
     },
     adminDeleteSession: async function (sessionId) {
       return unwrap(await sb().rpc('vote_admin_delete_session', { p_session: sessionId }));
+    },
+    adminSetPublic: async function (sessionId, on) {
+      return unwrap(await sb().rpc('vote_admin_set_public', { p_session: sessionId, p_on: on === false ? false : true }));
+    },
+    adminSetStage: async function (sessionId, mode) {
+      return unwrap(await sb().rpc('vote_admin_set_stage', { p_session: sessionId, p_mode: mode || null }));
     }
   };
 

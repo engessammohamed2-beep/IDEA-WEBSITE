@@ -1232,7 +1232,7 @@
   window.vSyncPublic = vSyncPublic;
   // ---------------- permanent public link (/vote): one printed QR, session chosen here
   function vPublicUrl() {
-    return location.href.replace(/[?#].*$/, '').replace(/quiz-admin\.html$/, 'vote/');
+    return location.href.replace(/[?#].*$/, '').replace(/quiz-admin\.html$/, 'vote.html');
   }
   function vSyncPublic() {
     if (!VSESS) return;
