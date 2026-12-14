@@ -167,24 +167,68 @@ window.ctAddToReg=async function(){
   DUPS=dups;DUPCFG={pkg:pkg,st:st};renderDups();
 };
 var DUPS=[],DUPCFG={};
+var DUP_FIELDS=['title','name','email','phone','country','organization'];
+var DUP_FIELD_LABEL={title:'اللقب',name:'الاسم',email:'الإيميل',phone:'التليفون',country:'الدولة',organization:'الجهة'};
+// per group: every entry (candidate or already-registered) gets its own radio so the
+// admin picks which one survives as the single record; any field that actually
+// differs between them gets its own mini merge-key, defaulting to the kept entry's
+// value but independently choosable (e.g. keep the new phone with the old name).
 function renderDups(){
   var el=$('ct-dups');if(!DUPS.length){el.innerHTML='';return;}
-  el.innerHTML='<div style="background:#FFF4CC;border:1px solid #E6C200;border-radius:8px;padding:10px;margin-bottom:10px"><b>Duplicates - متكرر ('+DUPS.length+' groups)</b><div style="font-size:.82rem;margin:4px 0">نفس الاسم أو الرقم أو الإيميل. لكل مجموعة اختار مين يتضاف لقائمة التسجيل (Add) ومين يتمسح من قاعدة الدكاتره (Delete). المسجل بالفعل ظاهر بعلامة Registered ومش بيتأثر.</div>'+
-   DUPS.map(function(m,gi){return '<div style="border:1px solid #E6C200;border-radius:6px;background:#fff;padding:6px;margin-top:8px">'+m.map(function(n,mi){var c=n.c;
-     if(n.t==='r')return '<div style="padding:4px;color:var(--ink-soft)"><b>Registered</b> - '+h(c.name)+' | '+h(c.email)+' | '+h(c.phone)+' ['+h(c.code)+']</div>';
-     var first=mi===0||m[0].t==='r'&&mi===1;var onlyAdd=m.filter(function(z){return z.t==='r';}).length===0&&mi===0;
-     return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px"><label><input type="checkbox" data-g="'+gi+'" data-m="'+mi+'" data-a="add" '+(onlyAdd?'checked ':'')+'onchange="ctDupTog(this)"> Add</label><label><input type="checkbox" data-g="'+gi+'" data-m="'+mi+'" data-a="del" onchange="ctDupTog(this)"> Delete</label><span>'+h(fullName(c))+' | '+h(c.email)+' | '+h(c.phone)+' | '+h(c.country)+'</span></div>';}).join('')+'</div>';}).join('')+
-   '<div style="margin-top:8px"><button class="mini-btn primary" type="button" onclick="ctDupApply()">Apply choices</button> <button class="mini-btn" type="button" onclick="DUPS=[];renderDups()">Dismiss</button></div></div>';
+  el.innerHTML='<div style="background:#FFF4CC;border:1px solid #E6C200;border-radius:8px;padding:10px;margin-bottom:10px"><b>Duplicates - متكرر ('+DUPS.length+' groups)</b><div style="font-size:.82rem;margin:4px 0">نفس الاسم أو الرقم أو الإيميل. اختار جمب كل واحد مين السجل اللي هيفضل، وأي حقل مختلف بينهم (زي رقم التليفون أو الاسم) هتلاقي تحته اختيار منفصل تحدد فيه القيمة الصح. بعدين دوس دمج - الباقي يتمسح لوحده من قاعدة الدكاتره.</div>'+
+   DUPS.map(function(m,gi){
+     var rIdx=-1;m.forEach(function(n,i){if(n.t==='r')rIdx=i;});
+     var keepDefault=rIdx>=0?rIdx:0;
+     var rows=m.map(function(n,mi){var c=n.c;
+       return '<label style="display:flex;gap:8px;align-items:center;padding:5px;border-radius:4px;'+(n.t==='r'?'background:#F0F6FF':'')+'">'+
+         '<input type="radio" name="keep-'+gi+'" value="'+mi+'" '+(mi===keepDefault?'checked':'')+'>'+
+         (n.t==='r'?'<b>Registered</b>':'<b>جديد - New</b>')+' — '+h(fullName(c))+' | '+h(c.email)+' | '+h(c.phone)+(c.country?' | '+h(c.country):'')+
+         (n.t==='r'?' <span style="color:var(--ink-soft)">['+h(c.code)+']</span>':'')+
+       '</label>';
+     }).join('');
+     var diffFields=DUP_FIELDS.filter(function(f){
+       var vals=[];m.forEach(function(n){var v=(n.c[f]||'').toString().trim();if(v&&vals.indexOf(v)<0)vals.push(v);});
+       return vals.length>1;
+     });
+     var fieldPickers=diffFields.length?('<div style="margin-top:6px;padding:8px;background:#fff;border:1px dashed #E6C200;border-radius:6px">'+
+       '<b style="font-size:.8rem">الحقول المختلفة - اختار القيمة الصح:</b>'+
+       diffFields.map(function(f){
+         var opts=[];m.forEach(function(n){var v=(n.c[f]||'').toString().trim();if(v&&opts.indexOf(v)<0)opts.push(v);});
+         var defV=(m[keepDefault].c[f]||'').toString().trim();if(opts.indexOf(defV)<0)defV=opts[0];
+         return '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:.84rem"><span style="min-width:62px">'+DUP_FIELD_LABEL[f]+':</span>'+
+           opts.map(function(v){return '<label style="display:flex;gap:4px;align-items:center"><input type="radio" name="fld-'+gi+'-'+f+'" value="'+h(v)+'" '+(v===defV?'checked':'')+'> '+h(v)+'</label>';}).join('')+
+         '</div>';
+       }).join('')+'</div>'):'';
+     return '<div data-grp="'+gi+'" style="border:1px solid #E6C200;border-radius:6px;background:#fff;padding:8px;margin-top:8px">'+rows+fieldPickers+
+       '<div style="margin-top:8px"><button class="mini-btn primary" type="button" onclick="ctDupMerge('+gi+')">دمج - Merge</button> <button class="mini-btn" type="button" onclick="ctDupDismiss('+gi+')">تجاهل - Dismiss</button></div></div>';
+   }).join('')+
+   '<div style="margin-top:8px"><button class="mini-btn" type="button" onclick="DUPS=[];renderDups()">Dismiss all - تجاهل الكل</button></div></div>';
 }
 window.renderDups=renderDups;
-window.ctDupTog=function(cb){if(!cb.checked)return;var o=cb.getAttribute('data-a')==='add'?'del':'add';var other=document.querySelector('#ct-dups input[data-g="'+cb.getAttribute('data-g')+'"][data-m="'+cb.getAttribute('data-m')+'"][data-a="'+o+'"]');if(other)other.checked=false;};
-window.ctDupApply=async function(){
-  var add=[],del=[];document.querySelectorAll('#ct-dups input[data-a]').forEach(function(cb){if(!cb.checked)return;var c=DUPS[cb.getAttribute('data-g')][cb.getAttribute('data-m')].c;(cb.getAttribute('data-a')==='add'?add:del).push(c);});
-  if(!add.length&&!del.length)return say('Nothing selected',true);
-  if(del.length&&!confirm('Delete '+del.length+' contact(s) from the database?'))return;
-  if(add.length&&!await insertContacts(add,DUPCFG.pkg,DUPCFG.st))return;
-  if(del.length){var r=await sb.from('reg_contacts').delete().in('id',del.map(function(c){return c.id;}));if(r.error)return say(r.error.message,true);}
-  say('Done: added '+add.length+', deleted '+del.length+' - تم');DUPS=[];renderDups();window._rg.reload();ctLoad();
+window.ctDupDismiss=function(gi){DUPS.splice(gi,1);renderDups();};
+window.ctDupMerge=async function(gi){
+  var m=DUPS[gi];if(!m)return;
+  var root=document.querySelector('#ct-dups [data-grp="'+gi+'"]');if(!root)return;
+  var keepSel=root.querySelector('input[name="keep-'+gi+'"]:checked');
+  var keepMi=keepSel?+keepSel.value:0,keepNode=m[keepMi];
+  var merged={};DUP_FIELDS.forEach(function(f){var sel=root.querySelector('input[name="fld-'+gi+'-'+f+'"]:checked');merged[f]=sel?sel.value:(keepNode.c[f]||'');});
+  var rNode=m.filter(function(n){return n.t==='r';})[0];
+  var cNodes=m.filter(function(n){return n.t==='c';});
+  if(!cNodes.length)return say('لا يوجد سجل جديد في المجموعة دي',true);
+  if(!confirm((rNode?'دمج البيانات في التسجيل الموجود':'إضافة سجل واحد مدموج')+'، وحذف '+cNodes.length+' من قاعدة الدكاتره. متأكد؟'))return;
+  if(rNode){
+    var parts=String(merged.name||'').trim().split(/\s+/),first=parts.shift()||'',last=parts.join(' ');
+    var upd={name:merged.name||rNode.c.name,title:merged.title||'',email:merged.email?merged.email.toLowerCase():'',phone:merged.phone||'',
+      data:Object.assign({},rNode.c.data||{},{first_name:first,last_name:last,title:merged.title||'',phone:merged.phone||'',country:merged.country||'',organization:merged.organization||''})};
+    var r=await sb.from('reg_registrations').update(upd).eq('id',rNode.c.id);
+    if(r.error)return say(r.error.message,true);
+  }else{
+    var baseC=Object.assign({},keepNode.c,merged);
+    if(!await insertContacts([baseC],DUPCFG.pkg,DUPCFG.st))return;
+  }
+  var del=await sb.from('reg_contacts').delete().in('id',cNodes.map(function(n){return n.c.id;}));
+  if(del.error)return say(del.error.message,true);
+  say('تم الدمج - Merged');DUPS.splice(gi,1);renderDups();window._rg.reload();ctLoad();
 };
 window.ctSet=async function(id,k,v){var o={};o[k]=k==='email'?v.trim().toLowerCase():k==='country'?(v?window.countryNormalize(v).value:''):v.trim();var r=await sb.from('reg_contacts').update(o).eq('id',id);if(r.error)say(r.error.message,true);else{var c=CT.filter(function(x){return x.id===id;})[0];if(c)c[k]=o[k];say('Saved');}};
 window.ctDel=async function(id){if(!confirm('Delete this contact?'))return;var r=await sb.from('reg_contacts').delete().eq('id',id);if(r.error)return say(r.error.message,true);ctLoad();};
