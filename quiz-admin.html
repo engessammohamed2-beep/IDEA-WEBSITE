@@ -428,6 +428,9 @@ function pickCombinedSession(value){
         clearInterval(iv);
         sel.value=id;
         if(typeof window.vLoadSession==='function')window.vLoadSession();
+        var setupBtn2=document.querySelector('#qz-tabs [data-t="setup"]');
+        if(setupBtn2)setupBtn2.click();
+        drawPublicQR();
       }else if(tries>40){clearInterval(iv);}
     },100);
   }else{
@@ -622,40 +625,74 @@ async function setEntryTarget(t){
   if(msg)msg.textContent='✓ اتظبط';
   if(SESS)drawPublicQR();
 }
-window.setEntryTargetFromOutside=function(t){ENTRY_TARGET=t;renderEntryTargetBtns();if(SESS)drawPublicQR();};
-function drawPublicQR(){
-  var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'join.html');
-  $('qr-pub-link').textContent=url;
-  var dataUrl=window.qrDataUrl(url,220);
-  $('qrPubImg').src=dataUrl;$('qrPubImg').setAttribute('data-url',dataUrl);
+window.setEntryTargetFromOutside=function(t){ENTRY_TARGET=t;renderEntryTargetBtns();drawPublicQR();};
+function curSel(){
+  var v=($('sess-select')&&$('sess-select').value)||'';
+  var i=v.indexOf(':');
+  return i<0?{kind:null,id:null}:{kind:v.slice(0,i),id:v.slice(i+1)};
+}
+function renderLiveStatus(isPublic,title){
   var btn=$('pub-toggle-btn'), st=$('pub-status');
-  if(ENTRY_TARGET!=='quiz'){
-    btn.textContent='خلي الجلسة دي هي الدايمة';
-    btn.classList.remove('danger');btn.classList.remove('primary');
-    st.textContent='اللينك الثابت دلوقتي رايح على التصويت مش على Live Q&A — دوس "الأسئلة المباشرة" فوق الأول لو عايز تحولّه.';
-    return;
-  }
-  if(SESS.is_public){
+  btn.disabled=false;
+  if(isPublic){
     btn.textContent='إلغاء — الجلسة دي هي الدايمة دلوقتي';
     btn.classList.add('danger');btn.classList.remove('primary');
-    st.innerHTML='<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:6px;font-weight:700">🟢 Live</span> '+h(SESS.title||SESS.slug);
+    st.innerHTML='<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:6px;font-weight:700">🟢 Live</span> '+h(title);
   }else{
     btn.textContent='خلي الجلسة دي هي الدايمة';
     btn.classList.remove('danger');btn.classList.add('primary');
     st.textContent='اللينك الثابت مش متظبط عليها دلوقتي — دوس الزرار عشان تخليها هي.';
   }
 }
-async function togglePublic(){
-  if(!SESS)return;
-  var on=!SESS.is_public;
-  var r=await sb.rpc('quiz_set_public',{p_session:SESS.id,p_on:on});
-  if(r.error||!r.data||r.data.error){$('pub-status').textContent='حصل خطأ، جرب تاني';return;}
-  if(on&&ENTRY_TARGET!=='quiz'){
-    var tr=await sb.rpc('set_public_entry_target',{p_target:'quiz'});
-    if(!tr.error&&tr.data&&!tr.data.error){ENTRY_TARGET='quiz';renderEntryTargetBtns();}
+var PUBQR_SEQ=0;
+async function drawPublicQR(){
+  var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'join.html');
+  $('qr-pub-link').textContent=url;
+  var dataUrl=window.qrDataUrl(url,220);
+  $('qrPubImg').src=dataUrl;$('qrPubImg').setAttribute('data-url',dataUrl);
+  var btn=$('pub-toggle-btn'), st=$('pub-status');
+  var cur=curSel();
+  var mySeq=++PUBQR_SEQ;
+  if(!cur.kind){btn.disabled=true;st.textContent='اختار جلسة الأول من الدروب داون اللي فوق.';return;}
+  if(cur.kind==='quiz'){
+    if(!SESS||SESS.id!==cur.id){btn.disabled=true;st.textContent='بيحمّل...';return;}
+    renderLiveStatus(!!SESS.is_public,SESS.title||SESS.slug);
+  }else{
+    btn.disabled=true;st.textContent='بيحمّل...';
+    var r=await sb.rpc('vote_admin_session',{p_session:cur.id});
+    if(mySeq!==PUBQR_SEQ||curSel().id!==cur.id)return;
+    if(r.error||!r.data||!r.data.session){st.textContent='مش قادر أقرأ جلسة التصويت دي';return;}
+    renderLiveStatus(!!r.data.session.is_public,r.data.session.title||'(بدون اسم)');
   }
-  var rr=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();
-  SESS=rr.data;
+}
+async function togglePublic(){
+  var cur=curSel();
+  if(!cur.kind)return;
+  var btn=$('pub-toggle-btn'), st=$('pub-status');
+  btn.disabled=true;
+  if(cur.kind==='quiz'){
+    if(!SESS||SESS.id!==cur.id){btn.disabled=false;return;}
+    var on=!SESS.is_public;
+    var r=await sb.rpc('quiz_set_public',{p_session:SESS.id,p_on:on});
+    if(r.error||!r.data||r.data.error){st.textContent='حصل خطأ، جرب تاني';btn.disabled=false;return;}
+    if(on&&ENTRY_TARGET!=='quiz'){
+      var tr=await sb.rpc('set_public_entry_target',{p_target:'quiz'});
+      if(!tr.error&&tr.data&&!tr.data.error){ENTRY_TARGET='quiz';renderEntryTargetBtns();}
+    }
+    var rr=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();
+    SESS=rr.data;
+  }else{
+    var r0=await sb.rpc('vote_admin_session',{p_session:cur.id});
+    var wasPublic=(r0&&r0.data&&r0.data.session)?!!r0.data.session.is_public:false;
+    var on2=!wasPublic;
+    var r2=await sb.rpc('vote_admin_set_public',{p_session:cur.id,p_on:on2});
+    if(r2.error||!r2.data||r2.data.error){st.textContent='حصل خطأ، جرب تاني';btn.disabled=false;return;}
+    if(on2&&ENTRY_TARGET!=='vote'){
+      var tr2=await sb.rpc('set_public_entry_target',{p_target:'vote'});
+      if(!tr2.error&&tr2.data&&!tr2.data.error){ENTRY_TARGET='vote';renderEntryTargetBtns();}
+    }
+    if(typeof window.vRefreshIfCurrent==='function')window.vRefreshIfCurrent(cur.id);
+  }
   drawPublicQR();
 }
 function copyPublicLink(){navigator.clipboard.writeText($('qr-pub-link').textContent);}

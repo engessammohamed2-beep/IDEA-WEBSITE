@@ -105,9 +105,8 @@
       + '    <div data-vtab="setup">'
       + '      <div class="v-card" style="border:2px solid #E8631E;margin-top:0;margin-bottom:10px">'
       + '        <b style="font-size:.95rem">لينك الدخول الثابت (واحد بس لكل حاجة)</b>'
-      + '        <div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 8px">الـQR الثابت والتحكم في وجهته (أسئلة مباشرة ولا تصويت) موجودين في تاب "الإعدادات" بتاع Live Q&amp;A. هنا بس اختار أي جلسة تصويت تتفتح لما اللينك الثابت يبقى رايح على "التصويت".</div>'
+      + '        <div style="font-size:.8rem;color:var(--ink-soft);margin:2px 0 8px">عشان تخلي الجلسة دي هي الدايمة، اختارها من الدروب داون اللي فوق في Live Q&amp;A، وبعدين دوس الزرار جمب الـQR في تاب "الإعدادات" — زرار واحد بس لكل الحالتين.</div>'
       + '        <div id="v-pub-state" style="font-size:.86rem;margin-bottom:8px;color:var(--ink-soft)">—</div>'
-      + '        <button class="mini-btn primary" id="v-pub-btn" onclick="vTogglePublic()">خلّي الجلسة دي هي التصويت المفتوح</button>'
       + '      </div>'
       + '      <div class="v-row">'
       + '        <div style="flex:1;min-width:220px"><label class="v-lbl">عنوان الجلسة</label><input id="v-title" class="v-in"></div>'
@@ -1219,55 +1218,29 @@
   window.vNewTitleFocus = vNewTitleFocus;
   window.vToggleAllResults = vToggleAllResults;
   window.vToggleStageAll = vToggleStageAll;
-  window.vTogglePublic = vTogglePublic;
   window.vSyncPublic = vSyncPublic;
-  // ---------------- permanent public link (/vote): one printed QR, session chosen here
+  // ---------------- permanent public link (/vote): one printed QR, controlled from quiz-admin's settings tab
   function vPublicUrl() {
     return location.href.replace(/[?#].*$/, '').replace(/quiz-admin\.html$/, 'join.html');
   }
   function vSyncPublic() {
     if (!VSESS) return;
-    var u = vPublicUrl();
-    var el = $('v-pub-url'); if (el) el.textContent = u;
-    try { if ($('v-pub-qr') && window.qrDataUrl) $('v-pub-qr').src = window.qrDataUrl(u, 320); } catch (e) {}
-    var on = !!VSESS.is_public;
-    var b = $('v-pub-btn');
-    if (b) b.textContent = on ? 'شيل الجلسة دي من اللينك الثابت' : 'خلّي الجلسة دي هي التصويت المفتوح';
     var st = $('v-pub-state');
-    if (st) st.innerHTML = on
+    if (st) st.innerHTML = VSESS.is_public
       ? '<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:6px;font-weight:700">🟢 Live</span> ' + h(VSESS.title || '(بدون اسم)')
       : 'اللينك الثابت دلوقتي على جلسة تانية، أو مفيش جلسة مختارة.';
   }
-  async function vTogglePublic() {
-    if (!VSESS) return;
-    var btn = $('v-pub-btn'), st = $('v-pub-state');
-    var next = !VSESS.is_public;
-    if (btn) { btn.disabled = true; btn.textContent = 'بحوّل…'; }
-    var r;
+  // called from quiz-admin.html's unified "خلي الجلسة دي هي الدايمة" button after it changes
+  // this session's public flag, so this tab's own (read-only) status line doesn't go stale.
+  window.vRefreshIfCurrent = async function (id) {
+    if (!VSESS || VSESS.id !== id) return;
     try {
       var sb = window.getSupabaseClient();
-      var res = await sb.rpc('vote_admin_set_public', { p_session: VSESS.id, p_on: next });
-      if (res && res.error) r = { error: res.error.message || 'rpc' };
-      else { r = res && res.data ? res.data : {}; if (r.error) r = { error: r.error }; }
-    } catch (e) { r = { error: 'network' }; }
-    if (btn) btn.disabled = false;
-    if (!r || r.error) {
-      if (st) st.innerHTML = '<span style="color:#A32D2D">مش قادر أغيّر اللينك الثابت دلوقتي. جرّب تاني.</span>';
-      if (btn) btn.textContent = next ? 'خلّي الجلسة دي هي التصويت المفتوح' : 'شيل الجلسة دي من اللينك الثابت';
-      return;
-    }
-    VSESS.is_public = !!next;
-    if (next) {
-      try {
-        var sb2 = window.getSupabaseClient();
-        var tr = await sb2.rpc('set_public_entry_target', { p_target: 'vote' });
-        if (!tr.error && tr.data && !tr.data.error && typeof window.setEntryTargetFromOutside === 'function') {
-          window.setEntryTargetFromOutside('vote');
-        }
-      } catch (e) {}
-    }
+      var r = await sb.rpc('vote_admin_session', { p_session: id });
+      if (!r.error && r.data && r.data.session) VSESS.is_public = !!r.data.session.is_public;
+    } catch (e) {}
     vSyncPublic();
-  }
+  };
 
   window.vSyncStageAll = vSyncStageAll;
   // ---------------- stage screen: switch between the live poll and the aggregate results
