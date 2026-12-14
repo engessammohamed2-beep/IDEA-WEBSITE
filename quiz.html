@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#14305f">
 <title>أسئلة وإجابات مباشرة</title>
 <style>
-:root{--accent:#E8631E}
+:root{--accent:#E8631E;--page-bg:#0f1b33;--panel:#14305f;--text:#fff}
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;min-height:100vh;position:relative}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--page-bg);color:var(--text);min-height:100vh;position:relative}
 #bgLayer{position:fixed;inset:0;z-index:-1;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:1}
 .wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px;position:relative;z-index:1}
 h1{font-size:1.15rem;margin:4px 0 14px}
@@ -18,21 +18,21 @@ input,select,textarea,button{font:inherit}
 textarea.in{resize:vertical;min-height:80px}
 .btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:13px 18px;font-weight:700;width:100%;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}
-.card{background:#1d3f7a;border-radius:16px;padding:18px;margin:12px 0}
+.card{background:var(--panel);border-radius:16px;padding:18px;margin:12px 0}
 .muted{opacity:.72;font-size:.88rem}
 .center{text-align:center}
 .q-text{font-size:1.15rem;font-weight:700;margin-bottom:10px;line-height:1.5;white-space:pre-line}
 .q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:420px;object-fit:contain;background:#0a1628}
 .q-video{width:100%;border-radius:12px;margin-bottom:12px;max-height:420px;background:#000}
 .team-badge{display:inline-block;background:#2a4f8f;border-radius:20px;padding:4px 14px;font-size:.8rem;margin-bottom:10px}
-.opt{display:block;width:100%;text-align:start;background:#14305f;border:2px solid transparent;color:#fff;border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
+.opt{display:block;width:100%;text-align:start;background:var(--panel);border:2px solid transparent;color:var(--text);border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
 .opt.picked{border-color:var(--accent);background:#2a4f8f}
 .opt.correct{background:#16803c;border-color:#16803c}
 .opt.wrong{background:#b3261e;border-color:#b3261e}
 .opt:disabled{cursor:default}
 .bar-wrap{margin:6px 0}
 .bar-label{display:flex;justify-content:space-between;font-size:.85rem;margin-bottom:3px}
-.bar-track{background:#0f1b33;border-radius:8px;height:14px;overflow:hidden}
+.bar-track{background:var(--page-bg);border-radius:8px;height:14px;overflow:hidden}
 .bar-fill{background:var(--accent);height:100%;width:0;transition:width .5s ease;border-radius:8px}
 .bar-fill.correct{background:#16803c}
 .timer{font-size:2.2rem;font-weight:800;text-align:center;margin:6px 0;color:var(--accent)}
@@ -111,6 +111,9 @@ function applyTheme(){
   applyLangDir();
   var color=SESSION.theme_color||'#E8631E';
   document.documentElement.style.setProperty('--accent',color);
+  document.documentElement.style.setProperty('--page-bg',SESSION.bg_color||'#0f1b33');
+  document.documentElement.style.setProperty('--panel',SESSION.panel_color||'#14305f');
+  document.documentElement.style.setProperty('--text',SESSION.text_color||'#ffffff');
   var logo=$('logoLine');
   if(logo){
     var defText=(SESSION.lang==='en'?'IDEA-EG · Live Q&A':'IDEA-EG · أسئلة وإجابات مباشرة');

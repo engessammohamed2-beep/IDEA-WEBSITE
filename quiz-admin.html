@@ -114,6 +114,18 @@
             <input type="color" id="s-color" value="#E8631E" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer">
           </div>
           <div>
+            <label style="font-size:.82rem">لون خلفية الصفحة</label><br>
+            <input type="color" id="s-bgcolor" value="#0f1b33" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer" oninput="markDirty()">
+          </div>
+          <div>
+            <label style="font-size:.82rem">لون مربعات الأسئلة</label><br>
+            <input type="color" id="s-panelcolor" value="#14305f" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer" oninput="markDirty()">
+          </div>
+          <div>
+            <label style="font-size:.82rem">لون الخط</label><br>
+            <input type="color" id="s-textcolor" value="#ffffff" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer" oninput="markDirty()">
+          </div>
+          <div>
             <label style="font-size:.82rem">لغة الصفحة (للطلبة والدكتور)</label><br>
             <select id="s-lang" onchange="markDirty()" style="padding:7px;border:1px solid var(--line);border-radius:5px">
               <option value="ar">عربي</option>
@@ -474,6 +486,9 @@ async function pickSession(id){
   $('s-doctor').value=SESS.doctor_name||'';
   $('s-speed').checked=!!SESS.speed_scoring;
   $('s-color').value=SESS.theme_color||'#E8631E';
+  $('s-bgcolor').value=SESS.bg_color||'#0f1b33';
+  $('s-panelcolor').value=SESS.panel_color||'#14305f';
+  $('s-textcolor').value=SESS.text_color||'#ffffff';
   $('s-headertext').value=(SESS.header_text==null?'IDEA-EG · أسئلة وإجابات مباشرة':SESS.header_text);
   $('s-showtimer').checked=SESS.show_timer!==false;
   $('s-lang').value=SESS.lang==='en'?'en':'ar';
@@ -520,6 +535,9 @@ async function saveSetup(){
     title:$('s-title').value.trim(), doctor_name:$('s-doctor').value.trim(),
     speed_scoring:$('s-speed').checked, participant_fields:FIELDS,
     theme_color:$('s-color').value||'#E8631E',
+    bg_color:$('s-bgcolor').value||'#0f1b33',
+    panel_color:$('s-panelcolor').value||'#14305f',
+    text_color:$('s-textcolor').value||'#ffffff',
     header_text:$('s-headertext').value,
     show_timer:$('s-showtimer').checked,
     lang:$('s-lang').value||'ar',
@@ -654,7 +672,9 @@ var PUBQR_SEQ=0;
 async function drawPublicQR(){
   var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'join.html');
   $('qr-pub-link').textContent=url;
-  var dataUrl=window.qrDataUrl(url,220);
+  // high resolution on purpose: this is the one QR that gets printed, so it must stay sharp
+  // whether it ends up tiny on a name tag or huge on a banner.
+  var dataUrl=window.qrDataUrl(url,1600);
   $('qrPubImg').src=dataUrl;$('qrPubImg').setAttribute('data-url',dataUrl);
   var btn=$('pub-toggle-btn'), st=$('pub-status');
   var cur=curSel();

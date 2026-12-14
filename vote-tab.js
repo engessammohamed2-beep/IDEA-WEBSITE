@@ -129,6 +129,9 @@
       + '          <option value="ar">عربي</option><option value="en">English</option>'
       + '        </select></div>'
       + '        <div><label class="v-lbl">اللون</label><input type="color" id="v-color" value="#E8631E" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
+      + '        <div><label class="v-lbl">لون خلفية الصفحة</label><input type="color" id="v-bgcolor" value="#0f1b33" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
+      + '        <div><label class="v-lbl">لون مربعات التصويت</label><input type="color" id="v-panelcolor" value="#14305f" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
+      + '        <div><label class="v-lbl">لون الخط</label><input type="color" id="v-textcolor" value="#ffffff" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
       + '      </div>'
       + '      <label class="v-lbl">النص اللي فوق صفحة المشارك</label>'
       + '      <input id="v-headertext" class="v-in">'
@@ -319,6 +322,9 @@
     $('v-showresults').value = VSESS.results_mode || (VSESS.show_results ? 'live' : 'reveal');
     $('v-lang').value = VSESS.lang || 'ar';
     $('v-color').value = VSESS.theme_color || '#E8631E';
+    $('v-bgcolor').value = (VSESS.branding && VSESS.branding.bg_color) || '#0f1b33';
+    $('v-panelcolor').value = (VSESS.branding && VSESS.branding.panel_color) || '#14305f';
+    $('v-textcolor').value = (VSESS.branding && VSESS.branding.text_color) || '#ffffff';
     $('v-headertext').value = VSESS.header_text == null ? 'IDEA-EG · تصويت مباشر' : VSESS.header_text;
     window.__vbrand = Object.assign({}, VSESS.branding || {});
     vRenderBrand();
@@ -373,6 +379,9 @@
     if (!VSESS) return;
     var cn = $('v-clientname');
     if (cn) vBrand().client_name = cn.value.trim();
+    vBrand().bg_color = $('v-bgcolor').value || '#0f1b33';
+    vBrand().panel_color = $('v-panelcolor').value || '#14305f';
+    vBrand().text_color = $('v-textcolor').value || '#ffffff';
     var data = {
       title: $('v-title').value.trim(), subtitle: $('v-subtitle').value.trim(),
       access: $('v-access').value, named: $('v-named').value === '1',
