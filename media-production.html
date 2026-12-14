@@ -6,29 +6,58 @@
 <meta name="facebook-domain-verification" content="3cmmu447zefrwyxcmiev6oq96y8y5f" />
 <title>Media Tech & Broadcast Infrastructure | Live Surgery Streaming – IDEA-EG</title>
 <meta name="description" content="IDEA-EG builds LED/sound systems, control rooms and zero-latency live surgery broadcast infrastructure for medical conferences across Egypt and the region.">
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/media-production.html">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/media-production.html">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/media-production.html">
 <link rel="canonical" href="https://ideaeg.online/media-production.html">
 <meta property="og:title" content="Media Tech & Broadcast Infrastructure | Live Surgery Streaming – IDEA-EG">
 <meta property="og:description" content="IDEA-EG builds LED/sound systems, control rooms and zero-latency live surgery broadcast infrastructure for medical conferences across Egypt and the region.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ideaeg.online/media-production.html">
-<meta property="og:image" content="https://ideaeg.online/images/logo-512.png">
+<meta property="og:image" content="https://ideaeg.online/images/og-card.png">
 <meta name="twitter:card" content="summary">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/images/favicon-48.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#111A26">
 <link rel="stylesheet" href="css/style.css">
 
+
+<style>
+/* Service page depth blocks: process + pre-commitment */
+.sv-steps{list-style:none;margin:26px 0 0;padding:0}
+.sv-step{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.sv-step:first-child{border-top:0;padding-top:6px}
+.sv-num{font-family:var(--font-mono);font-size:.95rem;font-weight:600;color:var(--orange-dark);padding-top:4px}
+.sv-step h3{margin:0 0 6px;font-size:1.1rem}
+.sv-step p{margin:0 0 8px;color:var(--ink-soft);max-width:72ch}
+.sv-inhand{margin:0!important;font-size:.88rem;color:var(--ink-soft)}
+.sv-inhand strong{color:var(--ink)}
+.sv-faq{margin-top:24px;border-top:1px solid var(--line)}
+.sv-faq details{border-bottom:1px solid var(--line);padding:15px 0}
+.sv-faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.sv-faq summary::-webkit-details-marker{display:none}
+.sv-faq summary:after{content:"+";color:var(--orange-dark);font-weight:600;flex-shrink:0}
+.sv-faq details[open] summary:after{content:"\2013"}
+.sv-faq p{margin:10px 0 0;color:var(--ink-soft);max-width:72ch}
+.sv-settle{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.sv-settle h3{margin:0 0 10px;font-size:1rem}
+.sv-settle ul{margin:0;padding-left:18px;color:var(--ink-soft)}
+.sv-settle li{margin:7px 0}
+@media(max-width:640px){.sv-step{grid-template-columns:44px 1fr;gap:12px}.sv-step h3{font-size:1.02rem}}
+</style>
 </head>
 <body>
 <header class="site-header">
   <div class="nav">
-    <a class="brand" href="index.html"><img src="images/logo.png" alt="IDEA-EG logo"> IDEA<span style="color:var(--orange)">-EG</span></a>
+    <a class="brand" href="index.html"><img src="images/logo-wordmark-ink.svg" alt="IDEA-EG logo"><span dir="ltr" style="white-space:nowrap">IDEA<span style="color:var(--orange)">-EG</span></span></a>
     <nav class="nav-links">
       <a href="index.html" data-i18n="nav.home">Home</a>
 <a href="about.html" data-i18n="nav.about">About</a>
@@ -42,7 +71,7 @@
       <a class="nav-cta" href="rfp.html" data-i18n="nav.cta">Get a quote</a>
     </nav>
     <div style="display:flex;align-items:center;gap:10px">
-      <button class="lang-toggle" onclick="toggleLang()">عربي</button>
+      <a class="lang-toggle" href="/ar/media-production.html" hreflang="ar" onclick="try{localStorage.setItem('idea_lang','ar')}catch(e){}">عربي</a>
       <button class="nav-toggle" aria-label="Menu">☰</button>
     </div>
   </div>
@@ -61,7 +90,7 @@
   <div class="wrap icard-grid" id="media-grid">
     <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><rect x="3" y="4" width="18" height="14" rx="1.5"/><circle cx="8.5" cy="9" r="1.5"/><path d="M21 15l-5-5-4 4-2-2-6 6"/></svg></div>
-  <div><h3 data-en="Audio-visual &amp; staging" data-ar="الصوتيات والمرئيات والمنصات">Audio-visual & staging</h3><p data-en="High-resolution LED screens and intelligent light systems, with high-fidelity sound systems for audiences of 2,000+." data-ar="شاشات LED عالية الدقة، وأنظمة إضاءة ذكية، وأنظمة صوت احترافية تناسب جمهور يتخطى 2000 شخص.">High-resolution LED screens and intelligent light systems, with high-fidelity sound systems for audiences of 2,000+.</p></div>
+  <div><h3 data-en="Audio-visual &amp; staging" data-ar="الصوتيات والمرئيات والمنصات">Audio-visual & staging</h3><p data-en="High-resolution LED screens and intelligent light systems, with high-fidelity sound systems for audiences of 2,000+." data-ar="شاشات LED عالية الدقة، وأنظمة إضاءة ذكية، وأنظمة صوتية احترافية تناسب جمهور يتخطى 2000 شخص.">High-resolution LED screens and intelligent light systems, with high-fidelity sound systems for audiences of 2,000+.</p></div>
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M4 6h4v2h8V6h4M6 8v9m12-9v9M4 19h16"/></svg></div>
@@ -69,7 +98,7 @@
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><rect x="4" y="6" width="16" height="11" rx="1.5"/><path d="M9 10.5h6M9 13.5h4"/><path d="M9 20h6"/></svg></div>
-  <div><h3 data-en="Live event direction" data-ar="الإخراج المباشر">Live event direction</h3><p data-en="Media servers for real-time direction of all conference screens, including multi-source switching, screen splitting and live content management." data-ar="سيرفرات إخراج بتتحكم لحظيًا في كل شاشات المؤتمر، بما فيها التبديل بين المصادر، وتقسيم الشاشة، وإدارة المحتوى أثناء العرض.">Media servers for real-time direction of all conference screens, including multi-source switching, screen splitting and live content management.</p></div>
+  <div><h3 data-en="Live event direction" data-ar="الإخراج المباشر">Live event direction</h3><p data-en="Media servers for real-time direction of all conference screens, including multi-source switching, screen splitting and live content management." data-ar="سيرفرات إخراج تدير كل شاشات المؤتمر لحظيًا، بما فيها تبديل المصادر، وتقسيم الشاشة، وإدارة المحتوى أثناء العرض.">Media servers for real-time direction of all conference screens, including multi-source switching, screen splitting and live content management.</p></div>
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><rect x="3" y="5" width="8" height="6" rx="1"/><rect x="13" y="5" width="8" height="6" rx="1"/><path d="M4 19c1-3 3-4 8-4s7 1 8 4"/></svg></div>
@@ -77,25 +106,45 @@
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><rect x="3" y="5" width="18" height="13" rx="1.5"/><path d="M8 9v5M8 9l3 5M11 9v5"/><path d="M15 9v5h3"/></svg></div>
-  <div><h3 data-en="Production house services" data-ar="خدمات الإنتاج الفني">Production house services</h3><p data-en="4K videography &amp;amp; photography with same-day highlight delivery, 2D/3D animation, promo videos, infographics, script writing and A/V effects." data-ar="تصوير فيديو وفوتوغرافي بجودة 4K مع تسليم فيديو الهايلايت في نفس اليوم، بالإضافة لموشن جرافيك، وفيديوهات ترويجية، وكتابة سيناريو.">4K videography &amp; photography with same-day highlight delivery, 2D/3D animation, promo videos, infographics, script writing and A/V effects.</p></div>
+  <div><h3 data-en="Production house services" data-ar="خدمات الإنتاج الفني">Production house services</h3><p data-en="4K videography &amp;amp; photography with same-day highlight delivery, 2D/3D animation, promo videos, infographics, script writing and A/V effects." data-ar="تصوير فيديو وفوتوغرافي بجودة 4K مع تسليم فيديو الهايلايت في نفس اليوم، إلى جانب الموشن جرافيك، والفيديوهات الترويجية، وكتابة السيناريو.">4K videography &amp; photography with same-day highlight delivery, 2D/3D animation, promo videos, infographics, script writing and A/V effects.</p></div>
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M12 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/><path d="M8.5 9.5a5 5 0 0 0 0 7M15.5 9.5a5 5 0 0 1 0 7M6 7a9 9 0 0 0 0 12M18 7a9 9 0 0 1 0 12"/></svg></div>
-  <div><h3 data-en="Live transmission of surgery" data-ar="البث المباشر للعمليات الجراحية">Live transmission of surgery</h3><p data-en="4K live broadcasting from the operating room to the conference hall with zero latency for educational sessions." data-ar="بث مباشر بجودة 4K من غرفة العمليات لقاعة المؤتمر، بدون أي تأخير، عشان الجلسات التعليمية تكون واقعية تمامًا.">4K live broadcasting from the operating room to the conference hall with zero latency for educational sessions.</p></div>
+  <div><h3 data-en="Live transmission of surgery" data-ar="البث المباشر للعمليات الجراحية">Live transmission of surgery</h3><p data-en="4K live broadcasting from the operating room to the conference hall with zero latency for educational sessions." data-ar="بث مباشر بجودة 4K من غرفة العمليات إلى قاعة المؤتمر، للجلسات التعليمية.">4K live broadcasting from the operating room to the conference hall with zero latency for educational sessions.</p></div>
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4M13 6l-2 12"/></svg></div>
-  <div><h3 data-en="Event tech solutions" data-ar="حلول تقنية للفعاليات">Event tech solutions</h3><p data-en="Custom software for event-specific needs, secure VPS hosting for event sites and data, and a dedicated on-site IT help desk." data-ar="برمجيات مخصصة حسب احتياج كل فعالية، واستضافة آمنة لمواقعها وبياناتها، ودعم فني متواجد على أرض الحدث طول الوقت.">Custom software for event-specific needs, secure VPS hosting for event sites and data, and a dedicated on-site IT help desk.</p></div>
+  <div><h3 data-en="Event tech solutions" data-ar="حلول تقنية للفعاليات">Event tech solutions</h3><p data-en="Custom software for event-specific needs, secure VPS hosting for event sites and data, and a dedicated on-site IT help desk." data-ar="برمجيات مخصصة حسب احتياج كل فعالية، واستضافة آمنة لمواقعها وبياناتها، ودعم فني حاضر في الموقع طوال الفعالية.">Custom software for event-specific needs, secure VPS hosting for event sites and data, and a dedicated on-site IT help desk.</p></div>
 </div>
+  </div>
+</section>
+
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow" data-en="How a job runs" data-ar="كيف يسير العمل">How a job runs</div>
+    <h2 data-en="From signal plan to archive" data-ar="من خطة الإشارة إلى الأرشيف">From signal plan to archive</h2>
+    <p class="lead" data-en="A broadcast is decided by the signal plan and proved in the rehearsal. This is the route we run, and what you are holding at the end of each stage." data-ar="يتحدد البث بخطة الإشارة، ويُثبت في البروفة. هذا هو المسار الذي نعمل به، وما تحصل عليه في نهاية كل مرحلة.">A broadcast is decided by the signal plan and proved in the rehearsal. This is the route we run, and what you are holding at the end of each stage.</p>
+    <ol class="sv-steps"><li class="sv-step"><span class="sv-num">01</span><div><h3 data-en="What has to be seen, and by whom" data-ar="ما يجب أن يُرى، ومن يراه">What has to be seen, and by whom</h3><p data-en="Hall screens, overflow rooms, an operating room, a remote audience, a recording for later: each is a different signal with a different way of failing. We map them before anything is ordered." data-ar="شاشات القاعة، والقاعات الإضافية، وغرفة العمليات، والجمهور عن بُعد، والتسجيل للأرشيف: كل واحدة إشارة مختلفة وأسلوب فشل مختلف. نرسم خريطتها قبل طلب أي معدات.">Hall screens, overflow rooms, an operating room, a remote audience, a recording for later: each is a different signal with a different way of failing. We map them before anything is ordered.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="a signal plan: sources, destinations, resolution, and the path between them." data-ar="خطة إشارة: المصادر، والمقاصد، والدقة، والمسار بينها.">a signal plan: sources, destinations, resolution, and the path between them.</span></p></div></li><li class="sv-step"><span class="sv-num">02</span><div><h3 data-en="Survey and rig plan" data-ar="المعاينة وخطة التعليق">Survey and rig plan</h3><p data-en="Power, rigging points, sightlines, load-in windows and the weight the building will actually allow. Stage, LED and sound are set against those limits rather than against a catalogue." data-ar="الكهرباء، ونقاط التعليق، وخطوط الرؤية، ونوافذ الدخول، والحِمل الذي يسمح به المبنى فعلًا. ويُضبط المسرح والشاشات والصوت على هذه الحدود، لا على كتالوج.">Power, rigging points, sightlines, load-in windows and the weight the building will actually allow. Stage, LED and sound are set against those limits rather than against a catalogue.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="a rig plan the venue can approve, with load-in and load-out times the building has agreed to." data-ar="خطة تعليق يمكن للمكان اعتمادها، بمواعيد دخول وخروج وافق عليها المبنى.">a rig plan the venue can approve, with load-in and load-out times the building has agreed to.</span></p></div></li><li class="sv-step"><span class="sv-num">03</span><div><h3 data-en="Build and test" data-ar="التركيب والاختبار">Build and test</h3><p data-en="Screens, sound, cameras, control room and encoders are installed and tested on site, and the stream is tested end to end from the real source days before the event, not on the morning of it." data-ar="تُركّب الشاشات والصوت والكاميرات وغرفة التحكم والمشفّرات وتُختبر في الموقع، ويُختبر البث من طرفه إلى طرفه من المصدر الحقيقي قبل الفعالية بأيام، لا في صباحها.">Screens, sound, cameras, control room and encoders are installed and tested on site, and the stream is tested end to end from the real source days before the event, not on the morning of it.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="a tested chain from source to audience, and a list of what was tested and by whom." data-ar="سلسلة مختبرة من المصدر إلى الجمهور، وقائمة بما اختُبر ومن اختبره.">a tested chain from source to audience, and a list of what was tested and by whom.</span></p></div></li><li class="sv-step"><span class="sv-num">04</span><div><h3 data-en="Show" data-ar="التنفيذ المباشر">Show</h3><p data-en="Direction from the control room: multi-source switching, screen splits, live content, camera positions and audio, operated by the team that built the chain." data-ar="الإخراج من غرفة التحكم: تبديل المصادر، وتقسيم الشاشات، والمحتوى المباشر، ومواضع الكاميرات، والصوت، يشغّلها الفريق الذي بنى السلسلة.">Direction from the control room: multi-source switching, screen splits, live content, camera positions and audio, operated by the team that built the chain.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="a show that holds when a source fails, because the fallback was rehearsed." data-ar="بث يصمد عند تعطل مصدر، لأن البديل جُرّب في البروفة.">a show that holds when a source fails, because the fallback was rehearsed.</span></p></div></li><li class="sv-step"><span class="sv-num">05</span><div><h3 data-en="Record and hand over" data-ar="التسجيل والتسليم">Record and hand over</h3><p data-en="Camera masters, session recordings, same-day highlights and the full archive are delivered in the formats your CME file, your press office or your own channels need." data-ar="تُسلَّم نسخ الكاميرات الأصلية، وتسجيلات الجلسات، ومقتطفات اليوم نفسه، والأرشيف الكامل، بالصيغ التي يحتاجها ملف الاعتماد العلمي، أو المكتب الإعلامي، أو قنواتكم.">Camera masters, session recordings, same-day highlights and the full archive are delivered in the formats your CME file, your press office or your own channels need.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="the archive, organized by session and named so somebody else can find a clip in a year." data-ar="الأرشيف، مرتبًا بالجلسات ومسمّى بحيث يستطيع غيرنا العثور على مقطع بعد عام.">the archive, organized by session and named so somebody else can find a clip in a year.</span></p></div></li></ol>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <div class="eyebrow" data-en="Before you commit" data-ar="قبل الالتزام">Before you commit</div>
+    <h2 data-en="The questions that come before a signature" data-ar="أسئلة قبل التوقيع">The questions that come before a signature</h2>
+    <p class="lead" data-en="The ones we are asked most often, answered the way we would answer them on a call." data-ar="الأسئلة الأكثر تكرارًا، نجيب عنها كما نجيب عنها في مكالمة.">The ones we are asked most often, answered the way we would answer them on a call.</p>
+    <div class="sv-faq"><details><summary data-en="Can you broadcast live from an operating room into a conference hall?" data-ar="هل يمكنكم البث المباشر من غرفة عمليات إلى قاعة مؤتمر؟">Can you broadcast live from an operating room into a conference hall?</summary><p data-en="Yes. It is the work the company was built on: more than 200 live surgical procedures broadcast, and six operating rooms linked to a single hall at once." data-ar="نعم، وهو العمل الذي قامت عليه الشركة: أكثر من 200 عملية جراحية بُثّت مباشرة، وست غرف عمليات مرتبطة بقاعة واحدة في وقت واحد.">Yes. It is the work the company was built on: more than 200 live surgical procedures broadcast, and six operating rooms linked to a single hall at once.</p></details><details><summary data-en="What do you need from the hospital side?" data-ar="ما تحتاجونه من جهة المستشفى؟">What do you need from the hospital side?</summary><p data-en="An operating room and a schedule the surgical team controls, a camera position agreed with the surgeon, the path for the link into the building, and the biomedical and infection-control sign-off the hospital requires. We plan around the operating room, not the other way round." data-ar="غرفة عمليات وجدولًا يتحكم فيه الفريق الجراحي، وموضع كاميرا متفقًا عليه مع الجراح، ومسار الرابط إلى المبنى، وموافقة مكافحة العدوى والهندسة الطبية التي تطلبها المستشفى. نخطط حول غرفة العمليات، لا العكس.">An operating room and a schedule the surgical team controls, a camera position agreed with the surgeon, the path for the link into the building, and the biomedical and infection-control sign-off the hospital requires. We plan around the operating room, not the other way round.</p></details><details><summary data-en="We already have an AV supplier, or the venue has house AV." data-ar="لدينا مورّد صوتيات وصور، أو المكان لديه نظام صوتيات خاص.">We already have an AV supplier, or the venue has house AV.</summary><p data-en="Then we scope the part that has to be ours, usually the broadcast chain, the control room and the recording, and interface with the house system instead of duplicating it." data-ar="حينها نحدد الجزء الذي يجب أن يكون من عملنا، وهو عادة سلسلة البث وغرفة التحكم والتسجيل، ونتكامل مع نظام المكان بدل تكراره.">Then we scope the part that has to be ours, usually the broadcast chain, the control room and the recording, and interface with the house system instead of duplicating it.</p></details><details><summary data-en="What happens if the stream drops mid-session?" data-ar="ماذا يحدث إذا انقطع البث في منتصف الجلسة؟">What happens if the stream drops mid-session?</summary><p data-en="The recording continues locally and the hall keeps the program, and the fallback path is part of the signal plan you approve rather than something invented on the day." data-ar="يستمر التسجيل محليًا، وتحتفظ القاعة بالبرنامج، ومسار البديل جزء من خطة الإشارة التي تعتمدونها، لا شيء يُبتكر في اليوم نفسه.">The recording continues locally and the hall keeps the program, and the fallback path is part of the signal plan you approve rather than something invented on the day.</p></details><details><summary data-en="Can a remote speaker present into the room?" data-ar="هل يمكن لمتحدث عن بُعد أن يشارك في القاعة؟">Can a remote speaker present into the room?</summary><p data-en="Yes. Remote speaker integration and hybrid delivery are routine, and the remote presenter is tested on the same chain as the room." data-ar="نعم. دمج المتحدث عن بُعد والتقديم الهجين عمل معتاد، ويُختبر المتحدث عن بُعد على السلسلة نفسها التي تُختبر بها القاعة.">Yes. Remote speaker integration and hybrid delivery are routine, and the remote presenter is tested on the same chain as the room.</p></details><details><summary data-en="What do we get afterwards?" data-ar="ما الذي نستلمه بعد الفعالية؟">What do we get afterwards?</summary><p data-en="Session recordings and camera masters, same-day highlights where the schedule allows, and the archive organized by session." data-ar="تسجيلات الجلسات ونسخ الكاميرات الأصلية، ومقتطفات اليوم نفسه حيث يسمح الجدول، والأرشيف مرتبًا بالجلسات.">Session recordings and camera masters, same-day highlights where the schedule allows, and the archive organized by session.</p></details></div>
+    <div class="sv-settle"><h3 data-en="What gets settled in writing before we start" data-ar="ما يُحسم كتابةً قبل البدء">What gets settled in writing before we start</h3><ul><li data-en="Who owns the footage, and for how long it is kept." data-ar="من يملك التسجيلات، ومدة حفظها.">Who owns the footage, and for how long it is kept.</li><li data-en="The rights to use the recording in your own marketing, and any limits on it." data-ar="حقوق استخدام التسجيل في التسويق الخاص بكم، وأي حدود عليها.">The rights to use the recording in your own marketing, and any limits on it.</li><li data-en="What happens if a hospital withdraws a case on the day." data-ar="ما يحدث إذا انسحبت المستشفى من حالة في اليوم نفسه.">What happens if a hospital withdraws a case on the day.</li><li data-en="How our chain interfaces with the venue's house AV." data-ar="كيف تتكامل سلسلتنا مع نظام الصوتيات في المكان.">How our chain interfaces with the venue's house AV.</li><li data-en="The payment schedule, tied to the milestones above." data-ar="جدول السداد، مرتبطًا بالمراحل أعلاه.">The payment schedule, tied to the milestones above.</li></ul></div>
   </div>
 </section>
 
 <section class="section-alt">
   <div class="wrap grid-4">
-    <div class="stat-tile"><div class="v" data-count="200" data-suffix="+">0</div><div class="l" data-en="Live surgical procedures broadcast" data-ar="عملية جراحية تم بثّها مباشرة">Live surgical procedures broadcast</div></div>
-    <div class="stat-tile"><div class="v" data-count="6">0</div><div class="l" data-en="Operating rooms linked simultaneously — industry record" data-ar="غرف عمليات متصلة في وقت واحد — رقم قياسي في السوق">Operating rooms linked simultaneously — industry record</div></div>
+    <div class="stat-tile"><div class="v" data-count="200" data-suffix="+">0</div><div class="l" data-en="Live surgical procedures broadcast" data-ar="عملية جراحية بُثّت مباشرة">Live surgical procedures broadcast</div></div>
+    <div class="stat-tile"><div class="v" data-count="6">0</div><div class="l" data-en="Operating rooms linked live at once" data-ar="غرف عمليات متصلة في وقت واحد">Operating rooms linked simultaneously — industry record</div></div>
     <div class="stat-tile"><div class="v" data-count="25" data-suffix="K+">0</div><div class="l" data-en="Hours of live medical broadcasting" data-ar="ساعة بث طبي مباشر">Hours of live medical broadcasting</div></div>
-    <div class="stat-tile"><div class="v" data-count="30" data-suffix="+">0</div><div class="l" data-en="Virtual studios built during COVID-19" data-ar="استوديو افتراضي بنيناه خلال جائحة كوفيد-19">Virtual studios built during COVID-19</div></div>
+    <div class="stat-tile"><div class="v" data-count="30" data-suffix="+">0</div><div class="l" data-en="Virtual studios built during COVID-19" data-ar="استوديو افتراضي أُنشئ خلال جائحة كوفيد-19">Virtual studios built during COVID-19</div></div>
   </div>
 </section>
 
@@ -132,13 +181,14 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <div class="brand" style="color:#fff;margin-bottom:14px"><img src="images/logo.png" alt="IDEA-EG logo" style="height:34px"> IDEA<span style="color:var(--orange)">-EG</span></div>
+        <div class="brand" style="color:#fff;margin-bottom:14px"><img src="images/logo-wordmark.svg" alt="IDEA-EG logo" style="height:64px"></div>
         <p style="color:#B9B8B2;font-size:.9rem;max-width:280px" data-i18n="foot.tagline">Egypt-based events, broadcast technology, and software development company serving medical, corporate, and governmental clients since 2021.</p>
       </div>
       <div>
         <h4 data-i18n="foot.company">Company</h4>
         <a href="about.html">About us</a>
         <a href="team.html">Our team</a>
+        <a href="careers.html" data-en="Careers" data-ar="الوظائف">Careers</a>
         <a href="clients.html">Clients & partners</a>
         <a href="impact.html">Our impact</a>
         <a href="privacy.html" data-en="Privacy Policy" data-ar="سياسة الخصوصية">Privacy Policy</a>
@@ -180,7 +230,7 @@
 </a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-init.js"></script>
-<script src="js/i18n.js?v=20261212"></script>
+<script src="js/i18n.js?v=20261214"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

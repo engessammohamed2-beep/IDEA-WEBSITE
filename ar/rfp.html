@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اطلب عرض سعر | أرسل بريف الفعالية أو المشروع — IDEA-EG</title>
+<meta name="description" content="نموذج من عشرة حقول: نوع الفعالية، والتواريخ، وعدد الحضور، والمكان، والميزانية، والخدمات المطلوبة. ويصلك رد يحدد الفريق ونطاق العمل.">
+
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/rfp.html">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/rfp.html">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/rfp.html">
+<link rel="canonical" href="https://ideaeg.online/ar/rfp.html">
+<meta property="og:title" content="اطلب عرض سعر | أرسل بريف الفعالية أو المشروع — IDEA-EG">
+<meta property="og:description" content="نموذج من عشرة حقول: نوع الفعالية، والتواريخ، وعدد الحضور، والمكان، والميزانية، والخدمات المطلوبة. ويصلك رد يحدد الفريق ونطاق العمل.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ideaeg.online/ar/rfp.html">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:image" content="https://ideaeg.online/images/og-card.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#111A26">
+<link rel="stylesheet" href="/css/style.css">
+<style>
+  .rfp-field { margin-bottom: 14px; }
+  .rfp-field label { font-size:.85rem; font-weight:600; display:block; margin-bottom:6px; }
+  .rfp-field .rfp-hint { font-weight:400; color:var(--muted,#6B6A66); font-size:.78rem; }
+  .rfp-field input, .rfp-field select, .rfp-field textarea {
+    width:100%; padding:12px; border:1px solid var(--line); border-radius:6px;
+    font-family:var(--font-body); font-size:.95rem; background:#fff; color:inherit;
+  }
+  .rfp-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:640px){ .rfp-row { grid-template-columns:1fr; gap:0; } }
+  .rfp-checks { display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; }
+  @media (max-width:640px){ .rfp-checks { grid-template-columns:1fr; } }
+  .rfp-checks label { display:flex; gap:8px; align-items:flex-start; font-weight:400; font-size:.9rem; margin:0; }
+  .rfp-checks input { width:auto; margin-top:3px; }
+  .rfp-step { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--orange-dark); font-weight:700; margin:26px 0 12px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav">
+    <a class="brand" href="/ar/"><img src="/images/logo-wordmark-ink.svg" alt="IDEA-EG logo"><span dir="ltr" style="white-space:nowrap">IDEA<span style="color:var(--orange)">-EG</span></span></a>
+    <nav class="nav-links">
+      <a href="/ar/">الرئيسية</a>
+<a href="/ar/about.html">من نحن</a>
+<a href="/ar/services.html">خدماتنا</a>
+<a href="/ar/software-development.html">تطوير البرمجيات</a>
+<a href="/ar/impact.html">إنجازاتنا</a>
+<a href="/ar/clients.html">عملاؤنا</a>
+<a href="/ar/team.html">فريق العمل</a>
+<a href="/ar/contact.html">تواصل معنا</a>
+
+      <a class="nav-cta" href="/ar/contact.html">اطلب عرض سعر</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:10px">
+      <a class="lang-toggle" href="/rfp.html" hreflang="en">EN</a>
+      <button class="nav-toggle" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="wrap">
+    <div class="crumb"><a href="/">الرئيسية</a> / اطلب عرض سعر</div>
+    <div class="eyebrow">للمشتريات ومسؤولي الفعاليات</div>
+    <h1>أرسل البريف، ونرد عليك بنطاق عمل.</h1>
+    <p class="lead">عشرة حقول، وهي الأسئلة نفسها التي نطرحها في أول مكالمة. والرد يحدد الفريق، ونطاق العمل، والافتراضات.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap grid-2">
+    <div>
+      <form id="rfp-form" novalidate>
+        <div class="rfp-step">بيانات المُرسِل</div>
+        <div class="rfp-row">
+          <div class="rfp-field">
+            <label for="rfp-name">الاسم بالكامل</label>
+            <input id="rfp-name" name="name" required autocomplete="name">
+          </div>
+          <div class="rfp-field">
+            <label for="rfp-org">الجهة أو الشركة</label>
+            <input id="rfp-org" name="org" required autocomplete="organization">
+          </div>
+        </div>
+        <div class="rfp-row">
+          <div class="rfp-field">
+            <label for="rfp-email">البريد الإلكتروني للعمل</label>
+            <input id="rfp-email" name="email" type="email" required autocomplete="email">
+          </div>
+          <div class="rfp-field">
+            <label for="rfp-phone">رقم الهاتف</label>
+            <input id="rfp-phone" name="phone" type="tel" autocomplete="tel">
+          </div>
+        </div>
+        <div class="rfp-field">
+          <label for="rfp-title">وظيفتك</label>
+          <input id="rfp-title" name="title" autocomplete="organization-title">
+        </div>
+
+        <div class="rfp-step">الفعالية أو المشروع</div>
+        <div class="rfp-field">
+          <label for="rfp-type">نوع الفعالية أو المشروع</label>
+          <select id="rfp-type" name="type" required>
+            <option value="">اختر</option>
+            <option>مؤتمر طبي أو مؤتمر علمي</option>
+            <option>مؤتمر أو اجتماع لشركة</option>
+            <option>معرض أو سوق تجاري</option>
+            <option>إطلاق منتج</option>
+            <option>بث عملية جراحية مباشرة</option>
+            <option>بث أو ستريمنج فقط</option>
+            <option>برمجيات أو منصة أو تطبيق هاتف</option>
+            <option>شيء آخر</option>
+          </select>
+        </div>
+        <div class="rfp-row">
+          <div class="rfp-field">
+            <label for="rfp-event">اسم الفعالية أو المشروع</label>
+            <input id="rfp-event" name="event">
+          </div>
+          <div class="rfp-field">
+            <label for="rfp-dates">التواريخ</label>
+            <input id="rfp-dates" name="dates" placeholder="14–16 March 2027 / not fixed yet">
+          </div>
+        </div>
+        <div class="rfp-row">
+          <div class="rfp-field">
+            <label for="rfp-delegates">عدد الحضور المتوقع</label>
+            <select id="rfp-delegates" name="delegates">
+              <option value="">لم يُحدد بعد</option>
+              <option>أقل من 100</option>
+              <option>100 – 300</option>
+              <option>300 – 700</option>
+              <option>700 – 1,500</option>
+              <option>أكثر من 1,500</option>
+            </select>
+          </div>
+          <div class="rfp-field">
+            <label for="rfp-place">المدينة والدولة</label>
+            <input id="rfp-place" name="place">
+          </div>
+        </div>
+        <div class="rfp-row">
+          <div class="rfp-field">
+            <label for="rfp-venue">المكان</label>
+            <select id="rfp-venue" name="venue">
+              <option value="">لم يُحدد بعد</option>
+              <option>في قائمة مختصرة</option>
+              <option>محجوز</option>
+            </select>
+          </div>
+          <div class="rfp-field">
+            <label for="rfp-budget">ميزانية تقديرية (اختياري)</label>
+            <select id="rfp-budget" name="budget">
+              <option value="">نفضّل المناقشة</option>
+              <option>أقل من 500 ألف</option>
+              <option>500 ألف – 1.5 مليون</option>
+              <option>1.5 – 3 مليون</option>
+              <option>أكثر من 3 مليون</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rfp-step">ما تريدون أن نتولاه</div>
+        <div class="rfp-field">
+          <div class="rfp-checks">
+            <label><input type="checkbox" name="svc" value="Conference and event management"><span>إدارة وإنتاج المؤتمر</span></label>
+            <label><input type="checkbox" name="svc" value="Registration and delegate platform"><span>منصة التسجيل والحضور</span></label>
+            <label><input type="checkbox" name="svc" value="Abstract and speaker management"><span>إدارة الملخصات والمتحدثين</span></label>
+            <label><input type="checkbox" name="svc" value="AV, LED and staging"><span>الصوتيات والشاشات والمسرح</span></label>
+            <label><input type="checkbox" name="svc" value="Live broadcast and streaming"><span>البث المباشر والبث عبر الإنترنت</span></label>
+            <label><input type="checkbox" name="svc" value="Exhibition and sponsorship"><span>المعرض والرعاية</span></label>
+            <label><input type="checkbox" name="svc" value="Simultaneous translation"><span>الترجمة الفورية</span></label>
+            <label><input type="checkbox" name="svc" value="Branding and digital design"><span>الهوية والتصميم الرقمي</span></label>
+            <label><input type="checkbox" name="svc" value="Mobile app"><span>تطبيق هاتف</span></label>
+            <label><input type="checkbox" name="svc" value="Not sure yet"><span>لم أتأكد بعد</span></label>
+          </div>
+        </div>
+
+        <div class="rfp-step">البريف</div>
+        <div class="rfp-field">
+          <label for="rfp-brief">ما هي، ولمن، وما شكل النتيجة المرجوة</label>
+          <textarea id="rfp-brief" name="brief" rows="6" required></textarea>
+        </div>
+        <div class="rfp-row">
+          <div class="rfp-field">
+            <label for="rfp-deadline">العرض مطلوب قبل (اختياري)</label>
+            <input id="rfp-deadline" name="deadline" type="date">
+          </div>
+          <div class="rfp-field">
+            <label for="rfp-file">ملف البريف</label>
+            <p style="font-size:.85rem;margin:0;color:var(--muted,#6B6A66)">أرسله إلى info@ideaeg.online بعد إرسال النموذج، واذكر اسم الجهة.</p>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-arrow" type="submit" style="align-self:flex-start;margin-top:6px" id="rfp-submit">أرسل البريف</button>
+        <div id="rfp-status" style="font-size:.9rem;margin-top:12px" role="status" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:18px">
+        <h3>ما يحدث بعد ذلك</h3>
+        <p>يصل البريف إلى صندوق الوارد نفسه الذي يصل إليه نموذج التواصل، ومُعلَّم بأنه طلب عرض سعر، وكل حقل منفصل. ويقرأه شخص.</p>
+        <p>وإذا نقص شيء، نطلبه.</p>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <h3>الملف التعريفي</h3>
+        <p>الملف الذي يُرفق بملف المشتريات: من نحن، وما ننفّذه، والمنصة التي يقوم عليها.</p>
+        <a class="btn btn-primary btn-arrow" href="/idea-eg-company-profile-2026.pdf" target="_blank" rel="noopener">نزّل الملف التعريفي (PDF)</a>
+      </div>
+      <div class="card">
+        <h3>أو اتصل بنا</h3>
+        <p><a href="https://wa.me/201061888636" target="_blank" rel="noopener" style="color:var(--orange-dark)">واتساب ‎+20 106 188 8636</a></p>
+        <p><a href="mailto:info@ideaeg.online" style="color:var(--orange-dark)">info@ideaeg.online</a></p>
+        <p dir="ltr" style="color:var(--orange-dark)">01061888636 · 01111897966</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="brand" style="color:#fff;margin-bottom:14px"><img src="/images/logo-wordmark.svg" alt="IDEA-EG logo" style="height:64px"></div>
+        <p style="color:#B9B8B2;font-size:.9rem;max-width:280px">فعاليات وتقنيات بث وبرمجيات. شركة مصرية تعمل مع عملاء في القطاع الطبي والشركات والجهات الحكومية منذ 2021.</p>
+      </div>
+      <div>
+        <h4>الشركة</h4>
+        <a href="/ar/about.html">من نحن</a>
+        <a href="/ar/team.html">فريق العمل</a>
+        <a href="/careers.html">الوظائف</a>
+        <a href="/ar/clients.html">العملاء والشركاء</a>
+        <a href="/ar/impact.html">إنجازاتنا</a>
+        <a href="/privacy.html">سياسة الخصوصية</a>
+        <a href="/terms.html">الشروط والأحكام</a>
+      </div>
+      <div>
+        <h4>الخدمات</h4>
+        <a href="/ar/event-management.html">إدارة الفعاليات</a>
+        <a href="/ar/media-production.html">تقنيات البث والإعلام</a>
+        <a href="/ar/branding-digital.html">الهوية والتصميم الرقمي</a>
+        <a href="/ar/software-development.html">تطوير البرمجيات</a>
+      </div>
+      <div>
+        <h4>تواصل معنا</h4>
+        <a href="tel:+201061888636" dir="ltr">01061888636</a>
+        <a href="mailto:info@ideaeg.online">info@ideaeg.online</a>
+        <a href="/ar/contact.html">32 شارع أحمد حسن الزيات، مدينة نصر، الحي السابع، أمام السفارة الماليزية، القاهرة، مصر</a>
+      </div>
+    </div>
+    <div class="foot-bottom" style="flex-direction:column;align-items:flex-start;gap:6px">
+      <div style="display:flex;justify-content:space-between;width:100%;flex-wrap:wrap;gap:10px">
+        <span>© 2021–2026 شركة أيديا لتنظيم المؤتمرات. جميع الحقوق محفوظة.</span>
+        <span>القاهرة · بورسعيد · جدة</span>
+      </div>
+      <span style="font-size:.76rem;color:#75746D">مشروع من منظومة تشغيل IDEA-EG</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="/js/supabase-init.js"></script>
+<script src="/js/main.js"></script>
+<script>
+(function () {
+  var form = document.getElementById('rfp-form');
+  var statusEl = document.getElementById('rfp-status');
+  function say(en, ar, colour) {
+    var lang = document.documentElement.getAttribute('lang') || 'en';
+    statusEl.style.color = colour;
+    statusEl.textContent = lang === 'ar' ? ar : en;
+  }
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('rfp-submit');
+    var v = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    var services = Array.prototype.slice.call(form.querySelectorAll('input[name=svc]:checked')).map(function (c) { return c.value; });
+    var name = v('rfp-name'), org = v('rfp-org'), email = v('rfp-email'), phone = v('rfp-phone');
+    var type = v('rfp-type'), brief = v('rfp-brief');
+    if (!name || !org || !email || !type || !brief) {
+      say('Fill in your name, organisation, email, what it is, and the brief.', 'املأ الاسم، والجهة، والبريد الإلكتروني، ونوع الفعالية، والبريف.', 'var(--orange-dark)');
+      return;
+    }
+    btn.disabled = true;
+    say('Sending…', 'جارٍ الإرسال…', '#6B6A66');
+    var lines = [
+      'RFP — request for proposal',
+      'Organisation: ' + org,
+      'Role: ' + (v('rfp-title') || '—'),
+      'Type: ' + type,
+      'Event: ' + (v('rfp-event') || '—'),
+      'Dates: ' + (v('rfp-dates') || '—'),
+      'Delegates: ' + (v('rfp-delegates') || 'not decided'),
+      'Location: ' + (v('rfp-place') || '—'),
+      'Venue: ' + (v('rfp-venue') || 'not yet chosen'),
+      'Budget: ' + (v('rfp-budget') || 'prefer to discuss'),
+      'Services: ' + (services.length ? services.join('; ') : '—'),
+      'Proposal needed by: ' + (v('rfp-deadline') || '—'),
+      'Submitted in: ' + (document.documentElement.getAttribute('lang') || 'en'),
+      '',
+      'Brief:',
+      brief
+    ];
+    try {
+      var sb = window.getSupabaseClient();
+      var res = await sb.from('website_contact_messages').insert({ name: name, phone: phone, email: email, message: lines.join('\n') });
+      if (res.error) throw res.error;
+      say('Brief sent. We will reply to ' + email + '.', 'وصل البريف. وسنرد على ' + email + '.', '#2FBE7A');
+      form.reset();
+    } catch (err) {
+      say('Could not send. Email it to info@ideaeg.online and we will pick it up there.', 'تعذّر الإرسال. أرسله إلى info@ideaeg.online وسنستلمه من هناك.', 'var(--orange-dark)');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+
+<script>
+/* The CMS stores image paths relative to the site root, and this page sits in /ar/.
+   Normalise anything relative so the hero photo and client logos still load. */
+(function () {
+  function fix(u) { return (u && !/^(https?:|\/|data:)/.test(u)) ? '/' + u : u; }
+  function sweep() {
+    document.querySelectorAll('img').forEach(function (i) {
+      var s = i.getAttribute('src');
+      if (s) { var f = fix(s); if (f !== s) i.setAttribute('src', f); }
+    });
+  }
+  sweep();
+  document.addEventListener('DOMContentLoaded', sweep);
+  try {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        if (m.attributeName !== 'src') return;
+        var el = m.target, s = el.getAttribute('src'), f = fix(s);
+        if (f !== s) el.setAttribute('src', f);
+      });
+    }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['src'] });
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

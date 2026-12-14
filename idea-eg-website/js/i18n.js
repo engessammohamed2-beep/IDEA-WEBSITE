@@ -15,7 +15,7 @@
     "foot.company": ["Company", "الشركة"],
     "foot.services": ["Services", "الخدمات"],
     "foot.contact": ["Contact", "تواصل معنا"],
-    "foot.rights": ["© 2022–2026 IDEA for Conference Organizing (IDEA-EG). All rights reserved.", "© 2022–2026 شركة أيديا لتنظيم المؤتمرات. جميع الحقوق محفوظة."],
+    "foot.rights": ["© 2021–2026 IDEA for Conference Organizing (IDEA-EG). All rights reserved.", "© 2021–2026 شركة أيديا لتنظيم المؤتمرات. جميع الحقوق محفوظة."],
     "foot.oscredit": ["A project of the IDEA-EG Operating System", "A project of the IDEA-EG Operating System"],
 
     "home.eyebrow": ["EVENTS · BROADCAST TECH · SOFTWARE", "فعاليات · تقنيات بث · برمجيات"],

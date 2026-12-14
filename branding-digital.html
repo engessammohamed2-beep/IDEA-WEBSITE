@@ -6,29 +6,58 @@
 <meta name="facebook-domain-verification" content="3cmmu447zefrwyxcmiev6oq96y8y5f" />
 <title>Branding, Digital & Experiential Design | IDEA-EG</title>
 <meta name="description" content="IDEA-EG designs event identity, expo booths, spatial branding and 360° digital marketing campaigns for medical, corporate and governmental events.">
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/branding-digital.html">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/branding-digital.html">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/branding-digital.html">
 <link rel="canonical" href="https://ideaeg.online/branding-digital.html">
 <meta property="og:title" content="Branding, Digital & Experiential Design | IDEA-EG">
 <meta property="og:description" content="IDEA-EG designs event identity, expo booths, spatial branding and 360° digital marketing campaigns for medical, corporate and governmental events.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ideaeg.online/branding-digital.html">
-<meta property="og:image" content="https://ideaeg.online/images/logo-512.png">
+<meta property="og:image" content="https://ideaeg.online/images/og-card.png">
 <meta name="twitter:card" content="summary">
-<meta property="og:image:width" content="512">
-<meta property="og:image:height" content="512">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/images/favicon-48.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#111A26">
 <link rel="stylesheet" href="css/style.css">
 
+
+<style>
+/* Service page depth blocks: process + pre-commitment */
+.sv-steps{list-style:none;margin:26px 0 0;padding:0}
+.sv-step{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}
+.sv-step:first-child{border-top:0;padding-top:6px}
+.sv-num{font-family:var(--font-mono);font-size:.95rem;font-weight:600;color:var(--orange-dark);padding-top:4px}
+.sv-step h3{margin:0 0 6px;font-size:1.1rem}
+.sv-step p{margin:0 0 8px;color:var(--ink-soft);max-width:72ch}
+.sv-inhand{margin:0!important;font-size:.88rem;color:var(--ink-soft)}
+.sv-inhand strong{color:var(--ink)}
+.sv-faq{margin-top:24px;border-top:1px solid var(--line)}
+.sv-faq details{border-bottom:1px solid var(--line);padding:15px 0}
+.sv-faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.sv-faq summary::-webkit-details-marker{display:none}
+.sv-faq summary:after{content:"+";color:var(--orange-dark);font-weight:600;flex-shrink:0}
+.sv-faq details[open] summary:after{content:"\2013"}
+.sv-faq p{margin:10px 0 0;color:var(--ink-soft);max-width:72ch}
+.sv-settle{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+.sv-settle h3{margin:0 0 10px;font-size:1rem}
+.sv-settle ul{margin:0;padding-left:18px;color:var(--ink-soft)}
+.sv-settle li{margin:7px 0}
+@media(max-width:640px){.sv-step{grid-template-columns:44px 1fr;gap:12px}.sv-step h3{font-size:1.02rem}}
+</style>
 </head>
 <body>
 <header class="site-header">
   <div class="nav">
-    <a class="brand" href="index.html"><img src="images/logo.png" alt="IDEA-EG logo"> IDEA<span style="color:var(--orange)">-EG</span></a>
+    <a class="brand" href="index.html"><img src="images/logo-wordmark-ink.svg" alt="IDEA-EG logo"><span dir="ltr" style="white-space:nowrap">IDEA<span style="color:var(--orange)">-EG</span></span></a>
     <nav class="nav-links">
       <a href="index.html" data-i18n="nav.home">Home</a>
 <a href="about.html" data-i18n="nav.about">About</a>
@@ -42,7 +71,7 @@
       <a class="nav-cta" href="rfp.html" data-i18n="nav.cta">Get a quote</a>
     </nav>
     <div style="display:flex;align-items:center;gap:10px">
-      <button class="lang-toggle" onclick="toggleLang()">عربي</button>
+      <a class="lang-toggle" href="/ar/branding-digital.html" hreflang="ar" onclick="try{localStorage.setItem('idea_lang','ar')}catch(e){}">عربي</a>
       <button class="nav-toggle" aria-label="Menu">☰</button>
     </div>
   </div>
@@ -57,11 +86,31 @@
   </div>
 </section>
 
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow" data-en="How a job runs" data-ar="كيف يسير العمل">How a job runs</div>
+    <h2 data-en="From message to measurement" data-ar="من الرسالة إلى القياس">From message to measurement</h2>
+    <p class="lead" data-en="Identity, space and campaign are one system, decided in that order. This is the route we run, and what you are holding at the end of each stage." data-ar="الهوية والمساحة والحملة نظام واحد، تُحسم بهذا الترتيب. هذا هو المسار الذي نعمل به، وما تحصل عليه في نهاية كل مرحلة.">Identity, space and campaign are one system, decided in that order. This is the route we run, and what you are holding at the end of each stage.</p>
+    <ol class="sv-steps"><li class="sv-step"><span class="sv-num">01</span><div><h3 data-en="What the event has to say" data-ar="ما يجب أن تقوله الفعالية">What the event has to say</h3><p data-en="Before a logo: who the audience is, what the event is for, the one sentence everyone should leave with, and what a sponsor, a scientific committee or a ministry will not accept." data-ar="قبل الشعار: من الجمهور، وما الغرض من الفعالية، والجملة الواحدة التي يجب أن يخرج بها الحضور، وما لا يقبله راعٍ أو لجنة علمية أو وزارة.">Before a logo: who the audience is, what the event is for, the one sentence everyone should leave with, and what a sponsor, a scientific committee or a ministry will not accept.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="a message platform: the line, the proof, and the tone, agreed by whoever signs off on the brand." data-ar="منصة رسالة: الجملة، والدليل، والنبرة، بموافقة من يعتمد الهوية.">a message platform: the line, the proof, and the tone, agreed by whoever signs off on the brand.</span></p></div></li><li class="sv-step"><span class="sv-num">02</span><div><h3 data-en="Identity system" data-ar="نظام الهوية">Identity system</h3><p data-en="Event mark, palette, typography and the templates that follow: badges, certificates, slides, signage, social. Built for the sizes it will really appear in, from a lanyard to a six-metre backdrop." data-ar="شعار الفعالية، والألوان، والخطوط، والقوالب التابعة لها: الشارات، والشهادات، والعروض، واللوحات، والمنصات الاجتماعية. مصممة بالمقاسات التي ستظهر بها فعلًا، من شريط الرقبة إلى خلفية بطول ستة أمتار.">Event mark, palette, typography and the templates that follow: badges, certificates, slides, signage, social. Built for the sizes it will really appear in, from a lanyard to a six-metre backdrop.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="files your team can use without calling us, and the rules for using them." data-ar="ملفات يستطيع فريقكم استخدامها دون الرجوع إلينا، وقواعد استخدامها.">files your team can use without calling us, and the rules for using them.</span></p></div></li><li class="sv-step"><span class="sv-num">03</span><div><h3 data-en="Space and print" data-ar="المساحة والطباعة">Space and print</h3><p data-en="Stage, entrance gate, exhibition booths, registration desks and podiums are designed with the identity, then produced and installed." data-ar="المسرح، وبوابة الدخول، وأجنحة المعرض، ومكاتب التسجيل، والمنصات، تُصمَّم بالهوية نفسها، ثم تُنتج وتُركَّب.">Stage, entrance gate, exhibition booths, registration desks and podiums are designed with the identity, then produced and installed.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="a floor that looks like the same event as the invitation." data-ar="قاعة تبدو الفعالية نفسها التي وعدت بها الدعوة.">a floor that looks like the same event as the invitation.</span></p></div></li><li class="sv-step"><span class="sv-num">04</span><div><h3 data-en="Campaign" data-ar="الحملة">Campaign</h3><p data-en="Pre-event content and paid campaigns, live coverage on site, and follow-up after, run against registrations rather than impressions." data-ar="محتوى ما قبل الفعالية والحملات المدفوعة، والتغطية المباشرة في الموقع، والمتابعة بعدها، تُقاس بالتسجيلات لا بمرات الظهور.">Pre-event content and paid campaigns, live coverage on site, and follow-up after, run against registrations rather than impressions.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="registration and engagement numbers, by channel." data-ar="أرقام التسجيل والتفاعل، حسب القناة.">registration and engagement numbers, by channel.</span></p></div></li><li class="sv-step"><span class="sv-num">05</span><div><h3 data-en="Measure and report" data-ar="القياس والتقرير">Measure and report</h3><p data-en="What was spent, what it produced, and what to change next time." data-ar="ما أُنفق، وما أنتجه، وما يجب تغييره في المرة القادمة.">What was spent, what it produced, and what to change next time.</p><p class="sv-inhand"><strong data-en="In hand at the end:" data-ar="ما تحصل عليه:">In hand at the end:</strong> <span data-en="a short report with the numbers and the decision they support." data-ar="تقرير قصير بالأرقام والقرار الذي تدعمه.">a short report with the numbers and the decision they support.</span></p></div></li></ol>
+  </div>
+</section>
+
+<section class="section-alt">
+  <div class="wrap">
+    <div class="eyebrow" data-en="Before you commit" data-ar="قبل الالتزام">Before you commit</div>
+    <h2 data-en="The questions that come before a signature" data-ar="أسئلة قبل التوقيع">The questions that come before a signature</h2>
+    <p class="lead" data-en="The ones we are asked most often, answered the way we would answer them on a call." data-ar="الأسئلة الأكثر تكرارًا، نجيب عنها كما نجيب عنها في مكالمة.">The ones we are asked most often, answered the way we would answer them on a call.</p>
+    <div class="sv-faq"><details><summary data-en="We already have a corporate identity. Can you work inside it?" data-ar="لدينا هوية مؤسسية بالفعل. هل تعملون داخلها؟">We already have a corporate identity. Can you work inside it?</summary><p data-en="Yes, and usually that is the job: an event identity that is recognizably yours, inside the guidelines you already have to follow." data-ar="نعم، وهذا هو العمل عادة: هوية فعالية تُعرف بأنها لكم، داخل الدليل الذي تلتزمون به.">Yes, and usually that is the job: an event identity that is recognizably yours, inside the guidelines you already have to follow.</p></details><details><summary data-en="Do you design only, or also produce and print?" data-ar="هل تصممون فقط، أم تنتجون وتطبعون أيضًا؟">Do you design only, or also produce and print?</summary><p data-en="Both. Design that cannot be produced is a drawing, so production is planned with the design: materials, sizes, installation, and who is on site to fix it when something arrives wrong." data-ar="الاثنان. التصميم الذي لا يُنتج يبقى رسمًا، لذلك تُخطط الطباعة مع التصميم: الخامات، والمقاسات، والتركيب، ومن يكون في الموقع لإصلاح ما يصل معيبًا.">Both. Design that cannot be produced is a drawing, so production is planned with the design: materials, sizes, installation, and who is on site to fix it when something arrives wrong.</p></details><details><summary data-en="Who writes the copy?" data-ar="من يكتب النصوص؟">Who writes the copy?</summary><p data-en="The plan names who writes each piece, us or your team. On medical and governmental events the copy has to pass a scientific or a protocol review, so that review is in the timeline from the start." data-ar="تحدد الخطة من يكتب كل جزء، نحن أم فريقكم. وفي الفعاليات الطبية والحكومية تمر النصوص بمراجعة علمية أو بروتوكولية، لذا تكون هذه المراجعة في الجدول من البداية.">The plan names who writes each piece, us or your team. On medical and governmental events the copy has to pass a scientific or a protocol review, so that review is in the timeline from the start.</p></details><details><summary data-en="Can you brand a venue we have already booked?" data-ar="هل يمكنكم تطبيق الهوية على مكان متعاقد عليه بالفعل؟">Can you brand a venue we have already booked?</summary><p data-en="Yes. The existing signage, the building's restrictions and the installation window are the first things we check." data-ar="نعم. نبدأ بفحص اللوحات القائمة، وقيود المبنى، ونافذة التركيب.">Yes. The existing signage, the building's restrictions and the installation window are the first things we check.</p></details><details><summary data-en="Do you run the paid campaigns yourselves?" data-ar="هل تديرون الحملات المدفوعة بأنفسكم؟">Do you run the paid campaigns yourselves?</summary><p data-en="Yes, on LinkedIn, Instagram and Facebook, and you get the numbers by channel rather than a reach figure." data-ar="نعم، على لينكدإن وإنستغرام وفيسبوك، وتحصلون على الأرقام حسب القناة، لا على رقم وصول واحد.">Yes, on LinkedIn, Instagram and Facebook, and you get the numbers by channel rather than a reach figure.</p></details><details><summary data-en="How early do we need to start before the event?" data-ar="قبل الفعالية بكم نبدأ؟">How early do we need to start before the event?</summary><p data-en="The sign-off chain decides that more than the design does. Tell us who approves and how many rounds they need, and the plan is built backwards from that date." data-ar="سلسلة الاعتماد تحدد ذلك أكثر من التصميم. أخبرونا بمن يعتمد وكم جولة يحتاج، وتُبنى الخطة بالعكس من ذلك التاريخ.">The sign-off chain decides that more than the design does. Tell us who approves and how many rounds they need, and the plan is built backwards from that date.</p></details></div>
+    <div class="sv-settle"><h3 data-en="What gets settled in writing before we start" data-ar="ما يُحسم كتابةً قبل البدء">What gets settled in writing before we start</h3><ul><li data-en="Ownership of the design files, and the right to reuse the event identity afterwards." data-ar="ملكية ملفات التصميم، وحق إعادة استخدام هوية الفعالية بعدها.">Ownership of the design files, and the right to reuse the event identity afterwards.</li><li data-en="Who approves creative, and how many rounds are included." data-ar="من يعتمد التصميم، وعدد الجولات المشمولة.">Who approves creative, and how many rounds are included.</li><li data-en="Media spend kept separate from the design fee." data-ar="فصل ميزانية الإعلان عن أتعاب التصميم.">Media spend kept separate from the design fee.</li><li data-en="Print quantities, and who owns what is left over." data-ar="كميات الطباعة، ومن يملك الفائض.">Print quantities, and who owns what is left over.</li><li data-en="What happens if the event is postponed after the print run." data-ar="ما يحدث إذا أُجّلت الفعالية بعد الطباعة.">What happens if the event is postponed after the print run.</li></ul></div>
+  </div>
+</section>
+
 <section>
   <div class="wrap icard-grid" id="brand-grid">
     <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1Z"/><path d="M14 7l3 3"/></svg></div>
-  <div><h3 data-en="Event branding &amp; identity" data-ar="هوية الفعالية">Event branding & identity</h3><p data-en="Development of logos, colour palettes, typography and messaging tailored specifically to your event." data-ar="تصميم الشعارات، وتحديد الألوان والخطوط، وصياغة رسائل تسويقية مخصصة تمامًا لفعاليتك.">Development of logos, colour palettes, typography and messaging tailored specifically to your event.</p></div>
+  <div><h3 data-en="Event branding &amp; identity" data-ar="هوية الفعالية">Event branding & identity</h3><p data-en="Development of logos, colour palettes, typography and messaging tailored specifically to your event." data-ar="تصميم الشعارات، وتحديد الألوان والخطوط، وصياغة رسائل تسويقية مخصصة تمامًا لفعاليتكم.">Development of logos, colour palettes, typography and messaging tailored specifically to your event.</p></div>
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></div>
@@ -69,11 +118,11 @@
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M6 9V4h12v5"/><rect x="4" y="9" width="16" height="7" rx="1.5"/><path d="M6 14h12v6H6v-6Z"/></svg></div>
-  <div><h3 data-en="Printing &amp; production" data-ar="الطباعة والإنتاج">Printing & production</h3><p data-en="High-quality printing for all branded materials, from badges and certificates to large-format outdoor ads, giveaways and branded materials." data-ar="طباعة عالية الجودة لكل المواد الدعائية، من الباجات والشهادات، لحد الإعلانات الخارجية كبيرة الحجم والهدايا التذكارية.">High-quality printing for all branded materials, from badges and certificates to large-format outdoor ads, giveaways and branded materials.</p></div>
+  <div><h3 data-en="Printing &amp; production" data-ar="الطباعة والإنتاج">Printing & production</h3><p data-en="High-quality printing for all branded materials, from badges and certificates to large-format outdoor ads, giveaways and branded materials." data-ar="طباعة عالية الجودة لكل المواد الدعائية، من الشارات والشهادات، إلى لافتات الإعلان الخارجي كبيرة الحجم والهدايا التذكارية.">High-quality printing for all branded materials, from badges and certificates to large-format outdoor ads, giveaways and branded materials.</p></div>
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M4 10v4h3l6 4V6l-6 4H4Z"/><path d="M15 9a4 4 0 0 1 0 6M18 7a7.5 7.5 0 0 1 0 10"/></svg></div>
-  <div><h3 data-en="360° digital marketing" data-ar="تسويق رقمي شامل">360° digital marketing</h3><p data-en="Pre-event content and paid campaigns on LinkedIn, Instagram and Facebook to drive registration; on-site live social coverage; post-event tracking, analytics and ROI reporting." data-ar="قبل الفعالية: محتوى وحملات ممولة على لينكدإن وإنستجرام وفيسبوك لزيادة التسجيل. أثناءها: تغطية مباشرة على السوشيال ميديا. وبعدها: تقارير أداء وتحليلات كاملة.">Pre-event content and paid campaigns on LinkedIn, Instagram and Facebook to drive registration; on-site live social coverage; post-event tracking, analytics and ROI reporting.</p></div>
+  <div><h3 data-en="360° digital marketing" data-ar="تسويق رقمي شامل">360° digital marketing</h3><p data-en="Pre-event content and paid campaigns on LinkedIn, Instagram and Facebook to drive registration; on-site live social coverage; post-event tracking, analytics and ROI reporting." data-ar="قبل الفعالية: محتوى وحملات ممولة على لينكدإن وإنستجرام وفيسبوك لزيادة التسجيل. وأثناءها: تغطية مباشرة على منصات التواصل. وبعدها: تقارير أداء وتحليلات كاملة.">Pre-event content and paid campaigns on LinkedIn, Instagram and Facebook to drive registration; on-site live social coverage; post-event tracking, analytics and ROI reporting.</p></div>
 </div>
 <div class="icard">
   <div class="isq"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px"><path d="M12 20s-7-4.35-9.5-8.5C.8 8 2.5 4.5 6 4.5c2 0 3.5 1.2 4 2.5.5-1.3 2-2.5 4-2.5 3.5 0 5.2 3.5 3.5 7C19 15.65 12 20 12 20Z"/></svg></div>
@@ -115,13 +164,14 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <div class="brand" style="color:#fff;margin-bottom:14px"><img src="images/logo.png" alt="IDEA-EG logo" style="height:34px"> IDEA<span style="color:var(--orange)">-EG</span></div>
+        <div class="brand" style="color:#fff;margin-bottom:14px"><img src="images/logo-wordmark.svg" alt="IDEA-EG logo" style="height:64px"></div>
         <p style="color:#B9B8B2;font-size:.9rem;max-width:280px" data-i18n="foot.tagline">Egypt-based events, broadcast technology, and software development company serving medical, corporate, and governmental clients since 2021.</p>
       </div>
       <div>
         <h4 data-i18n="foot.company">Company</h4>
         <a href="about.html">About us</a>
         <a href="team.html">Our team</a>
+        <a href="careers.html" data-en="Careers" data-ar="الوظائف">Careers</a>
         <a href="clients.html">Clients & partners</a>
         <a href="impact.html">Our impact</a>
         <a href="privacy.html" data-en="Privacy Policy" data-ar="سياسة الخصوصية">Privacy Policy</a>
@@ -163,7 +213,7 @@
 </a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-init.js"></script>
-<script src="js/i18n.js?v=20261212"></script>
+<script src="js/i18n.js?v=20261214"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -5,17 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Request for proposal | IDEA-EG</title>
 <meta name="description" content="Send IDEA-EG a structured brief for a conference, exhibition, broadcast or software project. Event type, dates, delegates, venue status, services needed and budget band, so the first reply is a real scope.">
+<link rel="alternate" hreflang="en" href="https://ideaeg.online/rfp.html">
+<link rel="alternate" hreflang="ar" href="https://ideaeg.online/ar/rfp.html">
+<link rel="alternate" hreflang="x-default" href="https://ideaeg.online/rfp.html">
 <link rel="canonical" href="https://ideaeg.online/rfp.html">
 <meta property="og:title" content="Request for proposal | IDEA-EG">
 <meta property="og:description" content="A structured brief for conferences, exhibitions, broadcast and software work.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ideaeg.online/rfp.html">
-<meta property="og:image" content="https://ideaeg.online/images/logo-512.png">
+<meta property="og:image" content="https://ideaeg.online/images/og-card.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="/images/favicon-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#111A26">
 <link rel="stylesheet" href="css/style.css">
@@ -39,7 +45,7 @@
 <body>
 <header class="site-header">
   <div class="nav">
-    <a class="brand" href="index.html"><img src="images/logo.png" alt="IDEA-EG logo"> IDEA<span style="color:var(--orange)">-EG</span></a>
+    <a class="brand" href="index.html"><img src="images/logo-wordmark-ink.svg" alt="IDEA-EG logo"><span dir="ltr" style="white-space:nowrap">IDEA<span style="color:var(--orange)">-EG</span></span></a>
     <nav class="nav-links">
       <a href="index.html" data-i18n="nav.home">Home</a>
 <a href="about.html" data-i18n="nav.about">About</a>
@@ -53,7 +59,7 @@
       <a class="nav-cta" href="contact.html" data-i18n="nav.cta">Get a quote</a>
     </nav>
     <div style="display:flex;align-items:center;gap:10px">
-      <button class="lang-toggle" onclick="toggleLang()">عربي</button>
+      <a class="lang-toggle" href="/ar/rfp.html" hreflang="ar" onclick="try{localStorage.setItem('idea_lang','ar')}catch(e){}">عربي</a>
       <button class="nav-toggle" aria-label="Menu">☰</button>
     </div>
   </div>
@@ -63,8 +69,8 @@
   <div class="wrap">
     <div class="crumb"><a href="index.html" data-en="Home" data-ar="الرئيسية">Home</a> / <span data-en="Request for proposal" data-ar="طلب عرض سعر">Request for proposal</span></div>
     <div class="eyebrow" data-en="For procurement and event owners" data-ar="للمشتريات ومسؤولي الفعاليات">For procurement and event owners</div>
-    <h1 data-en="Send us the brief. Get back a scope, not a brochure." data-ar="ابعتلنا البريف، ونرجّعلك نطاق عمل مش بروشور.">Send us the brief. Get back a scope, not a brochure.</h1>
-    <p class="lead" data-en="Ten fields. They are the same questions we would ask you on the first call, so the reply you get is a real scope with the team named, not a price with a list of assumptions." data-ar="عشرة حقول بس، وهي نفس الأسئلة اللي كنا هنقولها لك في أول مكالمة. عشان كده الرد اللي هتستلمه بيكون نطاق عمل حقيقي بالفريق المسؤول، مش سعر مبني على تخمين.">Ten fields. They are the same questions we would ask you on the first call, so the reply you get is a real scope with the team named, not a price with a list of assumptions.</p>
+    <h1 data-en="Send the brief. We reply with a scope." data-ar="أرسل البريف، ونرد عليك بنطاق عمل.">Send the brief. We reply with a scope.</h1>
+    <p class="lead" data-en="Ten fields, the same questions we ask on a first call. The reply names the team, the scope and the assumptions." data-ar="عشرة حقول، وهي الأسئلة نفسها التي نطرحها في أول مكالمة. والرد يحدد الفريق، ونطاق العمل، والافتراضات.">Ten fields, the same questions we ask on a first call. The reply names the team, the scope and the assumptions.</p>
   </div>
 </section>
 
@@ -89,7 +95,7 @@
             <input id="rfp-email" name="email" type="email" required autocomplete="email">
           </div>
           <div class="rfp-field">
-            <label for="rfp-phone" data-en="Phone" data-ar="رقم الموبايل">Phone</label>
+            <label for="rfp-phone" data-en="Phone" data-ar="رقم الهاتف">Phone</label>
             <input id="rfp-phone" name="phone" type="tel" autocomplete="tel">
           </div>
         </div>
@@ -105,12 +111,12 @@
             <option value="" data-en="Choose one" data-ar="اختر">Choose one</option>
             <option data-en="Medical congress or scientific conference" data-ar="مؤتمر طبي أو مؤتمر علمي">Medical congress or scientific conference</option>
             <option data-en="Corporate conference or meeting" data-ar="مؤتمر أو اجتماع لشركة">Corporate conference or meeting</option>
-            <option data-en="Exhibition or trade show" data-ar="معرض أو إكسبو">Exhibition or trade show</option>
+            <option data-en="Exhibition or trade show" data-ar="معرض أو سوق تجاري">Exhibition or trade show</option>
             <option data-en="Product launch" data-ar="إطلاق منتج">Product launch</option>
             <option data-en="Live surgery broadcast" data-ar="بث عملية جراحية مباشرة">Live surgery broadcast</option>
             <option data-en="Broadcast or streaming only" data-ar="بث أو ستريمنج فقط">Broadcast or streaming only</option>
-            <option data-en="Software, platform or mobile app" data-ar="برمجيات أو منصة أو تطبيق موبايل">Software, platform or mobile app</option>
-            <option data-en="Something else" data-ar="حاجة تانية">Something else</option>
+            <option data-en="Software, platform or mobile app" data-ar="برمجيات أو منصة أو تطبيق هاتف">Software, platform or mobile app</option>
+            <option data-en="Something else" data-ar="شيء آخر">Something else</option>
           </select>
         </div>
         <div class="rfp-row">
@@ -127,7 +133,7 @@
           <div class="rfp-field">
             <label for="rfp-delegates" data-en="Expected delegates" data-ar="عدد الحضور المتوقع">Expected delegates</label>
             <select id="rfp-delegates" name="delegates">
-              <option value="" data-en="Not decided" data-ar="لسه مش محدد">Not decided</option>
+              <option value="" data-en="Not decided" data-ar="لم يُحدد بعد">Not decided</option>
               <option data-en="Under 100" data-ar="أقل من 100">Under 100</option>
               <option data-en="100 – 300" data-ar="100 – 300">100 – 300</option>
               <option data-en="300 – 700" data-ar="300 – 700">300 – 700</option>
@@ -144,7 +150,7 @@
           <div class="rfp-field">
             <label for="rfp-venue" data-en="Venue" data-ar="المكان">Venue</label>
             <select id="rfp-venue" name="venue">
-              <option value="" data-en="Not yet chosen" data-ar="لسه ما اتحددش">Not yet chosen</option>
+              <option value="" data-en="Not yet chosen" data-ar="لم يُحدد بعد">Not yet chosen</option>
               <option data-en="Shortlisted" data-ar="في قائمة مختصرة">Shortlisted</option>
               <option data-en="Booked" data-ar="محجوز">Booked</option>
             </select>
@@ -152,7 +158,7 @@
           <div class="rfp-field">
             <label for="rfp-budget" data-en="Indicative budget (optional)" data-ar="ميزانية تقديرية (اختياري)">Indicative budget (optional)</label>
             <select id="rfp-budget" name="budget">
-              <option value="" data-en="Prefer to discuss" data-ar="نفضّل نتناقش">Prefer to discuss</option>
+              <option value="" data-en="Prefer to discuss" data-ar="نفضّل المناقشة">Prefer to discuss</option>
               <option data-en="Under 500k" data-ar="أقل من 500 ألف">Under 500k</option>
               <option data-en="500k – 1.5m" data-ar="500 ألف – 1.5 مليون">500k – 1.5m</option>
               <option data-en="1.5m – 3m" data-ar="1.5 – 3 مليون">1.5m – 3m</option>
@@ -161,25 +167,25 @@
           </div>
         </div>
 
-        <div class="rfp-step" data-en="What you need us to own" data-ar="اللي محتاجنا نتولّاه">What you need us to own</div>
+        <div class="rfp-step" data-en="What you need us to own" data-ar="ما تريدون أن نتولاه">What you need us to own</div>
         <div class="rfp-field">
           <div class="rfp-checks">
             <label><input type="checkbox" name="svc" value="Conference and event management"><span data-en="Conference and event management" data-ar="إدارة وإنتاج المؤتمر">Conference and event management</span></label>
             <label><input type="checkbox" name="svc" value="Registration and delegate platform"><span data-en="Registration and delegate platform" data-ar="منصة التسجيل والحضور">Registration and delegate platform</span></label>
             <label><input type="checkbox" name="svc" value="Abstract and speaker management"><span data-en="Abstract and speaker management" data-ar="إدارة الملخصات والمتحدثين">Abstract and speaker management</span></label>
             <label><input type="checkbox" name="svc" value="AV, LED and staging"><span data-en="AV, LED and staging" data-ar="الصوتيات والشاشات والمسرح">AV, LED and staging</span></label>
-            <label><input type="checkbox" name="svc" value="Live broadcast and streaming"><span data-en="Live broadcast and streaming" data-ar="البث المباشر والستريمنج">Live broadcast and streaming</span></label>
+            <label><input type="checkbox" name="svc" value="Live broadcast and streaming"><span data-en="Live broadcast and streaming" data-ar="البث المباشر والبث عبر الإنترنت">Live broadcast and streaming</span></label>
             <label><input type="checkbox" name="svc" value="Exhibition and sponsorship"><span data-en="Exhibition and sponsorship" data-ar="المعرض والرعاية">Exhibition and sponsorship</span></label>
             <label><input type="checkbox" name="svc" value="Simultaneous translation"><span data-en="Simultaneous translation" data-ar="الترجمة الفورية">Simultaneous translation</span></label>
             <label><input type="checkbox" name="svc" value="Branding and digital design"><span data-en="Branding and digital design" data-ar="الهوية والتصميم الرقمي">Branding and digital design</span></label>
-            <label><input type="checkbox" name="svc" value="Mobile app"><span data-en="Mobile app" data-ar="تطبيق موبايل">Mobile app</span></label>
-            <label><input type="checkbox" name="svc" value="Not sure yet"><span data-en="Not sure yet" data-ar="لسه مش متأكد">Not sure yet</span></label>
+            <label><input type="checkbox" name="svc" value="Mobile app"><span data-en="Mobile app" data-ar="تطبيق هاتف">Mobile app</span></label>
+            <label><input type="checkbox" name="svc" value="Not sure yet"><span data-en="Not sure yet" data-ar="لم أتأكد بعد">Not sure yet</span></label>
           </div>
         </div>
 
         <div class="rfp-step" data-en="The brief" data-ar="البريف">The brief</div>
         <div class="rfp-field">
-          <label for="rfp-brief" data-en="What it is, who it is for, and what a good outcome looks like" data-ar="ايه هي، لمين، وإيه شكل النتيجة الكويسة">What it is, who it is for, and what a good outcome looks like</label>
+          <label for="rfp-brief" data-en="What it is, who it is for, and what a good outcome looks like" data-ar="ما هي، ولمن، وما شكل النتيجة المرجوة">What it is, who it is for, and what a good outcome looks like</label>
           <textarea id="rfp-brief" name="brief" rows="6" required></textarea>
         </div>
         <div class="rfp-row">
@@ -189,28 +195,28 @@
           </div>
           <div class="rfp-field">
             <label for="rfp-file" data-en="Brief document" data-ar="ملف البريف">Brief document</label>
-            <p style="font-size:.85rem;margin:0;color:var(--muted,#6B6A66)" data-en="Email it to info@ideaeg.online after sending this, and mention the organisation name." data-ar="ابعته على info@ideaeg.online بعد ما تبعت الفورم، واذكر اسم الجهة.">Email it to info@ideaeg.online after sending this, and mention the organisation name.</p>
+            <p style="font-size:.85rem;margin:0;color:var(--muted,#6B6A66)" data-en="Email it to info@ideaeg.online after sending this, and mention the organisation name." data-ar="أرسله إلى info@ideaeg.online بعد إرسال النموذج، واذكر اسم الجهة.">Email it to info@ideaeg.online after sending this, and mention the organisation name.</p>
           </div>
         </div>
 
-        <button class="btn btn-primary btn-arrow" type="submit" style="align-self:flex-start;margin-top:6px" id="rfp-submit" data-en="Send the brief" data-ar="ابعت البريف">Send the brief</button>
+        <button class="btn btn-primary btn-arrow" type="submit" style="align-self:flex-start;margin-top:6px" id="rfp-submit" data-en="Send the brief" data-ar="أرسل البريف">Send the brief</button>
         <div id="rfp-status" style="font-size:.9rem;margin-top:12px" role="status" aria-live="polite"></div>
       </form>
     </div>
 
     <div>
       <div class="card" style="margin-bottom:18px">
-        <h3 data-en="What happens next" data-ar="بيحصل إيه بعد كده">What happens next</h3>
-        <p data-en="The brief lands in the same inbox as our contact form, tagged as an RFP, with the fields already separated. A person reads it, not a queue." data-ar="البريف بيوصل لنفس صندوق الوارد بتاع فورم التواصل، ومتسجل إنه طلب عرض سعر، وكل حقل منفصل لوحده. اللي بيقراه بني آدم مش طابور.">The brief lands in the same inbox as our contact form, tagged as an RFP, with the fields already separated. A person reads it, not a queue.</p>
-        <p data-en="If something is missing, the reply asks for it rather than guessing." data-ar="ولو فيه حاجة ناقصة، الرد بيطلبها بدل ما يخمّنها.">If something is missing, the reply asks for it rather than guessing.</p>
+        <h3 data-en="What happens next" data-ar="ما يحدث بعد ذلك">What happens next</h3>
+        <p data-en="The brief reaches the same inbox as the contact form, tagged as an RFP, with every field separated. A person reads it." data-ar="يصل البريف إلى صندوق الوارد نفسه الذي يصل إليه نموذج التواصل، ومُعلَّم بأنه طلب عرض سعر، وكل حقل منفصل. ويقرأه شخص.">The brief reaches the same inbox as the contact form, tagged as an RFP, with every field separated. A person reads it.</p>
+        <p data-en="If something is missing, we ask for it." data-ar="وإذا نقص شيء، نطلبه.">If something is missing, we ask for it.</p>
       </div>
       <div class="card" style="margin-bottom:18px">
         <h3 data-en="Company profile" data-ar="الملف التعريفي">Company profile</h3>
-        <p data-en="Who we are, what we run, and the platform behind it — the document to attach to a procurement file." data-ar="مين إحنا، وبنعمل إيه، والمنصة اللي ورا كل ده — الملف اللي يتحط في ملف المشتريات.">Who we are, what we run, and the platform behind it — the document to attach to a procurement file.</p>
-        <a class="btn btn-primary btn-arrow" href="idea-eg-company-profile.pdf" target="_blank" rel="noopener" data-en="Download the profile (PDF)" data-ar="نزّل الملف التعريفي (PDF)">Download the profile (PDF)</a>
+        <p data-en="The document for a procurement file: who we are, what we run, and the platform behind it." data-ar="الملف الذي يُرفق بملف المشتريات: من نحن، وما ننفّذه، والمنصة التي يقوم عليها.">The document for a procurement file: who we are, what we run, and the platform behind it.</p>
+        <a class="btn btn-primary btn-arrow" href="idea-eg-company-profile-2026.pdf" target="_blank" rel="noopener" data-en="Download the profile (PDF)" data-ar="نزّل الملف التعريفي (PDF)">Download the profile (PDF)</a>
       </div>
       <div class="card">
-        <h3 data-en="Prefer to talk" data-ar="تفضّل الكلام">Prefer to talk</h3>
+        <h3 data-en="Or call us" data-ar="أو اتصل بنا">Or call us</h3>
         <p><a href="https://wa.me/201061888636" target="_blank" rel="noopener" style="color:var(--orange-dark)" data-en="WhatsApp +20 106 188 8636" data-ar="واتساب ‎+20 106 188 8636">WhatsApp +20 106 188 8636</a></p>
         <p><a href="mailto:info@ideaeg.online" style="color:var(--orange-dark)">info@ideaeg.online</a></p>
         <p dir="ltr" style="color:var(--orange-dark)">01061888636 · 01111897966</p>
@@ -223,13 +229,14 @@
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <div class="brand" style="color:#fff;margin-bottom:14px"><img src="images/logo.png" alt="IDEA-EG logo" style="height:34px"> IDEA<span style="color:var(--orange)">-EG</span></div>
+        <div class="brand" style="color:#fff;margin-bottom:14px"><img src="images/logo-wordmark.svg" alt="IDEA-EG logo" style="height:64px"></div>
         <p style="color:#B9B8B2;font-size:.9rem;max-width:280px" data-i18n="foot.tagline">Egypt-based events, broadcast technology, and software development company serving medical, corporate, and governmental clients since 2021.</p>
       </div>
       <div>
         <h4 data-i18n="foot.company">Company</h4>
         <a href="about.html">About us</a>
         <a href="team.html">Our team</a>
+        <a href="careers.html" data-en="Careers" data-ar="الوظائف">Careers</a>
         <a href="clients.html">Clients &amp; partners</a>
         <a href="impact.html">Our impact</a>
         <a href="privacy.html" data-en="Privacy Policy" data-ar="سياسة الخصوصية">Privacy Policy</a>
@@ -261,7 +268,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="js/supabase-init.js"></script>
-<script src="js/i18n.js?v=20261212"></script>
+<script src="js/i18n.js?v=20261214"></script>
 <script src="js/main.js"></script>
 <script>
 (function () {
@@ -280,11 +287,11 @@
     var name = v('rfp-name'), org = v('rfp-org'), email = v('rfp-email'), phone = v('rfp-phone');
     var type = v('rfp-type'), brief = v('rfp-brief');
     if (!name || !org || !email || !type || !brief) {
-      say('Fill in your name, organisation, email, what it is, and the brief.', 'املأ الاسم والجهة والإيميل ونوع الفعالية والبريف.', 'var(--orange-dark)');
+      say('Fill in your name, organisation, email, what it is, and the brief.', 'املأ الاسم، والجهة، والبريد الإلكتروني، ونوع الفعالية، والبريف.', 'var(--orange-dark)');
       return;
     }
     btn.disabled = true;
-    say('Sending…', 'بيتبعت…', '#6B6A66');
+    say('Sending…', 'جارٍ الإرسال…', '#6B6A66');
     var lines = [
       'RFP — request for proposal',
       'Organisation: ' + org,
@@ -307,10 +314,10 @@
       var sb = window.getSupabaseClient();
       var res = await sb.from('website_contact_messages').insert({ name: name, phone: phone, email: email, message: lines.join('\n') });
       if (res.error) throw res.error;
-      say('Brief sent. We will reply to ' + email + '.', 'البريف وصل. هنرد على ' + email + '.', '#2FBE7A');
+      say('Brief sent. We will reply to ' + email + '.', 'وصل البريف. وسنرد على ' + email + '.', '#2FBE7A');
       form.reset();
     } catch (err) {
-      say('Could not send. Email it to info@ideaeg.online and we will pick it up there.', 'مش عارفين نبعته. ابعته على info@ideaeg.online وهناخده من هناك.', 'var(--orange-dark)');
+      say('Could not send. Email it to info@ideaeg.online and we will pick it up there.', 'تعذّر الإرسال. أرسله إلى info@ideaeg.online وسنستلمه من هناك.', 'var(--orange-dark)');
     } finally {
       btn.disabled = false;
     }

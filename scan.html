@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#14305f">
 <title>Scanner Station</title>
 <link rel="manifest" href="/scan.webmanifest">
+<link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png">
 <link rel="apple-touch-icon" href="/images/scan-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -43,7 +44,7 @@ input,select,button{font:inherit}
 <div class="wrap">
   <div id="login" style="display:none">
     <div class="top"><h1 data-ar="Scanner Station — تسجيل الدخول" data-en="Scanner Station — Sign in"></h1><button class="lang" onclick="toggleLang()" data-ar="EN" data-en="عربي"></button></div>
-    <input class="in" id="email" data-ph-ar="رقم التليفون أو الإيميل" data-ph-en="Phone or email" dir="ltr" autocomplete="username">
+    <input class="in" id="email" data-ph-ar="رقم الهاتف أو الإيميل" data-ph-en="Phone or email" dir="ltr" autocomplete="username">
     <input class="in" id="password" type="password" data-ph-ar="الباسورد" data-ph-en="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')signIn()">
     <button class="btn" onclick="signIn()" data-ar="دخول" data-en="Sign in"></button>
     <div id="amsg" class="muted" style="margin-top:8px;color:#ffb4ab"></div>

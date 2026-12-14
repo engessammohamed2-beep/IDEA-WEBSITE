@@ -1,6 +1,28 @@
 {
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.idea-eg.com"
+        }
+      ],
+      "destination": "https://ideaeg.online/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "idea-eg.com"
+        }
+      ],
+      "destination": "https://ideaeg.online/:path*",
+      "statusCode": 301
+    },
+    {
       "source": "/idea-eg-website/",
       "destination": "/",
       "permanent": true
@@ -19,7 +41,7 @@
         }
       ],
       "destination": "https://ideaeg.online/:path*",
-      "permanent": true
+      "statusCode": 301
     }
   ],
   "headers": [
