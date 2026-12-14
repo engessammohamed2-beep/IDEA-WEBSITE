@@ -38,6 +38,7 @@ textarea.in{resize:vertical;min-height:90px}
 .badge-ok{background:#16803c;border-radius:10px;padding:12px;text-align:center;font-weight:700;margin:12px 0}
 .err{color:#ffb4ab;font-size:.9rem;min-height:1.2em;margin-top:4px}
 .logo{text-align:center;opacity:.8;font-size:.8rem;margin-bottom:14px;letter-spacing:.05em}
+.sess-title{text-align:center;font-size:1.05rem;font-weight:700;margin:2px 0 10px}
 .code-chip{display:inline-block;background:#14305f;border-radius:20px;padding:4px 14px;font-size:.82rem;margin-bottom:10px}
 .demo-tag{background:#B84A12;color:#fff;font-size:.72rem;text-align:center;padding:4px}
 .big-avg{font-size:2.6rem;font-weight:800;text-align:center;color:var(--accent);line-height:1.1}
@@ -63,6 +64,7 @@ textarea.in{resize:vertical;min-height:90px}
     </div>
   </div>
   <div class="logo" id="logoLine">IDEA-EG · تصويت مباشر</div>
+  <div class="sess-title" id="sessTitleLine" style="display:none"></div>
   <div id="app"><div class="center muted" style="padding:40px 0">جاري التحميل...</div></div>
   <img id="footerImg" class="footer-img" style="display:none" alt="">
 </div>
@@ -212,6 +214,11 @@ function render(st){
   document.title=s.title||T('defTitle');
   var logo=$('logoLine');
   if(logo) logo.textContent=(s.header_text==null?T('defHeader'):s.header_text)||T('defHeader');
+  var stl=$('sessTitleLine');
+  if(stl){
+    if(s.title){stl.textContent=s.title;stl.style.display='block';}
+    else{stl.style.display='none';}
+  }
 
   if(!st.participant){
     if(!FORM_SHOWN){renderJoin(s);FORM_SHOWN=true;}

@@ -42,6 +42,7 @@ textarea.in{resize:vertical;min-height:80px}
 .err{color:#ffb4ab;font-size:.9rem;min-height:1.2em;margin-top:4px}
 .req{color:#ffb4ab}
 .logo{text-align:center;opacity:.8;font-size:.8rem;margin-bottom:14px;letter-spacing:.05em}
+.sess-title{text-align:center;font-size:1.05rem;font-weight:700;margin:2px 0 10px}
 </style>
 </head>
 <body>
@@ -49,6 +50,7 @@ textarea.in{resize:vertical;min-height:80px}
 <div class="wrap">
   <img id="headerImg" style="display:none;width:100%;border-radius:12px;margin-bottom:10px">
   <div class="logo" id="logoLine">IDEA-EG · أسئلة وإجابات مباشرة</div>
+  <div class="sess-title" id="sessTitleLine" style="display:none"></div>
   <div id="app"><div class="center muted" style="padding:40px 0">جاري التحميل...</div></div>
   <img id="footerImg" style="display:none;width:100%;border-radius:12px;margin-top:14px">
   <audio id="qSound" preload="auto"></audio>
@@ -114,6 +116,11 @@ function applyTheme(){
     var defText=(SESSION.lang==='en'?'IDEA-EG · Live Q&A':'IDEA-EG · أسئلة وإجابات مباشرة');
     var t=(SESSION.header_text==null?defText:SESSION.header_text);
     if(t){logo.textContent=t;logo.style.display='block';}else{logo.style.display='none';}
+  }
+  var stl=$('sessTitleLine');
+  if(stl){
+    if(SESSION.title){stl.textContent=SESSION.title;stl.style.display='block';}
+    else{stl.style.display='none';}
   }
   var hdr=$('headerImg'),ftr=$('footerImg');
   if(hdr)hdr.style.display='none';if(ftr)ftr.style.display='none';
