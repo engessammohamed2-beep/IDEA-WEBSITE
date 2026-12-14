@@ -73,6 +73,7 @@
       <div class="row">
         <select id="sess-select" style="padding:8px;border:1px solid var(--line);border-radius:5px;min-width:220px"></select>
         <button class="mini-btn primary" onclick="newSession()">+ جلسة جديدة</button>
+        <button class="mini-btn" id="qz-ren-btn" onclick="renameSession()">✏️ تعديل الاسم</button>
         <button class="mini-btn danger" id="qz-del-btn" onclick="deleteSession()">حذف الجلسة</button>
         <span id="sess-msg" style="font-size:.85rem"></span>
       </div>
@@ -118,8 +119,12 @@
             <input type="color" id="s-bgcolor" value="#0f1b33" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer" oninput="markDirty()">
           </div>
           <div>
-            <label style="font-size:.82rem">لون مربعات الأسئلة</label><br>
-            <input type="color" id="s-panelcolor" value="#14305f" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer" oninput="markDirty()">
+            <label style="font-size:.82rem">لون صندوق السؤال</label><br>
+            <input type="color" id="s-panelcolor" value="#1d3f7a" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer" oninput="markDirty()">
+          </div>
+          <div>
+            <label style="font-size:.82rem">لون مربعات الاختيارات</label><br>
+            <input type="color" id="s-optcolor" value="#14305f" style="width:60px;height:36px;padding:2px;border:1px solid var(--line);border-radius:5px;cursor:pointer" oninput="markDirty()">
           </div>
           <div>
             <label style="font-size:.82rem">لون الخط</label><br>
@@ -437,6 +442,7 @@ async function signIn(){
 async function signOut(){await sb.auth.signOut();location.reload();}
 
 async function loadSessions(){
+  var prevVal=($('sess-select')&&$('sess-select').value)||'';
   var r=await sb.from('quiz_sessions').select('id,slug,title,status').order('created_at',{ascending:false});
   SESSIONS=r.data||[];
   var voteList=[];
@@ -448,6 +454,11 @@ async function loadSessions(){
   opts=opts.concat(voteList.map(function(s){return '<option value="vote:'+s.id+'">🗳️ '+h(s.title||'(بدون اسم)')+' ('+s.status+')</option>';}));
   $('sess-select').innerHTML=opts.join('');
   $('sess-select').onchange=function(){pickCombinedSession($('sess-select').value);};
+  // keep whatever was selected (e.g. right after a rename) instead of silently
+  // falling back to the first option — only a deleted session should fall back.
+  if(prevVal&&Array.from($('sess-select').options).some(function(o){return o.value===prevVal;})){
+    $('sess-select').value=prevVal;
+  }
   if(opts.length){pickCombinedSession($('sess-select').value);}
   else{$('sess-body').style.display='none';}
 }
@@ -487,6 +498,30 @@ async function newSession(){
   pickSession(r.data.id);
 }
 window.onVoteSessionDeleted=function(){loadSessions();};
+async function renameSession(){
+  var cur=curSel();
+  if(!cur.kind)return;
+  if(cur.kind==='quiz'){
+    if(!SESS||SESS.id!==cur.id)return;
+    var name=prompt('الاسم الجديد للجلسة؟',SESS.title||'');
+    if(name===null)return;
+    name=name.trim();if(!name)return;
+    var r=await sb.from('quiz_sessions').update({title:name}).eq('id',SESS.id);
+    if(r.error){alert('خطأ: '+r.error.message);return;}
+    SESS.title=name;$('s-title').value=name;
+    await loadSessions();
+  }else{
+    var r0=await sb.rpc('vote_admin_session',{p_session:cur.id});
+    var curTitle=(r0&&r0.data&&r0.data.session)?(r0.data.session.title||''):'';
+    var name2=prompt('الاسم الجديد لجلسة التصويت؟',curTitle);
+    if(name2===null)return;
+    name2=name2.trim();if(!name2)return;
+    var r2=await sb.rpc('vote_admin_save_session',{p_session:cur.id,p_data:{title:name2}});
+    if(r2.error||!r2.data||r2.data.error){alert('حصل خطأ، جرب تاني');return;}
+    if(typeof window.vLoadSession==='function')window.vLoadSession();
+    await loadSessions();
+  }
+}
 async function deleteSession(){
   var cur=curSel();
   if(cur.kind==='vote'){
@@ -511,7 +546,8 @@ async function pickSession(id){
   $('s-speed').checked=!!SESS.speed_scoring;
   $('s-color').value=SESS.theme_color||'#E8631E';
   $('s-bgcolor').value=SESS.bg_color||'#0f1b33';
-  $('s-panelcolor').value=SESS.panel_color||'#14305f';
+  $('s-panelcolor').value=SESS.panel_color||'#1d3f7a';
+  $('s-optcolor').value=SESS.opt_color||'#14305f';
   $('s-textcolor').value=SESS.text_color||'#ffffff';
   $('s-headertext').value=(SESS.header_text==null?'IDEA-EG · أسئلة وإجابات مباشرة':SESS.header_text);
   $('s-showtimer').checked=SESS.show_timer!==false;
@@ -560,7 +596,8 @@ async function saveSetup(){
     speed_scoring:$('s-speed').checked, participant_fields:FIELDS,
     theme_color:$('s-color').value||'#E8631E',
     bg_color:$('s-bgcolor').value||'#0f1b33',
-    panel_color:$('s-panelcolor').value||'#14305f',
+    panel_color:$('s-panelcolor').value||'#1d3f7a',
+    opt_color:$('s-optcolor').value||'#14305f',
     text_color:$('s-textcolor').value||'#ffffff',
     header_text:$('s-headertext').value,
     show_timer:$('s-showtimer').checked,

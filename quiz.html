@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14305f">
 <title>أسئلة وإجابات مباشرة</title>
 <style>
-:root{--accent:#E8631E;--page-bg:#0f1b33;--panel:#14305f;--text:#fff}
+:root{--accent:#E8631E;--page-bg:#0f1b33;--panel:#1d3f7a;--opt-panel:#14305f;--text:#fff}
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--page-bg);color:var(--text);min-height:100vh;position:relative}
 #bgLayer{position:fixed;inset:0;z-index:-1;background-size:contain;background-position:center;background-repeat:no-repeat;opacity:1}
@@ -25,7 +25,7 @@ textarea.in{resize:vertical;min-height:80px}
 .q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:420px;object-fit:contain;background:#0a1628}
 .q-video{width:100%;border-radius:12px;margin-bottom:12px;max-height:420px;background:#000}
 .team-badge{display:inline-block;background:#2a4f8f;border-radius:20px;padding:4px 14px;font-size:.8rem;margin-bottom:10px}
-.opt{display:block;width:100%;text-align:start;background:var(--panel);border:2px solid transparent;color:var(--text);border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
+.opt{display:block;width:100%;text-align:start;background:var(--opt-panel);border:2px solid transparent;color:var(--text);border-radius:12px;padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
 .opt.picked{border-color:var(--accent);background:#2a4f8f}
 .opt.correct{background:#16803c;border-color:#16803c}
 .opt.wrong{background:#b3261e;border-color:#b3261e}
@@ -112,7 +112,8 @@ function applyTheme(){
   var color=SESSION.theme_color||'#E8631E';
   document.documentElement.style.setProperty('--accent',color);
   document.documentElement.style.setProperty('--page-bg',SESSION.bg_color||'#0f1b33');
-  document.documentElement.style.setProperty('--panel',SESSION.panel_color||'#14305f');
+  document.documentElement.style.setProperty('--panel',SESSION.panel_color||'#1d3f7a');
+  document.documentElement.style.setProperty('--opt-panel',SESSION.opt_color||'#14305f');
   document.documentElement.style.setProperty('--text',SESSION.text_color||'#ffffff');
   var logo=$('logoLine');
   if(logo){

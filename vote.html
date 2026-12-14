@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#14305f">
 <title>تصويت مباشر</title>
 <style>
-:root{--accent:#E8631E;--page-bg:#0f1b33;--panel:#14305f;--text:#fff}
+:root{--accent:#E8631E;--page-bg:#0f1b33;--panel:#1d3f7a;--opt-panel:#14305f;--text:#fff}
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--page-bg);color:var(--text);min-height:100vh}
 .wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
@@ -22,7 +22,7 @@ textarea.in{resize:vertical;min-height:90px}
 .center{text-align:center}
 .q-text{font-size:1.2rem;font-weight:700;margin-bottom:12px;line-height:1.5;white-space:pre-line}
 .q-img{width:100%;border-radius:12px;margin-bottom:12px;max-height:360px;object-fit:contain;background:#0a1628}
-.opt{display:block;width:100%;text-align:start;background:var(--panel);border:2px solid transparent;color:var(--text);border-radius:12px;padding:15px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
+.opt{display:block;width:100%;text-align:start;background:var(--opt-panel);border:2px solid transparent;color:var(--text);border-radius:12px;padding:15px 16px;margin:8px 0;font-size:1rem;cursor:pointer;font-weight:600}
 .opt.has-img{padding:10px;text-align:center}
 .opt-img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin-bottom:9px;background:#0a1628}
 .opt-txt{display:block;padding:0 6px 2px}
@@ -39,7 +39,7 @@ textarea.in{resize:vertical;min-height:90px}
 .err{color:#ffb4ab;font-size:.9rem;min-height:1.2em;margin-top:4px}
 .logo{text-align:center;opacity:.8;font-size:.8rem;margin-bottom:14px;letter-spacing:.05em}
 .sess-title{text-align:center;font-size:1.05rem;font-weight:700;margin:2px 0 10px}
-.code-chip{display:inline-block;background:var(--panel);border-radius:20px;padding:4px 14px;font-size:.82rem;margin-bottom:10px}
+.code-chip{display:inline-block;background:var(--opt-panel);border-radius:20px;padding:4px 14px;font-size:.82rem;margin-bottom:10px}
 .demo-tag{background:#B84A12;color:#fff;font-size:.72rem;text-align:center;padding:4px}
 .big-avg{font-size:2.6rem;font-weight:800;text-align:center;color:var(--accent);line-height:1.1}
 .bg{position:fixed;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none;transition:opacity .4s ease;display:none}
@@ -213,7 +213,8 @@ function render(st){
   document.documentElement.style.setProperty('--accent',s.theme_color||'#E8631E');
   var vb=(s&&s.branding)||{};
   document.documentElement.style.setProperty('--page-bg',vb.bg_color||'#0f1b33');
-  document.documentElement.style.setProperty('--panel',vb.panel_color||'#14305f');
+  document.documentElement.style.setProperty('--panel',vb.panel_color||'#1d3f7a');
+  document.documentElement.style.setProperty('--opt-panel',vb.opt_color||'#14305f');
   document.documentElement.style.setProperty('--text',vb.text_color||'#ffffff');
   document.title=s.title||T('defTitle');
   var logo=$('logoLine');
@@ -258,7 +259,7 @@ function render(st){
     html+='</div>';
   }else{
     if(st.my_ballot){
-      html+='<div class="card" style="background:var(--panel);margin:0"><div class="muted" style="margin-bottom:4px">'+T('yourWords')+'</div>'+esc(st.my_ballot.text||'')+'</div>';
+      html+='<div class="card" style="background:var(--opt-panel);margin:0"><div class="muted" style="margin-bottom:4px">'+T('yourWords')+'</div>'+esc(st.my_ballot.text||'')+'</div>';
     }else{
       html+='<textarea class="in" id="openAns" placeholder="'+T('writeHere')+'"></textarea>';
     }
@@ -292,7 +293,7 @@ function resultsHtml(r){
     }
   }else{
     r.texts.slice(0,8).forEach(function(t){
-      out+='<div style="background:var(--panel);border-radius:10px;padding:8px 12px;margin:6px 0">'+esc(t.text)+(t.count>1?' <span class="muted">×'+t.count+'</span>':'')+'</div>';
+      out+='<div style="background:var(--opt-panel);border-radius:10px;padding:8px 12px;margin:6px 0">'+esc(t.text)+(t.count>1?' <span class="muted">×'+t.count+'</span>':'')+'</div>';
     });
   }
   out+='</div>';
