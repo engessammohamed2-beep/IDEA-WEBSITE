@@ -1235,7 +1235,7 @@
     if (b) b.textContent = on ? 'شيل الجلسة دي من اللينك الثابت' : 'خلّي الجلسة دي هي التصويت المفتوح';
     var st = $('v-pub-state');
     if (st) st.innerHTML = on
-      ? '<b style="color:#1F7A3D">الجلسة دي هي اللي بتفتح على اللينك الثابت.</b>'
+      ? '<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:6px;font-weight:700">🟢 Live</span> ' + h(VSESS.title || '(بدون اسم)')
       : 'اللينك الثابت دلوقتي على جلسة تانية، أو مفيش جلسة مختارة.';
   }
   async function vTogglePublic() {
@@ -1257,6 +1257,15 @@
       return;
     }
     VSESS.is_public = !!next;
+    if (next) {
+      try {
+        var sb2 = window.getSupabaseClient();
+        var tr = await sb2.rpc('set_public_entry_target', { p_target: 'vote' });
+        if (!tr.error && tr.data && !tr.data.error && typeof window.setEntryTargetFromOutside === 'function') {
+          window.setEntryTargetFromOutside('vote');
+        }
+      } catch (e) {}
+    }
     vSyncPublic();
   }
 

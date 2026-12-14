@@ -622,6 +622,7 @@ async function setEntryTarget(t){
   if(msg)msg.textContent='✓ اتظبط';
   if(SESS)drawPublicQR();
 }
+window.setEntryTargetFromOutside=function(t){ENTRY_TARGET=t;renderEntryTargetBtns();if(SESS)drawPublicQR();};
 function drawPublicQR(){
   var url=location.origin+location.pathname.replace(/quiz-admin\.html$/,'join.html');
   $('qr-pub-link').textContent=url;
@@ -637,7 +638,7 @@ function drawPublicQR(){
   if(SESS.is_public){
     btn.textContent='إلغاء — الجلسة دي هي الدايمة دلوقتي';
     btn.classList.add('danger');btn.classList.remove('primary');
-    st.textContent='✓ اللينك الثابت بيودّي دلوقتي لجلسة: '+(SESS.title||SESS.slug);
+    st.innerHTML='<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:6px;font-weight:700">🟢 Live</span> '+h(SESS.title||SESS.slug);
   }else{
     btn.textContent='خلي الجلسة دي هي الدايمة';
     btn.classList.remove('danger');btn.classList.add('primary');
@@ -649,6 +650,10 @@ async function togglePublic(){
   var on=!SESS.is_public;
   var r=await sb.rpc('quiz_set_public',{p_session:SESS.id,p_on:on});
   if(r.error||!r.data||r.data.error){$('pub-status').textContent='حصل خطأ، جرب تاني';return;}
+  if(on&&ENTRY_TARGET!=='quiz'){
+    var tr=await sb.rpc('set_public_entry_target',{p_target:'quiz'});
+    if(!tr.error&&tr.data&&!tr.data.error){ENTRY_TARGET='quiz';renderEntryTargetBtns();}
+  }
   var rr=await sb.from('quiz_sessions').select('*').eq('id',SESS.id).single();
   SESS=rr.data;
   drawPublicQR();
