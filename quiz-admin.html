@@ -434,8 +434,6 @@ async function loadSessions(){
 function pickCombinedSession(value){
   if(!value)return;
   var i=value.indexOf(':'), kind=value.slice(0,i), id=value.slice(i+1);
-  var delBtn=$('qz-del-btn');
-  if(delBtn)delBtn.style.display=(kind==='vote')?'none':'';
   if(kind==='vote'){
     if(typeof window.tab==='function')window.tab('vote');
     var tries=0;
@@ -468,7 +466,13 @@ async function newSession(){
   if(setupBtn)setupBtn.click();
   pickSession(r.data.id);
 }
+window.onVoteSessionDeleted=function(){loadSessions();};
 async function deleteSession(){
+  var cur=curSel();
+  if(cur.kind==='vote'){
+    if(typeof window.vDeleteSession==='function')window.vDeleteSession();
+    return;
+  }
   if(!SESS)return;
   if(!confirm('متأكد إنك عايز تمسح الجلسة دي وكل الأسئلة والمشاركين اللي فيها؟'))return;
   await sb.from('quiz_sessions').delete().eq('id',SESS.id);

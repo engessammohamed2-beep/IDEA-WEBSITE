@@ -1201,6 +1201,9 @@
     var msgEl = $('v-del-msg');
     if (msgEl) { msgEl.style.color = 'var(--ink-soft)'; msgEl.textContent = 'اتمسحت «' + t.title + '» (كود ' + t.code + ').'; }
     await vLoadSessions();
+    // the combined session dropdown up top (quiz-admin.html) lists vote sessions too
+    // and has no other way to know one just disappeared — let it refresh itself.
+    if (typeof window.onVoteSessionDeleted === 'function') window.onVoteSessionDeleted();
   }
 
   window.vRenderPolls = vRenderPolls;
