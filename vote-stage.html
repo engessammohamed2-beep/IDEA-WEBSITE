@@ -50,6 +50,9 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:2vh;text-align:center}
 .wait{font-size:3.4vh;font-weight:700;opacity:.85}
 .wait .sub{font-size:2vh;opacity:.55;font-weight:400;margin-top:1vh}
+/* وقت الانتظار (لسه مفيش سؤال شغال) بس: الخلفية بتاخد الشاشة كلها بوضوح 100% مهما كانت نسبة الشفافية المضبوطة */
+.bg.cover-full{background-size:cover!important;opacity:1!important}
+.startsoon{font-size:2.2vh;font-weight:700;letter-spacing:.04em;background:rgba(0,0,0,.45);padding:1vh 2.4vh;border-radius:1vh;margin-top:1.8vh}
 .avgcol{width:26vh;flex:0 0 26vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;align-self:flex-start;padding-top:2vh}
 .avg{font-size:9vh;font-weight:800;line-height:1;color:#FFC24B;font-variant-numeric:tabular-nums;white-space:nowrap}
 .avg small{font-size:2.6vh;opacity:.6;font-weight:600}
@@ -358,6 +361,7 @@ function applyBranding(s){
 
 function render(st){
   if(!st||st.error){
+    var bgEl0=$('bgLayer'); if(bgEl0) bgEl0.classList.remove('cover-full');
     $('main').innerHTML='<div class="center"><div class="wait">'+T('noSession')+'</div></div>';
     return;
   }
@@ -369,6 +373,9 @@ function render(st){
   $('sSub').textContent=s.subtitle||'';
   var p=st.poll;
   ST=st;
+  /* وقت الانتظار بس: خلي صورة الخلفية تملا الشاشة بالكامل وبوضوح 100% عشان تبقى شاشة ترحيب حقيقية */
+  var bgEl=$('bgLayer');
+  if(bgEl) bgEl.classList.toggle('cover-full', !p && (s.stage_mode||'poll')!=='all');
   if(p && p.id!==HIDEPOLL){ HIDEPOLL=p.id; HIDE=false; }
   st.show=pollShow(s,p);
   $('counter').innerHTML=T('counter').replace('{v}',st.voted_count||0).replace('{t}',st.total_participants||0);
@@ -386,7 +393,7 @@ function render(st){
 
   var html='';
   if(!p){
-    html='<div class="center"><div class="wait">'+T('waiting')+'<div class="sub">'+T('waitingSub')+'</div></div></div>';
+    html='<div class="center"><div class="wait">'+T('waiting')+'<div class="sub">'+T('waitingSub')+'</div><div class="startsoon" dir="ltr">We will start soon</div></div></div>';
     $('main').innerHTML=html;
     renderQr(s);
     return;
