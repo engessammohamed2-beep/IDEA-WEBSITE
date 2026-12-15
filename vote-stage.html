@@ -436,6 +436,10 @@ function render(st){
 
 /* aggregate mode: combined results of every poll, same visual language as a single poll */
 function renderAll(st){
+  /* الصفحة دي بتتحدث كل شوية ثواني تلقائي، وده كان بيصفّر السكرول اللي المستخدم عامله بالماوس كل مرة —
+     فبنحفظ مكان السكرول قبل ما نعيد الرسم ونرجّعه تاني بعدها */
+  var prevGrid=document.querySelector('.allgrid');
+  var prevScroll=prevGrid?prevGrid.scrollTop:0;
   var polls=st.all_polls||[];
   var html='<div class="q small">'+T('allResultsTitle')+'</div>';
   html+='<div class="allsub">'+T('allResultsSub').replace('{n}',polls.length)+'</div>';
@@ -473,6 +477,8 @@ function renderAll(st){
   });
   html+='</div>';
   $('main').innerHTML=html;
+  var newGrid=document.querySelector('.allgrid');
+  if(newGrid&&prevScroll) newGrid.scrollTop=prevScroll;
 }
 
 /* mode 'both': the screen shown once the poll has ended — winner + full ranking */
