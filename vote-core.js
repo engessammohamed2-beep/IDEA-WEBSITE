@@ -1,16 +1,23 @@
 /* IDEA-EG — Audience voting core
-   Shared by vote.html (participant phone), vote-stage.html (projector) and vote-admin.html (admin tab).
+   Shared by vote.html (participant phone), vote-stage.html (projector) and the "التصويت" tab inside
+   quiz-admin.html (vote-tab.js) for full session/question management; vote-host.html is the restricted
+   per-event token link (start/stop/reveal only, no creation).
    Two backends behind one API:
-     - demo: localStorage, seeded with a realistic sample session. Used for previews (?demo=1) or when the
-       Supabase client is not on the page.
-     - live: Supabase RPCs defined in sql/vote-schema.sql.
-   Nothing here writes to the live database unless the live backend is active (i.e. js/supabase-init.js loaded). */
+     - demo: localStorage, seeded with a realistic sample session. Used ONLY for explicit previews (?demo=1).
+     - live: Supabase RPCs defined in the vote_* schema.
+   Nothing here writes to the live database unless the live backend is active. If the Supabase scripts fail
+   to load on a live page (no ?demo=1), VQ.libFailed is set instead of silently falling back to demo data —
+   each page must show a clear error state for that case rather than pretending nothing is wrong. */
 (function () {
   'use strict';
   var VQ = {};
   window.VQ = VQ;
   var qs = new URLSearchParams(location.search);
-  VQ.demo = qs.get('demo') === '1' || typeof window.getSupabaseClient !== 'function';
+  /* الديمو بيتفعّل بس لما حد يحط ?demo=1 بنفسه — مش بأي فشل تحميل صامت، عشان ميحصلش إن مشارك حقيقي
+     يصوّت على داتا تجريبية محلية والشاشة الحقيقية تفضل واقفة على صفر. */
+  VQ.demo = qs.get('demo') === '1';
+  /* لو مكتبة Supabase أو ملف الإعداد فشل يحمّل، الصفحة لازم تعرض حالة خطأ واضحة، مش تدخل preview من غير ما حد يحس */
+  VQ.libFailed = !VQ.demo && (!!window.__SB_LOAD_FAILED__ || typeof window.getSupabaseClient !== 'function');
   VQ.qp = function (k) { return qs.get(k) || ''; };
   VQ.h = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -193,11 +200,11 @@
       status: 'live', access: 'anyone', named: true, show_results: false,
       lang: 'ar', theme_color: '#E8631E', header_text: 'IDEA-EG · تصويت مباشر',
       branding: {
-        header_image_url: 'images/demo-header.png',
-        footer_image_url: 'images/demo-footer.png',
-        bg_image_url: 'images/demo-bg.jpg',
+        header_image_url: 'images/logo-wordmark.png',
+        footer_image_url: 'images/logo-lockup.svg',
+        bg_image_url: 'images/hero-conference.jpg',
         bg_opacity: 45,
-        client_logo_url: 'images/demo-client.png',
+        client_logo_url: 'images/logo-transparent.png',
         client_name: 'ACME ONCOLOGY'
       },
       host_token: 'demo-token', created_at: t0
@@ -207,8 +214,8 @@
         id: 'p-demo-1', session_id: s.id, position: 1, ptype: 'mcq',
         question: 'أفضل بوستر في المؤتمر؟',
         options: [
-          { id: 'o1', text: 'أحمد سامي — P-14', image_url: 'images/demo-opt-a.jpg' },
-          { id: 'o2', text: 'منى عبد الرحمن — P-07', image_url: 'images/demo-opt-b.jpg' },
+          { id: 'o1', text: 'أحمد سامي — P-14', image_url: 'images/butterflies/b1.png' },
+          { id: 'o2', text: 'منى عبد الرحمن — P-07', image_url: 'images/butterflies/b2.png' },
           { id: 'o3', text: 'كريم فؤاد — P-21', image_url: '' },
           { id: 'o4', text: 'هبة مصطفى — P-03', image_url: '' }
         ],
@@ -285,11 +292,11 @@
       status: 'live', access: 'anyone', named: true, show_results: false,
       lang: 'en', theme_color: '#E8631E', header_text: 'IDEA-EG · Live voting',
       branding: {
-        header_image_url: 'images/demo-header.png',
-        footer_image_url: 'images/demo-footer.png',
-        bg_image_url: 'images/demo-bg.jpg',
+        header_image_url: 'images/logo-wordmark.png',
+        footer_image_url: 'images/logo-lockup.svg',
+        bg_image_url: 'images/hero-conference.jpg',
         bg_opacity: 45,
-        client_logo_url: 'images/demo-client.png',
+        client_logo_url: 'images/logo-transparent.png',
         client_name: 'ACME ONCOLOGY'
       },
       host_token: 'demo-token-en', created_at: t0
@@ -358,10 +365,13 @@
       ballots: ballots.concat(enBallots),
       seeded_at: Date.now()
     };
-    /* ?demoPoll=p-demo-2 makes another poll the live one, for previewing rating / open-text screens */
+    /* ?demoPoll=p-demo-2 makes another poll the live one, for previewing rating / open-text screens.
+       بيأثر بس على أسئلة نفس الجلسة اللي السؤال المختار تابع لها، مش كل الأسئلة في كل الجلسات التجريبية (عربي + إنجليزي) */
     var dp = qs.get('demoPoll');
-    if (dp && db.polls.filter(function (x) { return x.id === dp; })[0]) {
+    var dpPoll = dp && db.polls.filter(function (x) { return x.id === dp; })[0];
+    if (dpPoll) {
       db.polls.forEach(function (x) {
+        if (x.session_id !== dpPoll.session_id) return;
         x.status = (x.id === dp) ? 'live' : 'draft';
         x.reveal = (x.id === dp);
         if (x.id === dp) { x.opened_at = new Date().toISOString(); x.closed_at = null; }
@@ -373,6 +383,13 @@
   VQ.demoReset = function () { try { localStorage.removeItem(KEY); } catch (e) {} return dbLoad(); };
 
   var demo = {
+    /* الرابط الدائم (vote.html من غير ?s=) بيدور على الجلسة "العامة" — في الديمو دي الجلسة اللي عليها is_public،
+       ولو مفيش، أول جلسة تجريبية موجودة، عشان المعاينة من غير كود تشتغل برضه */
+    publicSlug: async function () {
+      var db = dbLoad();
+      var s = db.sessions.filter(function (x) { return x.is_public; })[0] || db.sessions[0];
+      return s ? s.slug : null;
+    },
     getSession: async function (slug) {
       var db = dbLoad();
       var s = db.sessions.filter(function (x) { return x.slug === slug || x.code === slug; })[0];
@@ -590,6 +607,15 @@
     return r.data || {};
   }
   var live = {
+    publicSlug: async function () {
+      try {
+        var r = await fetch(window.SUPABASE_URL + '/rest/v1/rpc/vote_public_session', { method: 'POST',
+          headers: { apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + window.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+          body: '{}' });
+        var d = await r.json();
+        return (d && d.slug) || null;
+      } catch (e) { return null; }
+    },
     getSession: async function (slug) { return unwrap(await sb().rpc('vote_get_session', { p_slug: slug })); },
     publicState: async function (slug, device) {
       return unwrap(await sb().rpc('vote_public_state', { p_slug: slug, p_device: device }));

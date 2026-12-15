@@ -42,8 +42,8 @@ a.lnk{color:#9fc2ff}
   <div id="app"><div class="card center muted">جاري التحميل... / Loading...</div></div>
 </div>
 
-<script src="js/supabase-js.umd.js"></script>
-<script src="js/supabase-init.js"></script>
+<script src="js/supabase-js.umd.js" onerror="window.__SB_LOAD_FAILED__=true"></script>
+<script src="js/supabase-init.js" onerror="window.__SB_LOAD_FAILED__=true"></script>
 <script src="vote-core.js"></script>
 <script>
 var $=function(i){return document.getElementById(i);};
@@ -73,7 +73,8 @@ var DICT={
     stopBtn:'⏸ إيقاف التصويت',
     showResultBtn:'📊 اعرض النتيجة على الشاشة',
     hideResultBtn:'🙈 اخفي النتيجة من الشاشة',
-    genericError:'حصل خطأ، جرب تاني'
+    genericError:'حصل خطأ، جرب تاني',
+    loadFailed:'حصلت مشكلة في تحميل الصفحة. جرب تاني.', retry:'إعادة المحاولة'
   },
   en:{
     pageTitle:'Admin panel | Live voting',
@@ -94,7 +95,8 @@ var DICT={
     stopBtn:'⏸ Stop voting',
     showResultBtn:'📊 Show result on screen',
     hideResultBtn:'🙈 Hide result from screen',
-    genericError:'Something went wrong, try again'
+    genericError:'Something went wrong, try again',
+    loadFailed:'Something went wrong loading this page. Please try again.', retry:'Retry'
   }
 };
 function T(k){
@@ -117,6 +119,7 @@ function stageUrl(){
 }
 
 async function boot(){
+  if(VQ.libFailed){$('app').innerHTML='<div class="card center">'+T('loadFailed')+'<div style="margin-top:10px"><button class="btn" onclick="location.reload()">'+T('retry')+'</button></div></div>';return;}
   if(!SLUG||!TOKEN){$('app').innerHTML='<div class="card center">'+T('missingLink')+'</div>';return;}
   tick();
   POLL=setInterval(tick,3000);
@@ -126,7 +129,9 @@ var _busyTick=false;
 async function tick(){
   if(_busyTick)return;_busyTick=true;
   try{
-    var st=await VQ.api.hostState(SLUG,TOKEN);
+    var st;
+    try{ st=await VQ.api.hostState(SLUG,TOKEN); }
+    catch(e){ clearInterval(POLL); $('app').innerHTML='<div class="card center">'+T('loadFailed')+'<div style="margin-top:10px"><button class="btn" onclick="location.reload()">'+T('retry')+'</button></div></div>'; return; }
     if(!st||st.error==='forbidden'){setLang(st&&st.session);clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
     if(st.error==='not_found'){clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
     ST=st;

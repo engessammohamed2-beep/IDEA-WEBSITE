@@ -69,8 +69,8 @@ textarea.in{resize:vertical;min-height:90px}
   <img id="footerImg" class="footer-img" style="display:none" alt="">
 </div>
 
-<script src="js/supabase-js.umd.js" onerror="void 0"></script>
-<script src="js/supabase-init.js" onerror="void 0"></script>
+<script src="js/supabase-js.umd.js" onerror="window.__SB_LOAD_FAILED__=true"></script>
+<script src="js/supabase-init.js" onerror="window.__SB_LOAD_FAILED__=true"></script>
 <script src="vote-core.js"></script>
 <script>
 var $=function(i){return document.getElementById(i);};
@@ -125,7 +125,10 @@ var DICT={
     requiredMark:'*',
     pickCountry:'اختار...',
     missingRequired:'لازم تملأ: ',
-    invitedNote:'اتبعتلك كمان لينك دخول على إيميلك ✓'
+    invitedNote:'اتبعتلك كمان لينك دخول على إيميلك ✓',
+    emptyAnswer:'من فضلك اكتب إجابة الأول',
+    loadFailed:'حصلت مشكلة في تحميل الصفحة. جرب تاني.',
+    retry:'إعادة المحاولة'
   },
   en:{
     loading:'Loading...',
@@ -166,7 +169,10 @@ var DICT={
     requiredMark:'*',
     pickCountry:'Select...',
     missingRequired:'Please fill in: ',
-    invitedNote:'We also emailed you an entry link ✓'
+    invitedNote:'We also emailed you an entry link ✓',
+    emptyAnswer:'Please write an answer first',
+    loadFailed:'Something went wrong loading this page. Please try again.',
+    retry:'Retry'
   }
 };
 function T(k){
@@ -295,7 +301,8 @@ function render(st){
   }
   html+='<div class="err" id="errBox"></div>';
 
-  if(st.results && st.my_ballot) html+=resultsHtml(st.results);
+  /* st.results يرجع من السيرفر بس لو وضع عرض النتيجة بيسمح (live/both/بعد الإظهار) — مش شرط يكون المشارك صوّت */
+  if(st.results) html+=resultsHtml(st.results);
   html+='</div>';
   $('app').innerHTML=html;
 }
@@ -427,7 +434,7 @@ window.send=async function(){
     payload.rating=RATING;
   }else{
     var t=($('openAns')||{}).value||'';
-    if(!t.trim()){$('errBox').textContent=T('writeHere');return;}
+    if(!t.trim()){$('errBox').textContent=T('emptyAnswer');return;}
     payload.text=t.trim();
   }
   SENDING=true;
@@ -461,9 +468,15 @@ function paintOptimistic(){
 /* one state read; the interval stretches while nothing changes and pauses on a hidden tab */
 async function tick(){
   if(document.hidden) return;
+  var prev=ST;
   var st=await VQ.api.publicState(SLUG,DEVICE);
+  /* لو المشارك لسه بيكتب إجابة فري تكست (الكارت واقف على نفس السؤال وهو مركز على الـ textarea أو كاتب حاجة)،
+     مانعملش render تاني عشان منمسحش اللي كاتبه. هيترندر تاني أول ما يبعت أو السؤال يتغير. */
+  var ta=$('openAns');
+  var samePoll=prev&&prev.poll&&st&&st.poll&&prev.poll.id===st.poll.id;
+  var typing=ta&&samePoll&&st&&!st.my_ballot&&(document.activeElement===ta||(ta.value||'')!=='');
   ST=st;
-  render(st);
+  if(!typing) render(st);
   saveCache(st);
   var h;
   try{ h=JSON.stringify(st&&{p:st.poll&&st.poll.id,l:st.poll&&st.poll.is_live,s:st.poll&&st.poll.status,
@@ -507,22 +520,23 @@ window.useCode=function(){
   location.href=location.pathname+'?s='+encodeURIComponent(c)+(VQ.demo?'&demo=1':'');
 };
 
-/* permanent entry: vote.html with no session parameter resolves to the public session */
+/* permanent entry: vote.html with no session parameter resolves to the public session.
+   في وضع الديمو بيدور على الجلسة التجريبية نفسها (مش السيرفر الحقيقي)، عشان شاشة إدخال الكود/الانتظار تتعاين برضه */
 async function bootPublic(){
-  var slug=null;
-  try{
-    var r=await fetch(window.SUPABASE_URL+'/rest/v1/rpc/vote_public_session',{method:'POST',
-      headers:{'apikey':window.SUPABASE_ANON_KEY,'Authorization':'Bearer '+window.SUPABASE_ANON_KEY,'Content-Type':'application/json'},
-      body:'{}'});
-    var d=await r.json();
-    if(d&&d.slug) slug=d.slug;
-  }catch(e){}
+  var slug=await VQ.api.publicSlug();
   if(slug){ location.replace(location.pathname+'?s='+encodeURIComponent(slug)+(VQ.demo?'&demo=1':'')); return; }
   renderCodeEntry(T('noOpen'));
 }
 
+function renderLoadError(){
+  $('app').innerHTML='<div class="card center"><div style="font-weight:700;margin-bottom:10px">'+T('loadFailed')+'</div>'
+    +'<button class="btn" onclick="location.reload()">'+T('retry')+'</button></div>';
+}
+
 async function boot(){
   setLang(null);
+  /* ما نرجعش لوضع المعاينة لوحدنا لو مكتبة Supabase فشلت تحمّل — نعرض خطأ واضح بدل ما نسيب مشارك حقيقي يصوّت على داتا تجريبية */
+  if(VQ.libFailed){ renderLoadError(); return; }
   if(!SLUG){ await bootPublic(); return; }
   if(VQ.demo)$('demoTag').style.display='block';
   /* paint the last known state immediately, then correct it with the live one */
@@ -537,7 +551,9 @@ async function boot(){
     var mr=await VQ.api.resolveMagic(SLUG,magic);
     if(mr && mr.ok && mr.device) magicDevice=mr.device;
   }
-  var first=await VQ.api.publicState(SLUG,magicDevice||VQ.uuid());
+  var first;
+  try{ first=await VQ.api.publicState(SLUG,magicDevice||VQ.uuid()); }
+  catch(e){ renderLoadError(); return; }
   if(first.error){$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
   ST=first;
   setLang(first.session);
