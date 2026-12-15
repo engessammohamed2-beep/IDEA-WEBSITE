@@ -13,6 +13,40 @@
   var VSESSIONS = [], VSESS = null, VPOLLS = [], VRUN = null, VEDIT = null, VEDITOR = '', VREADY = false;
   var VFIELDS = [];
   var FIELD_TYPE_LABELS = { text: 'نص', email: 'إيميل', phone: 'تليفون', country: 'دولة', specialty: 'تخصص', select: 'اختيار من قايمة' };
+  /* حقول شائعة في فورمات تسجيل المؤتمرات العالمية (Eventbrite / Cvent / Zoho Backstage وغيرهم) —
+     اقتراحات بس (مش قايمة مقفولة)، الأدمن يقدر يكتب أي اسم من عنده برضه */
+  var FIELD_LABEL_SUGGESTIONS = [
+    { label: 'المسمى الوظيفي', type: 'text' },
+    { label: 'Job Title', type: 'text' },
+    { label: 'جهة العمل / المؤسسة', type: 'text' },
+    { label: 'Company / Organization', type: 'text' },
+    { label: 'القسم', type: 'text' },
+    { label: 'Department', type: 'text' },
+    { label: 'الجنسية', type: 'country' },
+    { label: 'المدينة', type: 'text' },
+    { label: 'City', type: 'text' },
+    { label: 'رقم الواتساب', type: 'phone' },
+    { label: 'WhatsApp Number', type: 'phone' },
+    { label: 'لينكدإن', type: 'text' },
+    { label: 'LinkedIn', type: 'text' },
+    { label: 'النوع', type: 'select', options: ['ذكر', 'أنثى'] },
+    { label: 'Gender', type: 'select', options: ['Male', 'Female'] },
+    { label: 'الفئة العمرية', type: 'select', options: ['أقل من 25', '25-34', '35-44', '45-54', '55 فأكتر'] },
+    { label: 'الدرجة العلمية', type: 'select', options: ['بكالوريوس', 'ماجستير', 'دكتوراه', 'زمالة'] },
+    { label: 'سنوات الخبرة', type: 'select', options: ['أقل من سنتين', '2-5', '6-10', '10 فأكتر'] },
+    { label: 'قيود غذائية', type: 'text' },
+    { label: 'Dietary Restrictions', type: 'text' },
+    { label: 'احتياجات خاصة / إمكانية وصول', type: 'text' },
+    { label: 'Accessibility Needs', type: 'text' },
+    { label: 'مقاس التيشيرت', type: 'select', options: ['S', 'M', 'L', 'XL', 'XXL'] },
+    { label: 'ازاي عرفت عن الحدث؟', type: 'select', options: ['سوشيال ميديا', 'إيميل', 'صديق/زميل', 'موقع الحدث', 'تاني'] },
+    { label: 'جهة اتصال في حالة الطوارئ', type: 'text' },
+    { label: 'Emergency Contact', type: 'text' },
+    { label: 'الرقم القومي', type: 'text' },
+    { label: 'رقم جواز السفر', type: 'text' },
+    { label: 'اسم المرافق', type: 'text' },
+    { label: 'Accompanying Guest Name', type: 'text' }
+  ];
 
   /* ---------------------------------------------------------------- css */
   var css = ''
@@ -146,8 +180,9 @@
       + '      <div id="v-fields-card" class="v-card" style="display:none;margin-top:10px">'
       + '        <div class="v-row" style="justify-content:space-between"><b style="font-size:.9rem">حقول فورم التسجيل</b>'
       + '          <button type="button" class="mini-btn" onclick="vAddField()">+ أضف حقل</button></div>'
-      + '        <p class="lead" style="font-size:.78rem;margin:4px 0">رتّب الحقول بالأسهم، وحدد المطلوب منها. الحقول دي بتتسجل بيها بيانات المشارك قبل ما يدخل يصوّت.</p>'
+      + '        <p class="lead" style="font-size:.78rem;margin:4px 0">رتّب الحقول بالأسهم، وحدد المطلوب منها. الحقول دي بتتسجل بيها بيانات المشارك قبل ما يدخل يصوّت. اكتب في خانة اسم الحقل وهتلاقي اقتراحات شائعة عالميًا، أو اكتب اسم من عندك.</p>'
       + '        <div id="v-fields-list"></div>'
+      + '        <datalist id="vf-label-suggestions"></datalist>'
       + '      </div>'
       + '      <label class="v-lbl">النص اللي فوق صفحة المشارك</label>'
       + '      <input id="v-headertext" class="v-in">'
@@ -404,9 +439,16 @@
     card.style.display = ($('v-named') && $('v-named').value === '1') ? 'block' : 'none';
   }
 
+  function vFillLabelSuggestions() {
+    var dl = $('vf-label-suggestions');
+    if (!dl || dl.childElementCount) return;
+    dl.innerHTML = FIELD_LABEL_SUGGESTIONS.map(function (s) { return '<option value="' + h(s.label) + '">'; }).join('');
+  }
+
   function vRenderFields() {
     var box = $('v-fields-list');
     if (!box) return;
+    vFillLabelSuggestions();
     if (!VFIELDS.length) { box.innerHTML = '<p class="lead" style="font-size:.82rem">لسه مفيش حقول — هيتظبطوا تلقائي بالحقول الأساسية (الاسم، التليفون، الإيميل، الدولة، التخصص) أول ما حد يفتح صفحة التسجيل.</p>'; return; }
     box.innerHTML = VFIELDS.map(function (f, i) {
       var isNew = !f.id;
@@ -422,7 +464,7 @@
         + '    <button type="button" class="mini-btn" style="padding:2px 8px" ' + (i === 0 ? 'disabled' : '') + ' onclick="vFieldMove(' + i + ',-1)">▲</button>'
         + '    <button type="button" class="mini-btn" style="padding:2px 8px" ' + (i === VFIELDS.length - 1 ? 'disabled' : '') + ' onclick="vFieldMove(' + i + ',1)">▼</button>'
         + '  </div>'
-        + '  <input class="v-in" id="vf-label-' + i + '" placeholder="اسم الحقل" value="' + h(f.label || '') + '" style="flex:1;min-width:140px">'
+        + '  <input class="v-in" id="vf-label-' + i + '" list="vf-label-suggestions" placeholder="اسم الحقل — اكتب وهتلاقي اقتراحات" value="' + h(f.label || '') + '" style="flex:1;min-width:160px" oninput="vFieldLabelPicked(' + i + ')">'
         + '  <select class="v-in" id="vf-type-' + i + '" style="width:auto" onchange="vFieldTypeChanged(' + i + ')">' + typeOpts + '</select>'
         + '  <label style="display:flex;align-items:center;gap:4px;font-size:.82rem"><input type="checkbox" id="vf-req-' + i + '" ' + (f.required ? 'checked' : '') + '> مطلوب</label>'
         + '  <button type="button" class="mini-btn primary" onclick="vSaveField(' + i + ')">' + (isNew ? 'إضافة' : 'حفظ') + '</button>'
@@ -432,6 +474,23 @@
         + '</div>';
     }).join('');
   }
+
+  /* لو الأدمن اختار اقتراح جاهز من اللستة، نظبط النوع والاختيارات تلقائي بدل ما يعمل ده يدوي */
+  window.vFieldLabelPicked = function (i) {
+    var el = $('vf-label-' + i);
+    if (!el) return;
+    var match = FIELD_LABEL_SUGGESTIONS.filter(function (s) { return s.label === el.value; })[0];
+    if (!match) return;
+    var typeSel = $('vf-type-' + i);
+    if (typeSel) { typeSel.value = match.type; }
+    if (VFIELDS[i]) VFIELDS[i].field_type = match.type;
+    var wrap = $('vf-optswrap-' + i);
+    if (wrap) {
+      wrap.innerHTML = (match.type === 'select')
+        ? '<input class="v-in" id="vf-opts-' + i + '" placeholder="اختيارات، مفصولة بفاصلة" value="' + h((match.options || []).join(', ')) + '" style="margin-top:6px">'
+        : '';
+    }
+  };
 
   window.vFieldTypeChanged = function (i) {
     var t = $('vf-type-' + i).value;
