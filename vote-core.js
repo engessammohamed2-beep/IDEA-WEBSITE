@@ -636,6 +636,27 @@
     },
     adminSetStage: async function (sessionId, mode) {
       return unwrap(await sb().rpc('vote_admin_set_stage', { p_session: sessionId, p_mode: mode || null }));
+    },
+    registerFull: async function (slug, device, data) {
+      return unwrap(await sb().rpc('vote_register_full', { p_slug: slug, p_device: device, p_data: data || {} }));
+    },
+    publicFields: async function (slug) {
+      return unwrap(await sb().rpc('vote_public_fields', { p_slug: slug }));
+    },
+    specialtiesList: async function (q) {
+      return unwrap(await sb().rpc('vote_specialties_list', { p_q: q || '' }));
+    },
+    resolveMagic: async function (slug, token) {
+      return unwrap(await sb().rpc('vote_resolve_magic', { p_slug: slug, p_token: token }));
+    },
+    adminSaveField: async function (fieldId, sessionId, data) {
+      return unwrap(await sb().rpc('vote_admin_save_field', { p_field: fieldId || null, p_session: sessionId, p_data: data }));
+    },
+    adminDeleteField: async function (fieldId) {
+      return unwrap(await sb().rpc('vote_admin_delete_field', { p_field: fieldId }));
+    },
+    adminReorderFields: async function (sessionId, order) {
+      return unwrap(await sb().rpc('vote_admin_reorder_fields', { p_session: sessionId, p_order: order }));
     }
   };
 

@@ -50,6 +50,7 @@ var $=function(i){return document.getElementById(i);};
 var h=VQ.h;
 var SLUG=VQ.qp('s')||'', TOKEN=VQ.qp('t')||'';
 var ST=null, POLL=null, BUSY=false, L='ar';
+var ENTRY_WORD='';
 
 /* لغة الصفحة دي بتتحدد من لغة جلسة التصويت نفسها (اللي اتظبطت من لوحة التحكم) */
 var DICT={
@@ -96,9 +97,16 @@ var DICT={
     genericError:'Something went wrong, try again'
   }
 };
-function T(k){var d=DICT[L]||DICT.ar;return d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k);}
-function setLang(lang){
+function T(k){
+  var d=DICT[L]||DICT.ar;
+  var v=d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k);
+  if(ENTRY_WORD){ v=(L==='en')?v.split('Voting').join(ENTRY_WORD):v.split('تصويت').join(ENTRY_WORD); }
+  return v;
+}
+function setLang(session){
+  var lang=session&&session.lang;
   L=(lang==='en')?'en':'ar';
+  ENTRY_WORD=(session&&session.entry_word)?String(session.entry_word).trim():'';
   var root=$('htmlRoot');
   if(root){root.lang=L;root.dir=(L==='en')?'ltr':'rtl';}
   document.title=T('pageTitle');
@@ -119,10 +127,10 @@ async function tick(){
   if(_busyTick)return;_busyTick=true;
   try{
     var st=await VQ.api.hostState(SLUG,TOKEN);
-    if(!st||st.error==='forbidden'){setLang(st&&st.session&&st.session.lang);clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
+    if(!st||st.error==='forbidden'){setLang(st&&st.session);clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('forbidden')+'</div>';return;}
     if(st.error==='not_found'){clearInterval(POLL);$('app').innerHTML='<div class="card center">'+T('notFound')+'</div>';return;}
     ST=st;
-    setLang(st.session&&st.session.lang);
+    setLang(st.session);
     render();
   }finally{_busyTick=false;}
 }

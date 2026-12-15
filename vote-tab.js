@@ -11,6 +11,8 @@
   var $ = function (i) { return document.getElementById(i); };
 
   var VSESSIONS = [], VSESS = null, VPOLLS = [], VRUN = null, VEDIT = null, VEDITOR = '', VREADY = false;
+  var VFIELDS = [];
+  var FIELD_TYPE_LABELS = { text: 'نص', email: 'إيميل', phone: 'تليفون', country: 'دولة', specialty: 'تخصص', select: 'اختيار من قايمة' };
 
   /* ---------------------------------------------------------------- css */
   var css = ''
@@ -117,7 +119,7 @@
       + '          <option value="anyone">أي حد معاه اللينك</option>'
       + '          <option value="checkedin">المسجلين اللي حضروا بس (بموبايل مسجل)</option>'
       + '        </select></div>'
-      + '        <div><label class="v-lbl">الاسم</label><select id="v-named" class="v-in" style="width:auto">'
+      + '        <div><label class="v-lbl">الاسم</label><select id="v-named" class="v-in" style="width:auto" onchange="vOnNamedChange()">'
       + '          <option value="1">باسمه</option><option value="0">مجهول</option>'
       + '        </select></div>'
       + '        <div><label class="v-lbl">النتيجة على الشاشة</label><select id="v-showresults" class="v-in" style="width:auto">'
@@ -133,6 +135,19 @@
       + '        <div><label class="v-lbl">لون صندوق التصويت</label><input type="color" id="v-panelcolor" value="#1d3f7a" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
       + '        <div><label class="v-lbl">لون مربعات الاختيارات</label><input type="color" id="v-optcolor" value="#14305f" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
       + '        <div><label class="v-lbl">لون الخط</label><input type="color" id="v-textcolor" value="#ffffff" style="width:56px;height:34px;padding:2px;border:1px solid var(--line);border-radius:5px"></div>'
+      + '      </div>'
+      + '      <div class="v-row" style="margin-top:6px">'
+      + '        <div><label class="v-lbl">تسجيل المشاركين قبل الدخول</label><select id="v-reqreg" class="v-in" style="width:auto">'
+      + '          <option value="0">مش مطلوب</option><option value="1">مطلوب + يتبعتله لينك على الإيميل</option>'
+      + '        </select></div>'
+      + '        <div style="flex:1;min-width:220px"><label class="v-lbl">الكلمة اللي تظهر للمشارك بدل "تصويت" (اختياري)</label>'
+      + '          <input id="v-entryword" class="v-in" placeholder="مثال: Voting / استطلاع"></div>'
+      + '      </div>'
+      + '      <div id="v-fields-card" class="v-card" style="display:none;margin-top:10px">'
+      + '        <div class="v-row" style="justify-content:space-between"><b style="font-size:.9rem">حقول فورم التسجيل</b>'
+      + '          <button type="button" class="mini-btn" onclick="vAddField()">+ أضف حقل</button></div>'
+      + '        <p class="lead" style="font-size:.78rem;margin:4px 0">رتّب الحقول بالأسهم، وحدد المطلوب منها. الحقول دي بتتسجل بيها بيانات المشارك قبل ما يدخل يصوّت.</p>'
+      + '        <div id="v-fields-list"></div>'
       + '      </div>'
       + '      <label class="v-lbl">النص اللي فوق صفحة المشارك</label>'
       + '      <input id="v-headertext" class="v-in">'
@@ -328,6 +343,11 @@
     $('v-optcolor').value = (VSESS.branding && VSESS.branding.opt_color) || '#14305f';
     $('v-textcolor').value = (VSESS.branding && VSESS.branding.text_color) || '#ffffff';
     $('v-headertext').value = VSESS.header_text == null ? 'IDEA-EG · تصويت مباشر' : VSESS.header_text;
+    $('v-reqreg').value = VSESS.require_registration ? '1' : '0';
+    $('v-entryword').value = VSESS.entry_word || '';
+    VFIELDS = (r.fields || []).slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
+    vRenderFields();
+    vOnNamedChange();
     window.__vbrand = Object.assign({}, VSESS.branding || {});
     vRenderBrand();
     vRenderPolls();
@@ -377,6 +397,92 @@
     if (lab) lab.textContent = vBrand().bg_opacity + '%';
   }
 
+  /* ---------------------------------------------------------------- registration-form field builder */
+  function vOnNamedChange() {
+    var card = $('v-fields-card');
+    if (!card) return;
+    card.style.display = ($('v-named') && $('v-named').value === '1') ? 'block' : 'none';
+  }
+
+  function vRenderFields() {
+    var box = $('v-fields-list');
+    if (!box) return;
+    if (!VFIELDS.length) { box.innerHTML = '<p class="lead" style="font-size:.82rem">لسه مفيش حقول — هيتظبطوا تلقائي بالحقول الأساسية (الاسم، التليفون، الإيميل، الدولة، التخصص) أول ما حد يفتح صفحة التسجيل.</p>'; return; }
+    box.innerHTML = VFIELDS.map(function (f, i) {
+      var isNew = !f.id;
+      var typeOpts = Object.keys(FIELD_TYPE_LABELS).map(function (t) {
+        return '<option value="' + t + '"' + (f.field_type === t ? ' selected' : '') + '>' + FIELD_TYPE_LABELS[t] + '</option>';
+      }).join('');
+      var optsRow = f.field_type === 'select'
+        ? '<input class="v-in" id="vf-opts-' + i + '" placeholder="اختيارات، مفصولة بفاصلة" value="' + h((f.options || []).join(', ')) + '" style="margin-top:6px">'
+        : '';
+      return '<div class="v-optbox" data-vfi="' + i + '">'
+        + '<div class="v-row" style="align-items:center">'
+        + '  <div style="display:flex;flex-direction:column;gap:2px">'
+        + '    <button type="button" class="mini-btn" style="padding:2px 8px" ' + (i === 0 ? 'disabled' : '') + ' onclick="vFieldMove(' + i + ',-1)">▲</button>'
+        + '    <button type="button" class="mini-btn" style="padding:2px 8px" ' + (i === VFIELDS.length - 1 ? 'disabled' : '') + ' onclick="vFieldMove(' + i + ',1)">▼</button>'
+        + '  </div>'
+        + '  <input class="v-in" id="vf-label-' + i + '" placeholder="اسم الحقل" value="' + h(f.label || '') + '" style="flex:1;min-width:140px">'
+        + '  <select class="v-in" id="vf-type-' + i + '" style="width:auto" onchange="vFieldTypeChanged(' + i + ')">' + typeOpts + '</select>'
+        + '  <label style="display:flex;align-items:center;gap:4px;font-size:.82rem"><input type="checkbox" id="vf-req-' + i + '" ' + (f.required ? 'checked' : '') + '> مطلوب</label>'
+        + '  <button type="button" class="mini-btn primary" onclick="vSaveField(' + i + ')">' + (isNew ? 'إضافة' : 'حفظ') + '</button>'
+        + (isNew ? '' : '  <button type="button" class="mini-btn danger" onclick="vDeleteField(' + i + ')">حذف</button>')
+        + '</div>'
+        + '<div id="vf-optswrap-' + i + '">' + optsRow + '</div>'
+        + '</div>';
+    }).join('');
+  }
+
+  window.vFieldTypeChanged = function (i) {
+    var t = $('vf-type-' + i).value;
+    if (VFIELDS[i]) VFIELDS[i].field_type = t;
+    var wrap = $('vf-optswrap-' + i);
+    if (wrap) wrap.innerHTML = (t === 'select') ? '<input class="v-in" id="vf-opts-' + i + '" placeholder="اختيارات، مفصولة بفاصلة" style="margin-top:6px">' : '';
+  };
+
+  window.vAddField = function () {
+    VFIELDS.push({ id: null, label: '', field_type: 'text', required: false, position: VFIELDS.length + 1 });
+    vRenderFields();
+  };
+
+  window.vFieldMove = async function (i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= VFIELDS.length) return;
+    var tmp = VFIELDS[i]; VFIELDS[i] = VFIELDS[j]; VFIELDS[j] = tmp;
+    vRenderFields();
+    var order = VFIELDS.filter(function (f) { return f.id; }).map(function (f) { return f.id; });
+    if (order.length && VSESS) await VQ.api.adminReorderFields(VSESS.id, order);
+  };
+
+  window.vSaveField = async function (i) {
+    var f = VFIELDS[i];
+    if (!f || !VSESS) return;
+    var label = ($('vf-label-' + i) || {}).value || '';
+    var type = ($('vf-type-' + i) || {}).value || 'text';
+    var required = !!($('vf-req-' + i) || {}).checked;
+    var optsEl = $('vf-opts-' + i);
+    var options = (type === 'select' && optsEl) ? optsEl.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : null;
+    if (!label.trim()) { alert('اكتب اسم الحقل'); return; }
+    var data = { label: label.trim(), field_type: type, required: required, options: options };
+    var r = await VQ.api.adminSaveField(f.id, VSESS.id, data);
+    if (r.error) { alert('حصل خطأ في حفظ الحقل'); return; }
+    var fresh = await VQ.api.adminSession(VSESS.id);
+    if (!fresh.error) {
+      VFIELDS = (fresh.fields || []).slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
+      vRenderFields();
+    }
+  };
+
+  window.vDeleteField = async function (i) {
+    var f = VFIELDS[i];
+    if (!f || !f.id) return;
+    if (!confirm('تمسح الحقل ده من فورم التسجيل؟')) return;
+    var r = await VQ.api.adminDeleteField(f.id);
+    if (r.error) { alert('حصل خطأ في المسح'); return; }
+    VFIELDS.splice(i, 1);
+    vRenderFields();
+  };
+
   async function vSaveSession() {
     if (!VSESS) return;
     var cn = $('v-clientname');
@@ -390,6 +496,7 @@
       access: $('v-access').value, named: $('v-named').value === '1',
       show_results: $('v-showresults').value !== 'reveal', results_mode: $('v-showresults').value, lang: $('v-lang').value,
       theme_color: $('v-color').value, header_text: $('v-headertext').value,
+      require_registration: $('v-reqreg').value === '1', entry_word: $('v-entryword').value.trim(),
       branding: window.__vbrand || {}
     };
     if (!data.title) { $('v-setup-msg').style.color = '#A32D2D'; $('v-setup-msg').textContent = 'اكتب عنوان الجلسة'; return; }
@@ -865,6 +972,7 @@
   window.vBrandOpacity = vBrandOpacity;
   window.vClearOptImg = vClearOptImg;
   window.vSub = vSub;
+  window.vOnNamedChange = vOnNamedChange;
   /* ---------------------------------------------------------------- Excel import */
   var VXL_HEAD = ['السؤال', 'النوع', 'صورة السؤال', 'يقفل بعد (ثانية)'];
   for (var _xi = 1; _xi <= 8; _xi++) VXL_HEAD.push('الاختيار ' + _xi);

@@ -197,6 +197,7 @@ var h=VQ.h;
 var SLUG=VQ.qp('s')||'', TOKEN=VQ.qp('t')||'';
 var ST=null, IV=null, LAST_POLL='__none__', L='ar';
 var HIDE=false, HIDEPOLL='__none__';
+var ENTRY_WORD='';
 
 /* كل نص على شاشة العرض بيجي من هنا — اللغة بتتحدد من إعدادات جلسة التصويت */
 var DICT={
@@ -241,9 +242,15 @@ var DICT={
     footer:'IDEA-EG · Live voting'
   }
 };
-function T(k){var d=DICT[L]||DICT.ar;return d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k);}
+function T(k){
+  var d=DICT[L]||DICT.ar;
+  var v=d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k);
+  if(ENTRY_WORD){ v=(L==='en')?v.split('Voting').join(ENTRY_WORD):v.split('تصويت').join(ENTRY_WORD); }
+  return v;
+}
 function setLang(s){
   L=(s&&s.lang==='en')?'en':'ar';
+  ENTRY_WORD=(s&&s.entry_word)?String(s.entry_word).trim():'';
   document.documentElement.lang=L;
   document.documentElement.dir=(L==='en')?'ltr':'rtl';
   var f=$('footNote'); if(f) f.textContent=T('footer');
