@@ -219,11 +219,11 @@
       status: 'live', access: 'anyone', named: true, show_results: false,
       lang: 'ar', theme_color: '#E8631E', header_text: 'IDEA-EG · تصويت مباشر',
       branding: {
-        header_image_url: 'images/og-card.png',
+        header_image_url: 'images/logo-wordmark.png',
         footer_image_url: 'images/logo-lockup.svg',
         bg_image_url: 'images/hero-conference.jpg',
         bg_opacity: 45,
-        client_logo_url: 'images/clients/arab-organizers.png',
+        client_logo_url: 'images/logo-transparent.png',
         client_name: 'ACME ONCOLOGY'
       },
       host_token: 'demo-token', created_at: t0
@@ -311,11 +311,11 @@
       status: 'live', access: 'anyone', named: true, show_results: false,
       lang: 'en', theme_color: '#E8631E', header_text: 'IDEA-EG · Live voting',
       branding: {
-        header_image_url: 'images/og-card.png',
+        header_image_url: 'images/logo-wordmark.png',
         footer_image_url: 'images/logo-lockup.svg',
         bg_image_url: 'images/hero-conference.jpg',
         bg_opacity: 45,
-        client_logo_url: 'images/clients/arab-organizers.png',
+        client_logo_url: 'images/logo-transparent.png',
         client_name: 'ACME ONCOLOGY'
       },
       host_token: 'demo-token-en', created_at: t0
