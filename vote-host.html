@@ -35,6 +35,8 @@ h2{margin:0 0 4px}
 .tag.onstage{background:#1e8a52;color:#fff}
 .err{color:#ffb4ab;font-size:.85rem;min-height:1.2em;margin-top:4px}
 a.lnk{color:#9fc2ff}
+.lang-toggle{border:1px solid rgba(255,255,255,.35);background:#14305f;color:#fff;border-radius:8px;padding:8px 14px;font-size:.82rem;font-weight:700;cursor:pointer}
+.lang-toggle:hover{border-color:#E8631E}
 </style>
 </head>
 <body>
@@ -105,13 +107,23 @@ function T(k){
   if(ENTRY_WORD){ v=(L==='en')?v.split('Voting').join(ENTRY_WORD):v.split('تصويت').join(ENTRY_WORD); }
   return v;
 }
+/* اختيار لغة شخصي للوحة الأدمن دي بس — بيتخزن في متصفح الجهاز اللي بيشغّل منه، مش في الجلسة نفسها */
+var LANG_KEY='idea_votehost_lang';
+function getLangOverride(){ try{ var v=localStorage.getItem(LANG_KEY); return (v==='en'||v==='ar')?v:null; }catch(e){ return null; } }
 function setLang(session){
+  var forced=getLangOverride();
   var lang=session&&session.lang;
-  L=(lang==='en')?'en':'ar';
+  L=forced||((lang==='en')?'en':'ar');
   ENTRY_WORD=(session&&session.entry_word)?String(session.entry_word).trim():'';
   var root=$('htmlRoot');
   if(root){root.lang=L;root.dir=(L==='en')?'ltr':'rtl';}
   document.title=T('pageTitle');
+}
+function toggleHostLang(){
+  var next=(L==='en')?'ar':'en';
+  try{ localStorage.setItem(LANG_KEY,next); }catch(e){}
+  setLang(ST&&ST.session);
+  render();
 }
 
 function stageUrl(){
@@ -153,7 +165,10 @@ function render(){
   var s=ST.session||{};
   var curId=ST.poll?ST.poll.id:null;
   var html='<div class="card">'+
-    '<h2>'+h(s.title||'')+'</h2>'+
+    '<div class="row" style="justify-content:space-between;align-items:flex-start">'+
+      '<h2 style="margin:0">'+h(s.title||'')+'</h2>'+
+      '<button type="button" class="lang-toggle" onclick="toggleHostLang()">'+(L==='en'?'عربي':'English')+'</button>'+
+    '</div>'+
     '<div class="stat">'+T('registered')+'<b>'+(ST.total_participants||0)+'</b></div>'+
     '<div class="row" style="margin-top:10px">'+
       '<button class="btn secondary" onclick="window.open(stageUrl(),\'_blank\')">'+T('openStage')+'</button>'+

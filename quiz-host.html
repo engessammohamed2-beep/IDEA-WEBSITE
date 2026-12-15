@@ -40,6 +40,8 @@ textarea.in{min-height:60px;resize:vertical}
 .poll-total{font-size:.8rem;opacity:.75;margin-top:6px}
 .err{color:#ffb4ab;font-size:.85rem;min-height:1.2em}
 .msg{color:#9fe8b0;font-size:.85rem}
+.lang-toggle{border:1px solid rgba(255,255,255,.35);background:#14305f;color:#fff;border-radius:8px;padding:8px 14px;font-size:.82rem;font-weight:700;cursor:pointer}
+.lang-toggle:hover{border-color:#E8631E}
 </style>
 </head>
 <body>
@@ -81,14 +83,27 @@ var I18N={
   savedMsg:{ar:'✓ اتحفظ',en:'✓ Saved'},
   genericError:{ar:'حصل خطأ، جرب تاني',en:'Something went wrong, try again'}
 };
+/* اختيار لغة شخصي لشاشة الدكتور دي بس — بيتخزن في متصفح الجهاز اللي بيشغّل منه، مش في الجلسة نفسها */
+var LANG_KEY='idea_quizhost_lang';
+function getLangOverride(){ try{ var v=localStorage.getItem(LANG_KEY); return (v==='en'||v==='ar')?v:null; }catch(e){ return null; } }
+function currentHostLang(){
+  var forced=getLangOverride();
+  return forced||((ST&&ST.lang==='en')?'en':'ar');
+}
 function T(key){
-  var lang=(ST&&ST.lang==='en')?'en':'ar';
+  var lang=currentHostLang();
   return (I18N[key]&&I18N[key][lang])||key;
 }
 function applyLangDir(){
-  var lang=(ST&&ST.lang==='en')?'en':'ar';
+  var lang=currentHostLang();
   var root=$('htmlRoot');
   if(root){root.lang=lang;root.dir=lang==='en'?'ltr':'rtl';}
+}
+function toggleHostLang(){
+  var next=(currentHostLang()==='en')?'ar':'en';
+  try{ localStorage.setItem(LANG_KEY,next); }catch(e){}
+  applyLangDir();
+  if(ST) render();
 }
 
 var $=function(i){return document.getElementById(i);};
@@ -154,7 +169,10 @@ function hostMediaVideoHtml(url){
 
 function renderTop(){
   var html='<div class="card">'+
-    '<h2 style="margin:0">'+h(ST.title||'')+'</h2>'+
+    '<div class="row" style="justify-content:space-between;align-items:flex-start">'+
+      '<h2 style="margin:0">'+h(ST.title||'')+'</h2>'+
+      '<button type="button" class="lang-toggle" onclick="toggleHostLang()">'+(currentHostLang()==='en'?'عربي':'English')+'</button>'+
+    '</div>'+
     (ST.doctor_name?'<div class="muted">'+T('doctorLabel')+h(ST.doctor_name)+'</div>':'')+
     '<div class="stat" style="margin-top:8px">'+T('registered')+'<b>'+ST.total_participants+'</b> &nbsp;·&nbsp; '+T('answeredCurrent')+'<b>'+ST.answered_current+'</b> &nbsp;·&nbsp; '+T('statusLabel')+'<b>'+({draft:T('statusDraft'),live:T('statusLive'),ended:T('statusEnded')}[ST.status]||ST.status)+'</b></div>'+
   '</div>';
