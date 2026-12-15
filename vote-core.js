@@ -622,6 +622,9 @@
     adminDeletePoll: async function (pollId) {
       return unwrap(await sb().rpc('vote_admin_delete_poll', { p_poll: pollId }));
     },
+    adminReorderPolls: async function (sessionId, order) {
+      return unwrap(await sb().rpc('vote_admin_reorder_polls', { p_session: sessionId, p_order: order }));
+    },
     adminExportRows: async function (sessionId) {
       return unwrap(await sb().rpc('vote_admin_export', { p_session: sessionId }));
     },

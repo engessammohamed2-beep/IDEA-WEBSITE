@@ -665,9 +665,16 @@
             return '<div style="font-size:.85rem;color:var(--ink-soft)">• '
               + (o.image_url ? '<img class="v-thumb" src="' + h(o.image_url) + '">' : '') + h(o.text) + '</div>';
           }).join('');
+          var pi = VPOLLS.indexOf(p);
           return '<div class="v-card' + (p.status === 'live' ? ' current' : '') + '">'
             + '<div class="v-row" style="justify-content:space-between">'
+            + '<div style="display:flex;gap:8px;align-items:flex-start">'
+            + '<div style="display:flex;flex-direction:column;gap:2px">'
+            + '<button type="button" class="mini-btn" style="padding:2px 8px" ' + (pi === 0 ? 'disabled' : '') + ' onclick="vPollMove(' + pi + ',-1)">▲</button>'
+            + '<button type="button" class="mini-btn" style="padding:2px 8px" ' + (pi === VPOLLS.length - 1 ? 'disabled' : '') + ' onclick="vPollMove(' + pi + ',1)">▼</button>'
+            + '</div>'
             + '<div>' + (p.image_url ? '<img class="v-thumb" src="' + h(p.image_url) + '">' : '') + '<b>' + h(p.question || '(بدون سؤال)') + '</b> ' + vStatusTag(p.status) + '</div>'
+            + '</div>'
             + '<div class="v-row">'
             + '<button class="mini-btn" onclick="vEditPoll(\'' + p.id + '\')">تعديل</button>'
             + '<button class="mini-btn" onclick="vSetPoll(\'' + p.id + '\',\'live\')">▶ افتح</button>'
@@ -682,6 +689,15 @@
   }
 
   function vNewPoll() { vEditPoll(null); }
+
+  window.vPollMove = async function (i, dir) {
+    var j = i + dir;
+    if (j < 0 || j >= VPOLLS.length) return;
+    var tmp = VPOLLS[i]; VPOLLS[i] = VPOLLS[j]; VPOLLS[j] = tmp;
+    vRenderPolls();
+    var order = VPOLLS.map(function (p) { return p.id; });
+    if (VSESS) await VQ.api.adminReorderPolls(VSESS.id, order);
+  };
 
   function vEditPoll(id) {
     var p = id ? VPOLLS.filter(function (x) { return x.id === id; })[0] : null;
