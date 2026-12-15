@@ -425,4 +425,10 @@
       if (document.querySelector('[data-qatab="questions"].on')) qatLoadQuestions();
     }, 4000);
   }
+
+  function boot() {
+    buildMarkup();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
