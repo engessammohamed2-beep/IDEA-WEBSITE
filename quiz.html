@@ -43,10 +43,16 @@ textarea.in{resize:vertical;min-height:80px}
 .req{color:#ffb4ab}
 .logo{text-align:center;opacity:.8;font-size:.8rem;margin-bottom:14px;letter-spacing:.05em}
 .sess-title{text-align:center;font-size:1.05rem;font-weight:700;margin:2px 0 10px}
+.lang-bar{position:fixed;top:10px;right:10px;z-index:6}
+.lang-toggle{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:var(--text);border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer}
+.lang-toggle:hover{border-color:var(--accent)}
 </style>
 </head>
 <body>
 <div id="bgLayer"></div>
+<div class="lang-bar">
+  <button type="button" class="lang-toggle" id="langToggleBtn" onclick="toggleQuizLang()"></button>
+</div>
 <div class="wrap">
   <img id="headerImg" style="display:none;width:100%;border-radius:12px;margin-bottom:10px">
   <div class="logo" id="logoLine">IDEA-EG · أسئلة وإجابات مباشرة</div>
@@ -91,14 +97,37 @@ var I18N={
   scoreLine2:{ar:' من ',en:' out of '},
   scoreLine3:{ar:' سؤال',en:' question(s) correctly'}
 };
+var LANG_KEY='idea_quiz_lang';
+function getLangOverride(){ try{ var v=localStorage.getItem(LANG_KEY); return (v==='en'||v==='ar')?v:null; }catch(e){ return null; } }
+function currentLang(){
+  var forced=getLangOverride();
+  return forced||((SESSION&&SESSION.lang==='en')?'en':'ar');
+}
 function T(key){
-  var lang=(SESSION&&SESSION.lang==='en')?'en':'ar';
+  var lang=currentLang();
   return (I18N[key]&&I18N[key][lang])||key;
 }
 function applyLangDir(){
-  var lang=(SESSION&&SESSION.lang==='en')?'en':'ar';
+  var lang=currentLang();
   document.documentElement.lang=lang;
   document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  /* زرار اختيار اللغة فوق الصفحة بيشاور دايمًا اسم اللغة التانية */
+  var lb=$('langToggleBtn'); if(lb) lb.textContent=(lang==='en')?'عربي':'English';
+}
+/* الطالب بيختار اللغة لوحده من هنا — اختيار شخصي بتاعه في المتصفح، مش بيغيّر لغة الجلسة في لوحة التحكم.
+   وعشان مايضيعش اللي كاتبه لسه (استمارة التسجيل أو إجابة سؤال مفتوح)، بنحفظ قيم الحقول قبل إعادة الرسم ونرجّعها بعدها. */
+function toggleQuizLang(){
+  var next=(currentLang()==='en')?'ar':'en';
+  try{ localStorage.setItem(LANG_KEY,next); }catch(e){}
+  var saved={};
+  document.querySelectorAll('#app input, #app textarea').forEach(function(el){ if(el.id) saved[el.id]=el.value; });
+  applyLangDir();
+  if(SESSION){
+    applyTheme();
+    FORM_SHOWN=false;
+    tick();
+  }
+  Object.keys(saved).forEach(function(id){ var el=$(id); if(el&&saved[id]) el.value=saved[id]; });
 }
 
 var sb=window.getSupabaseClient();
@@ -117,7 +146,7 @@ function applyTheme(){
   document.documentElement.style.setProperty('--text',SESSION.text_color||'#ffffff');
   var logo=$('logoLine');
   if(logo){
-    var defText=(SESSION.lang==='en'?'IDEA-EG · Live Q&A':'IDEA-EG · أسئلة وإجابات مباشرة');
+    var defText=(currentLang()==='en'?'IDEA-EG · Live Q&A':'IDEA-EG · أسئلة وإجابات مباشرة');
     var t=(SESSION.header_text==null?defText:SESSION.header_text);
     if(t){logo.textContent=t;logo.style.display='block';}else{logo.style.display='none';}
   }
@@ -218,7 +247,7 @@ function render(st){
 }
 
 function fieldLabel(f){
-  var isEn=SESSION&&SESSION.lang==='en';
+  var isEn=currentLang()==='en';
   return (isEn?(f.label_en||f.label_ar):f.label_ar)||f.key;
 }
 
@@ -389,6 +418,7 @@ function renderEnded(st){
   clearInterval(POLL);
 }
 
+applyLangDir();
 boot();
 </script>
 </body>
