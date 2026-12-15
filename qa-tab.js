@@ -144,6 +144,10 @@
       + '          <input type="range" id="qat-bgop" min="0" max="100" step="5" style="width:180px;vertical-align:middle" oninput="qatBrandOpacity(this.value)">'
       + '          <span id="qat-bgop-val" style="font-size:.85rem;margin-inline-start:6px">100%</span></div>'
       + '      </div>'
+      + '      <div class="qat-row" style="margin-top:8px">'
+      + '        <div style="flex:1;min-width:220px"><label class="qat-lbl">الجملة اللي بتتكتب على شاشة الانتظار (بالإنجليزي)</label>'
+      + '          <input id="qat-waitingtext" class="qat-in" dir="ltr" placeholder="We will start soon"></div>'
+      + '      </div>'
       + '    </div>'
       + '    <div class="qat-row" style="margin-top:12px"><button class="btn btn-primary" onclick="qatSaveSettings()">حفظ الإعدادات</button><span id="qat-setup-msg" style="font-size:.82rem;color:#166534"></span></div>'
       + '  </div>'
@@ -260,6 +264,7 @@
     $('qat-bgop-val').textContent = $('qat-bgop').value + '%';
     var prev = $('qat-bg-prev');
     prev.innerHTML = QASESS.bg_image_url ? ('<img src="' + h(QASESS.bg_image_url) + '">') : '<span class="qat-optimg" style="color:var(--ink-soft);font-size:.78rem">لسه مفيش صورة</span>';
+    $('qat-waitingtext').value = QASESS.waiting_text || '';
   }
 
   window.qatNewSession = async function () {
@@ -300,7 +305,8 @@
       title: ($('qat-title') || {}).value || '',
       lang: ($('qat-lang') || {}).value || 'ar',
       show_names: ($('qat-shownames') || {}).value === '1',
-      theme_color: ($('qat-color') || {}).value || '#E8631E'
+      theme_color: ($('qat-color') || {}).value || '#E8631E',
+      waiting_text: ($('qat-waitingtext') || {}).value.trim()
     };
     var r = await QA.api.adminSaveSession(QASESS.id, data);
     $('qat-setup-msg').textContent = r.error ? 'حصل خطأ' : 'اتحفظ ✓';

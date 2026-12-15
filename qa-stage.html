@@ -163,7 +163,7 @@ function render(st){
 
   if(waiting){
     var msg=(s.status==='ended')?T('ended'):T('waiting');
-    var sub=(s.status==='ended')?'':('<div class="sub">'+T('waitingSub')+'</div><div class="startsoon" dir="ltr">We will start soon</div>');
+    var sub=(s.status==='ended')?'':('<div class="sub">'+T('waitingSub')+'</div><div class="startsoon" dir="ltr">'+h(s.waiting_text||'We will start soon')+'</div>');
     $('main').innerHTML='<div class="center"><div class="wait">'+msg+sub+'</div></div>';
     return;
   }

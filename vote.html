@@ -43,6 +43,9 @@ textarea.in{resize:vertical;min-height:90px}
 .demo-tag{background:#B84A12;color:#fff;font-size:.72rem;text-align:center;padding:4px}
 .big-avg{font-size:2.6rem;font-weight:800;text-align:center;color:var(--accent);line-height:1.1}
 .bg{position:fixed;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none;transition:opacity .4s ease;display:none}
+/* وقت الانتظار (لسه مفيش سؤال اتفتح خالص) بس: الخلفية بتاخد الشاشة كلها بوضوح 100% مهما كانت نسبة الشفافية المضبوطة */
+.bg.cover-full{background-size:cover!important;opacity:1!important}
+.startsoon{font-size:1rem;font-weight:700;letter-spacing:.04em;background:rgba(0,0,0,.45);color:#fff;padding:8px 16px;border-radius:8px;margin-top:12px;display:inline-block}
 .wrap{position:relative;z-index:1}
 .brandrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .header-img{max-height:140px;max-width:100%;object-fit:contain}
@@ -294,6 +297,10 @@ function render(st){
     else{stl.style.display='none';}
   }
 
+  /* وقت الانتظار بس (لسه ولا سؤال اتفتح): خلي صورة الخلفية تملا الشاشة بالكامل وبوضوح 100% */
+  var bgEl=$('bgLayer');
+  if(bgEl) bgEl.classList.toggle('cover-full', !st.poll);
+
   if(!st.participant){
     if(!FORM_SHOWN){renderJoin(s);FORM_SHOWN=true;}
     return;
@@ -302,7 +309,7 @@ function render(st){
   var p=st.poll;
   if(!p){
     LAST_POLL='__none__';
-    $('app').innerHTML='<div class="card center"><div style="font-size:1.6rem">⏳</div><h1>'+T('waiting')+'</h1><div class="muted">'+T('waitingSub')+'</div></div>';
+    $('app').innerHTML='<div class="card center"><div style="font-size:1.6rem">⏳</div><h1>'+T('waiting')+'</h1><div class="muted">'+T('waitingSub')+'</div><div class="startsoon" dir="ltr">'+h(s.waiting_text||'We will start soon')+'</div></div>';
     return;
   }
   var fresh = p.id!==LAST_POLL;

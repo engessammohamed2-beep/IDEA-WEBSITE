@@ -218,6 +218,10 @@
       + '          <div style="flex:1;min-width:180px"><label class="v-lbl">اسم العميل (اختياري)</label>'
       + '            <input id="v-clientname" class="v-in" style="margin:0" placeholder="مثال: ACME ONCOLOGY"></div>'
       + '        </div>'
+      + '        <div class="v-row" style="margin-top:8px">'
+      + '          <div style="flex:1;min-width:220px"><label class="v-lbl">الجملة اللي بتتكتب على شاشة الانتظار (بالإنجليزي، فوق صورة الخلفية قبل ما أي سؤال يتفتح)</label>'
+      + '            <input id="v-waitingtext" class="v-in" style="margin:0" dir="ltr" placeholder="We will start soon"></div>'
+      + '        </div>'
       + '      </div>'
       + '      <div class="v-row" style="margin-top:12px"><button class="btn btn-primary" onclick="vSaveSession()">حفظ الإعدادات</button><span id="v-setup-msg" style="font-size:.82rem;color:#166534"></span></div>'
       + '      <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:12px">'
@@ -390,6 +394,7 @@
     $('v-headertext').value = VSESS.header_text == null ? 'IDEA-EG · تصويت مباشر' : VSESS.header_text;
     $('v-reqreg').value = VSESS.require_registration ? '1' : '0';
     $('v-entryword').value = VSESS.entry_word || '';
+    $('v-waitingtext').value = VSESS.waiting_text || '';
     VFIELDS = (r.fields || []).slice().sort(function (a, b) { return (a.position || 0) - (b.position || 0); });
     vRenderFields();
     vOnNamedChange();
@@ -566,6 +571,7 @@
       show_results: $('v-showresults').value !== 'reveal', results_mode: $('v-showresults').value, lang: $('v-lang').value,
       theme_color: $('v-color').value, header_text: $('v-headertext').value,
       require_registration: $('v-reqreg').value === '1', entry_word: $('v-entryword').value.trim(),
+      waiting_text: $('v-waitingtext').value.trim(),
       branding: window.__vbrand || {}
     };
     if (!data.title) { $('v-setup-msg').style.color = '#A32D2D'; $('v-setup-msg').textContent = 'اكتب عنوان الجلسة'; return; }
