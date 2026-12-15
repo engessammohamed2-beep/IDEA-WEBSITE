@@ -19,6 +19,10 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 @keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
 .counter{font-size:1.7vh;opacity:.8;text-align:left;line-height:1.6}
 .counter b{font-size:2.4vh;color:#fff}
+/* زرار يبدّل لغة شاشة العرض الكبيرة (مش جلسة التصويت نفسها) — بيفيد لو اللي بيشغّل الشاشة عايز يغيّرها يدويًا */
+.lang-toggle{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;padding:.7vh 1.6vh;font-size:1.4vh;font-weight:700;cursor:pointer}
+.lang-toggle:hover{border-color:var(--accent)}
+@media(max-width:700px){.lang-toggle{font-size:12px;padding:5px 10px}}
 .q{margin-top:2.4vh;font-size:5.2vh;font-weight:800;line-height:1.28;letter-spacing:-.5px;max-width:88%}
 .q.small{font-size:4.2vh}
 .qimg{max-height:22vh;border-radius:2vh;margin-top:1.6vh}
@@ -176,6 +180,7 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
         <span id="sCName" class="cname"></span>
       </div>
       <div class="counter" id="counter"></div>
+      <button type="button" class="lang-toggle" id="langToggleBtn" onclick="toggleStageLang()"></button>
       <div class="live" id="liveTag"><span class="dot"></span><span id="liveTxt">مباشر</span></div>
     </div>
   </div>
@@ -253,12 +258,22 @@ function T(k){
   if(ENTRY_WORD){ v=(L==='en')?v.split('Voting').join(ENTRY_WORD):v.split('تصويت').join(ENTRY_WORD); }
   return v;
 }
+/* اختيار لغة شخصي لشاشة العرض نفسها (مش جلسة التصويت) — بيتخزن في المتصفح بتاع الجهاز اللي شغّال عليه الشاشة فقط */
+var LANG_KEY='idea_stage_lang';
+function getLangOverride(){ try{ var v=localStorage.getItem(LANG_KEY); return (v==='en'||v==='ar')?v:null; }catch(e){ return null; } }
 function setLang(s){
-  L=(s&&s.lang==='en')?'en':'ar';
+  var forced=getLangOverride();
+  L=forced||((s&&s.lang==='en')?'en':'ar');
   ENTRY_WORD=(s&&s.entry_word)?String(s.entry_word).trim():'';
   document.documentElement.lang=L;
   document.documentElement.dir=(L==='en')?'ltr':'rtl';
   var f=$('footNote'); if(f) f.textContent=T('footer');
+  var lb=$('langToggleBtn'); if(lb) lb.textContent=(L==='en')?'عربي':'English';
+}
+function toggleStageLang(){
+  var next=(L==='en')?'ar':'en';
+  try{ localStorage.setItem(LANG_KEY,next); }catch(e){}
+  if(ST) render(ST); else setLang(null);
 }
 
 function joinUrl(s){
