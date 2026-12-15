@@ -44,14 +44,16 @@ textarea.in{resize:vertical;min-height:90px}
 .big-avg{font-size:2.6rem;font-weight:800;text-align:center;color:var(--accent);line-height:1.1}
 .bg{position:fixed;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none;transition:opacity .4s ease;display:none}
 .wrap{position:relative;z-index:1}
-.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.brandrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .header-img{max-height:140px;max-width:100%;object-fit:contain}
-.client{position:fixed;top:10px;left:10px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;pointer-events:none}
+/* كان لوجو العميل ثابت فوق الشاشة (position:fixed) بغض النظر عن أي حاجة تانية، فلما الجلسة فيها صورة هيدر كمان
+   (زي بانر الراعي)، كان بيتراكب فوقها بدل ما يتحط جنبها. دلوقتي بقى جزء من صف الهيدر العادي زي صورة الهيدر بالظبط،
+   فمايتراكبوش فوق بعض — لو الاتنين مش هياخدوا نفس السطر، هيلفوا تحت بعض بدل ما يتراكبوا */
+.client{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start}
 .client-logo{max-height:76px;max-width:170px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .client-name{font-size:.7rem;opacity:.8;letter-spacing:.04em;color:#fff}
 .footer-img{display:block;margin:20px auto 0;max-height:140px;max-width:100%;object-fit:contain;opacity:.95}
-/* لوجو العميل دايمًا تثبيت فوق يسار الشاشة (مهما كانت لغة الصفحة)، فزرار اللغة لازم يتثبت فوق يمين الشاشة
-   بنفس الطريقة (مش جوه تدفق الصفحة العادي)، عشان مايحصلش تداخل بينهم ويختفي الزرار وراء لوجو العميل على الموبايل */
+/* زرار اللغة ثابت فوق يمين الشاشة طول الوقت — مش جوه تدفق الصفحة العادي، عشان يفضل ظاهر مهما كان شكل الهيدر */
 .lang-bar{position:fixed;top:10px;right:10px;z-index:6}
 .lang-toggle{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:var(--text);border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer}
 .lang-toggle:hover{border-color:var(--accent)}
