@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>شاشة العرض | أسئلة الحضور</title>
+<style>
+:root{--accent:#E8631E}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(circle at 18% 0%,#1b3a6b 0%,#0f1b33 55%,#0a1224 100%);color:#fff;min-height:100vh;overflow:hidden}
+.stage{height:100vh;display:flex;flex-direction:column;padding:2.2vh 3vw 2vh;position:relative;z-index:1}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:2vw}
+.top h1{margin:0;font-size:2.4vh;font-weight:700;opacity:.95}
+.live{display:flex;align-items:center;gap:.8vh;background:rgba(232,99,30,.16);border:1px solid rgba(232,99,30,.5);color:#FFC24B;border-radius:99px;padding:.7vh 1.6vh;font-size:1.6vh;font-weight:700}
+.dot{width:1.1vh;height:1.1vh;border-radius:50%;background:#FF4D4D;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
+.counter{font-size:1.7vh;opacity:.8;text-align:left;line-height:1.6}
+.counter b{font-size:2.4vh;color:#fff}
+.lang-toggle{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.25);color:#fff;border-radius:8px;padding:.7vh 1.6vh;font-size:1.4vh;font-weight:700;cursor:pointer}
+.lang-toggle:hover{border-color:var(--accent)}
+@media(max-width:700px){.lang-toggle{font-size:12px;padding:5px 10px}}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:2vh;text-align:center}
+.wait{font-size:3.4vh;font-weight:700;opacity:.85}
+.wait .sub{font-size:2vh;opacity:.55;font-weight:400;margin-top:1vh}
+/* وقت الانتظار (الجلسة لسه مابدأتش) بس: الخلفية بتاخد الشاشة كلها بوضوح 100% مهما كانت نسبة الشفافية المضبوطة */
+.bg.cover-full{background-size:cover!important;opacity:1!important}
+.startsoon{font-size:2.2vh;font-weight:700;letter-spacing:.04em;background:rgba(0,0,0,.45);padding:1vh 2.4vh;border-radius:1vh;margin-top:1.8vh}
+.bg{position:fixed;inset:0;background-size:contain;background-position:center;background-repeat:no-repeat;z-index:0;pointer-events:none;transition:opacity .4s ease;display:none}
+.qrank{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1.8vh;margin-top:2vh}
+.qrow{display:flex;align-items:center;gap:2vw;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:1.8vh;padding:1.8vh 2.4vh}
+.qrow:first-child{border-color:rgba(255,194,75,.45);background:rgba(255,194,75,.08)}
+.qnum{font-size:3vh;font-weight:800;opacity:.4;flex:0 0 auto;min-width:4vh;text-align:center}
+.qrow:first-child .qnum{opacity:1;color:#FFC24B}
+.qmain{flex:1;min-width:0}
+.qtext{font-size:2.6vh;font-weight:700;line-height:1.35}
+.qname{font-size:1.5vh;opacity:.6;margin-top:.6vh}
+.qvotes{flex:0 0 auto;text-align:center}
+.qvotes .n{font-size:4vh;font-weight:800;color:#FFC24B;line-height:1;font-variant-numeric:tabular-nums}
+.qvotes .lbl{font-size:1.3vh;opacity:.6}
+.bottom{text-align:center;margin-top:1.6vh;font-size:1.4vh;opacity:.5}
+@media (max-width:760px){
+  html,body{height:auto;overflow-x:hidden;overflow-y:auto}
+  .stage{height:auto;min-height:100vh;padding:10px 12px 16px}
+  .top{flex-direction:column;align-items:stretch;gap:8px}
+  .top h1{font-size:19px}
+  .qtext{font-size:17px}
+  .qname{font-size:11px}
+  .qvotes .n{font-size:22px}
+  .qrow{padding:10px 12px;gap:10px}
+  .wait{font-size:20px}
+  .wait .sub{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="bg" id="bgLayer"></div>
+<div class="stage">
+  <div class="top">
+    <div>
+      <h1 id="sTitle">—</h1>
+    </div>
+    <div style="display:flex;align-items:center;gap:2vw">
+      <div class="counter" id="counter"></div>
+      <button type="button" class="lang-toggle" id="langToggleBtn" onclick="toggleQaStageLang()"></button>
+      <div class="live" id="liveTag"><span class="dot"></span><span id="liveTxt">مباشر</span></div>
+    </div>
+  </div>
+  <div id="main" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  <div class="bottom" id="footNote">IDEA-EG · أسئلة الحضور</div>
+</div>
+
+<script src="js/supabase-js.umd.js" onerror="window.__SB_LOAD_FAILED__=true"></script>
+<script src="js/supabase-init.js" onerror="window.__SB_LOAD_FAILED__=true"></script>
+<script src="qa-core.js"></script>
+<script>
+var $=function(i){return document.getElementById(i);};
+var h=QA.h;
+var SLUG=QA.qp('s')||'', TOKEN=QA.qp('t')||'';
+var ST=null, IV=null, L='ar';
+
+var DICT={
+  ar:{
+    noSession:'الرابط ده مش صحيح',
+    waiting:'الجلسة لسه مابدأتش',
+    waitingSub:'الأسئلة هتظهر هنا أول ما تتفتح',
+    ended:'الجلسة خلصت',
+    live:'مباشر',
+    closedTag:'مقفولة',
+    empty:'لسه مفيش أسئلة',
+    counter:'{n} سؤال',
+    footer:'IDEA-EG · أسئلة الحضور'
+  },
+  en:{
+    noSession:'This link is not valid',
+    waiting:'The session has not started yet',
+    waitingSub:'Questions will appear here as soon as it opens',
+    ended:'This session has ended',
+    live:'Live',
+    closedTag:'Closed',
+    empty:'No questions yet',
+    counter:'{n} questions',
+    footer:'IDEA-EG · Audience Q&A'
+  }
+};
+function T(k){ var d=DICT[L]||DICT.ar; return d[k]!==undefined?d[k]:(DICT.ar[k]!==undefined?DICT.ar[k]:k); }
+
+var LANG_KEY='idea_qastage_lang';
+function getLangOverride(){ try{ var v=localStorage.getItem(LANG_KEY); return (v==='en'||v==='ar')?v:null; }catch(e){ return null; } }
+function setLang(s){
+  var forced=getLangOverride();
+  L=forced||((s&&s.lang==='en')?'en':'ar');
+  document.documentElement.lang=L;
+  document.documentElement.dir=(L==='en')?'ltr':'rtl';
+  var f=$('footNote'); if(f) f.textContent=T('footer');
+  var lb=$('langToggleBtn'); if(lb) lb.textContent=(L==='en')?'عربي':'English';
+}
+function toggleQaStageLang(){
+  var next=(L==='en')?'ar':'en';
+  try{ localStorage.setItem(LANG_KEY,next); }catch(e){}
+  if(ST) render(ST); else setLang(null);
+}
+
+function applyBranding(s){
+  var bg=$('bgLayer');
+  if(!bg) return;
+  if(s&&s.bg_image_url){
+    bg.style.backgroundImage='url("'+String(s.bg_image_url).replace(/["()]/g,'')+'")';
+    var op=(s.bg_opacity==null?100:parseInt(s.bg_opacity,10));
+    if(isNaN(op)) op=100;
+    op=Math.max(0,Math.min(100,op));
+    bg.style.opacity=String(op/100);
+    bg.style.display='block';
+  }else{
+    bg.style.display='none';
+  }
+}
+
+function render(st){
+  if(!st||st.error){
+    var bgEl0=$('bgLayer'); if(bgEl0) bgEl0.classList.remove('cover-full');
+    $('main').innerHTML='<div class="center"><div class="wait">'+T('noSession')+'</div></div>';
+    return;
+  }
+  var s=st.session;
+  ST=st;
+  setLang(s);
+  applyBranding(s);
+  document.documentElement.style.setProperty('--accent',s.theme_color||'#E8631E');
+  $('sTitle').textContent=s.title||'';
+  var qs=st.questions||[];
+  var totalVotes=qs.reduce(function(a,q){return a+(q.votes||0);},0);
+  $('counter').innerHTML=T('counter').replace('{n}',qs.length)+' · '+totalVotes;
+
+  var bgEl=$('bgLayer');
+  var waiting=(s.status!=='live');
+  if(bgEl) bgEl.classList.toggle('cover-full', waiting);
+
+  $('liveTag').style.display='flex';
+  $('liveTag').className='live'+(s.status==='live'?'':' alltag');
+  $('liveTxt').textContent=(s.status==='live')?T('live'):T('closedTag');
+
+  if(waiting){
+    var msg=(s.status==='ended')?T('ended'):T('waiting');
+    var sub=(s.status==='ended')?'':('<div class="sub">'+T('waitingSub')+'</div><div class="startsoon" dir="ltr">We will start soon</div>');
+    $('main').innerHTML='<div class="center"><div class="wait">'+msg+sub+'</div></div>';
+    return;
+  }
+  if(!qs.length){
+    $('main').innerHTML='<div class="center"><div class="wait">'+T('empty')+'</div></div>';
+    return;
+  }
+  var html='<div class="qrank">';
+  qs.forEach(function(q,i){
+    html+='<div class="qrow"><div class="qnum">'+(i+1)+'</div><div class="qmain"><div class="qtext">'+h(q.text)+'</div>'
+      +(q.name?'<div class="qname">'+h(q.name)+'</div>':'')+'</div>'
+      +'<div class="qvotes"><div class="n">'+q.votes+'</div><div class="lbl">votes</div></div></div>';
+  });
+  html+='</div>';
+  $('main').innerHTML=html;
+}
+
+async function tick(){
+  if(document.hidden) return;
+  var st=await QA.api.stageState(SLUG,TOKEN);
+  render(st);
+}
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) tick(); });
+
+async function boot(){
+  setLang(null);
+  if(QA.libFailed || !SLUG){
+    $('main').innerHTML='<div class="center"><div class="wait">'+T('noSession')+'</div></div>';
+    return;
+  }
+  await tick();
+  setInterval(function(){ if(!document.hidden) tick(); }, 3000);
+}
+boot();
+</script>
+</body>
+</html>

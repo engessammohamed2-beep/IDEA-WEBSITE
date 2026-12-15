@@ -22,7 +22,7 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0f1b33;color:#fff;
     var sb=window.getSupabaseClient();
     var r=await sb.rpc('get_public_entry_target');
     var t=(r&&r.data)||'quiz';
-    location.replace(t==='vote'?'vote.html':'quiz.html');
+    location.replace(t==='vote'?'vote.html':(t==='qa'?'qa.html':'quiz.html'));
   }catch(e){
     location.replace('quiz.html');
   }
