@@ -219,11 +219,11 @@
       status: 'live', access: 'anyone', named: true, show_results: false,
       lang: 'ar', theme_color: '#E8631E', header_text: 'IDEA-EG · تصويت مباشر',
       branding: {
-        header_image_url: 'images/logo-wordmark.png',
+        header_image_url: 'images/og-card.png',
         footer_image_url: 'images/logo-lockup.svg',
         bg_image_url: 'images/hero-conference.jpg',
         bg_opacity: 45,
-        client_logo_url: 'images/logo-transparent.png',
+        client_logo_url: 'images/clients/arab-organizers.png',
         client_name: 'ACME ONCOLOGY'
       },
       host_token: 'demo-token', created_at: t0
@@ -311,11 +311,11 @@
       status: 'live', access: 'anyone', named: true, show_results: false,
       lang: 'en', theme_color: '#E8631E', header_text: 'IDEA-EG · Live voting',
       branding: {
-        header_image_url: 'images/logo-wordmark.png',
+        header_image_url: 'images/og-card.png',
         footer_image_url: 'images/logo-lockup.svg',
         bg_image_url: 'images/hero-conference.jpg',
         bg_opacity: 45,
-        client_logo_url: 'images/logo-transparent.png',
+        client_logo_url: 'images/clients/arab-organizers.png',
         client_name: 'ACME ONCOLOGY'
       },
       host_token: 'demo-token-en', created_at: t0
@@ -401,7 +401,62 @@
   }
   VQ.demoReset = function () { try { localStorage.removeItem(KEY); } catch (e) {} return dbLoad(); };
 
+  /* حقول استمارة التسجيل الافتراضية للديمو — نفس شكل اللي السيرفر الحي بيعملها (vote_seed_default_fields)،
+     بس من غير جدول/تخصيص فعلي، عشان صفحة المشارك في وضع المعاينة تشتغل من غير ما تحتاج تعديل من الأدمن */
+  function demoDefaultFields(session) {
+    var en = session.lang === 'en';
+    return [
+      { id: 'f-name', field_key: 'name', label: en ? 'Name' : 'الاسم', field_type: 'text', required: true, position: 1, options: null },
+      { id: 'f-phone', field_key: 'phone', label: en ? 'Phone Number' : 'رقم التليفون', field_type: 'phone', required: true, position: 2, options: null },
+      { id: 'f-email', field_key: 'email', label: en ? 'Email' : 'الإيميل', field_type: 'email', required: true, position: 3, options: null },
+      { id: 'f-country', field_key: 'country', label: en ? 'Country' : 'الدولة', field_type: 'country', required: false, position: 4, options: null },
+      { id: 'f-specialty', field_key: 'specialty', label: en ? 'Specialty' : 'التخصص', field_type: 'specialty', required: false, position: 5, options: null }
+    ];
+  }
+
   var demo = {
+    publicFields: async function (slug) {
+      var db = dbLoad();
+      var s = db.sessions.filter(function (x) { return x.slug === slug || x.code === slug; })[0];
+      if (!s) return { error: 'not_found' };
+      return { fields: s.named ? demoDefaultFields(s) : [] };
+    },
+    specialtiesList: async function (q) {
+      /* السيرفر الحي بيرجع array عادية جوه data (vote_specialties_list)، فبنرجع نفس الشكل هنا */
+      var all = ['طب أورام', 'طب قلب', 'طب أطفال', 'باطنة عامة', 'جراحة عامة', 'أشعة تشخيصية', 'صيدلة إكلينيكية', 'تمريض'];
+      q = String(q || '').trim();
+      return q ? all.filter(function (n) { return n.indexOf(q) > -1; }) : all;
+    },
+    registerFull: async function (slug, device, data) {
+      var db = dbLoad();
+      var s = db.sessions.filter(function (x) { return x.slug === slug || x.code === slug; })[0];
+      if (!s) return { error: 'not_found' };
+      var fields = s.named ? demoDefaultFields(s) : [];
+      for (var i = 0; i < fields.length; i++) {
+        var f = fields[i];
+        var val = String((data && data[f.field_key]) || '').trim();
+        if (f.required && !val) return { error: 'missing_required', field_key: f.field_key, label: f.label };
+      }
+      var me = db.participants.filter(function (x) { return x.session_id === s.id && x.device === device; })[0];
+      var name = String((data && data.name) || '').trim() || (s.named ? 'مشارك' : 'مجهول');
+      if (!me) {
+        me = {
+          id: VQ.uuid(), session_id: s.id, device: device, name: name,
+          phone: (data && data.phone) || null, email: (data && data.email) || null,
+          country: (data && data.country) || null, specialty: (data && data.specialty) || null,
+          created_at: Date.now()
+        };
+        db.participants.push(me);
+      } else {
+        me.name = name || me.name;
+        me.phone = (data && data.phone) || me.phone;
+        me.email = (data && data.email) || me.email;
+        me.country = (data && data.country) || me.country;
+        me.specialty = (data && data.specialty) || me.specialty;
+      }
+      dbSave(db);
+      return { ok: true, participant: { id: me.id, name: me.name }, needs_email: false };
+    },
     /* الرابط الدائم (vote.html من غير ?s=) بيدور على الجلسة "العامة" — في الديمو دي الجلسة اللي عليها is_public،
        ولو مفيش، أول جلسة تجريبية موجودة، عشان المعاينة من غير كود تشتغل برضه */
     publicSlug: async function () {
