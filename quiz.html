@@ -116,7 +116,7 @@ function applyLangDir(){
 }
 /* الطالب بيختار اللغة لوحده من هنا — اختيار شخصي بتاعه في المتصفح، مش بيغيّر لغة الجلسة في لوحة التحكم.
    وعشان مايضيعش اللي كاتبه لسه (استمارة التسجيل أو إجابة سؤال مفتوح)، بنحفظ قيم الحقول قبل إعادة الرسم ونرجّعها بعدها. */
-function toggleQuizLang(){
+window.toggleQuizLang=async function(){
   var next=(currentLang()==='en')?'ar':'en';
   try{ localStorage.setItem(LANG_KEY,next); }catch(e){}
   var saved={};
@@ -125,10 +125,10 @@ function toggleQuizLang(){
   if(SESSION){
     applyTheme();
     FORM_SHOWN=false;
-    tick();
+    await tick(); /* لازم ننتظرها تخلص لحد ما تعيد بناء #app قبل ما نرجّع القيم اللي كانت مكتوبة */
   }
   Object.keys(saved).forEach(function(id){ var el=$(id); if(el&&saved[id]) el.value=saved[id]; });
-}
+};
 
 var sb=window.getSupabaseClient();
 var SLUG=qp('s')||'';
