@@ -58,7 +58,10 @@ body{margin:0;font-family:Tahoma,Arial,sans-serif;background:radial-gradient(cir
 .hidden-note{font-size:2vh;opacity:.5;margin-top:1.4vh}
 /* aggregate mode: combined results of every poll on one screen */
 .allsub{font-size:1.9vh;opacity:.65;margin-top:.6vh}
-.allgrid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(28vh,1fr));gap:1.6vh;margin-top:2vh;min-height:0;overflow:hidden;align-content:start}
+/* لما عدد التصويتات كبير (أكتر بكثير من مؤتمر عادي)، مفيش مكان كفاية يحشرهم كلهم في شاشة واحدة من غير سكرول —
+   فكل كارت كان بيتقزّم لحد ما النص يتقطع ويبقى مش مقروء. بدل كده بنخلي الشبكة تطول وتبقى قابلة للسكرول،
+   وكل صف ليه حد أدنى لارتفاعه عشان النص يفضل مقروء مهما كان عدد التصويتات */
+.allgrid{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(28vh,1fr));grid-auto-rows:minmax(17vh,auto);gap:1.6vh;margin-top:2vh;min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;scrollbar-width:thin}
 .allcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:1.6vh;padding:1.4vh 1.6vh;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .allq{font-size:1.85vh;font-weight:700;margin-bottom:.9vh;line-height:1.3}
 .allrow{margin:.5vh 0}
