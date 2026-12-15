@@ -50,8 +50,10 @@ textarea.in{resize:vertical;min-height:90px}
 .client-logo{max-height:76px;max-width:170px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
 .client-name{font-size:.7rem;opacity:.8;letter-spacing:.04em;color:#fff}
 .footer-img{display:block;margin:20px auto 0;max-height:140px;max-width:100%;object-fit:contain;opacity:.95}
-.lang-bar{display:flex;justify-content:flex-end;margin-bottom:8px}
-.lang-toggle{border:1px solid rgba(255,255,255,.4);background:transparent;color:var(--text);border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer}
+/* لوجو العميل دايمًا تثبيت فوق يسار الشاشة (مهما كانت لغة الصفحة)، فزرار اللغة لازم يتثبت فوق يمين الشاشة
+   بنفس الطريقة (مش جوه تدفق الصفحة العادي)، عشان مايحصلش تداخل بينهم ويختفي الزرار وراء لوجو العميل على الموبايل */
+.lang-bar{position:fixed;top:10px;right:10px;z-index:6}
+.lang-toggle{border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.35);color:var(--text);border-radius:8px;padding:6px 14px;font-size:.8rem;font-weight:700;cursor:pointer}
 .lang-toggle:hover{border-color:var(--accent)}
 </style>
 </head>
