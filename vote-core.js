@@ -101,11 +101,30 @@
   VQ.pollOpen = pollOpen;
   VQ.deadlineOf = deadlineOf;
 
+  /* بتوزّع الباقي من التقريب (largest remainder) عشان مجموع النسب يطلع 100 بالظبط، مش 99 أو 101 —
+     نفس الطريقة بالظبط المستخدمة في دالة vote_results على السيرفر الحي */
+  function pctDistribute(counts, total) {
+    var n = counts.length;
+    if (!total) return counts.map(function () { return 0; });
+    var raw = counts.map(function (c) { return (c * 100) / total; });
+    var floors = raw.map(Math.floor);
+    var used = floors.reduce(function (a, b) { return a + b; }, 0);
+    var remaining = 100 - used;
+    var order = floors.map(function (_, i) { return i; })
+      .sort(function (a, b) { return (raw[b] - floors[b]) - (raw[a] - floors[a]); });
+    for (var i = 0; i < remaining; i++) { floors[order[i]]++; }
+    return floors;
+  }
+  VQ.pctDistribute = pctDistribute;
+
   function resultsOf(poll, ballots) {
     if (poll.ptype === 'mcq') {
-      var opts = (poll.options || []).map(function (o) {
-        var c = ballots.filter(function (b) { return b.option_id === o.id; }).length;
-        return { option_id: o.id, text: o.text, count: c, pct: ballots.length ? Math.round((c / ballots.length) * 100) : 0 };
+      var counts = (poll.options || []).map(function (o) {
+        return ballots.filter(function (b) { return b.option_id === o.id; }).length;
+      });
+      var pcts = pctDistribute(counts, ballots.length);
+      var opts = (poll.options || []).map(function (o, i) {
+        return { option_id: o.id, text: o.text, count: counts[i], pct: pcts[i] };
       });
       return { kind: 'mcq', total: ballots.length, options: opts };
     }
@@ -119,7 +138,7 @@
       var n = dist.reduce(function (a, b) { return a + b; }, 0);
       return {
         kind: 'rating', total: n, dist: dist, avg: n ? Math.round((sum / n) * 100) / 100 : 0,
-        pct: dist.map(function (c) { return n ? Math.round((c / n) * 100) : 0; })
+        pct: pctDistribute(dist, n)
       };
     }
     var map = {};
