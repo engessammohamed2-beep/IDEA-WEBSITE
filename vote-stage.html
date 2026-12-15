@@ -373,16 +373,20 @@ function render(st){
   $('sSub').textContent=s.subtitle||'';
   var p=st.poll;
   ST=st;
+  var isAll=(s.stage_mode||'poll')==='all';
+  /* في وضع "النتيجة الإجمالية" الجلسة لسه مابدأتش طول ما ولا سؤال اتفتح (لايف) أو اتقفل أي يوم —
+     مجرد وجود أسئلة متظبطة مسبقًا (status='draft') لسه متفتحتش مايعتبرش بداية */
+  var notStarted=isAll?!(st.all_polls||[]).some(function(pp){return pp.status==='live'||pp.status==='closed';}):!p;
   /* وقت الانتظار بس: خلي صورة الخلفية تملا الشاشة بالكامل وبوضوح 100% عشان تبقى شاشة ترحيب حقيقية */
   var bgEl=$('bgLayer');
-  if(bgEl) bgEl.classList.toggle('cover-full', !p && (s.stage_mode||'poll')!=='all');
+  if(bgEl) bgEl.classList.toggle('cover-full', notStarted);
   if(p && p.id!==HIDEPOLL){ HIDEPOLL=p.id; HIDE=false; }
   st.show=pollShow(s,p);
   $('counter').innerHTML=T('counter').replace('{v}',st.voted_count||0).replace('{t}',st.total_participants||0);
   $('liveTag').style.display=p?'flex':'none';
   if(p) $('liveTxt').textContent=(p.status==='live'&&p.is_live)?T('live'):T('closedTag');
   $('ops').innerHTML=opsHtml();
-  if((s.stage_mode||'poll')==='all'){
+  if(isAll && !notStarted){
     $('liveTag').style.display='flex';
     $('liveTag').className='live alltag';
     $('liveTxt').textContent=T('allResultsShort');
@@ -392,7 +396,7 @@ function render(st){
   $('liveTag').className='live';
 
   var html='';
-  if(!p){
+  if(notStarted){
     html='<div class="center"><div class="wait">'+T('waiting')+'<div class="sub">'+T('waitingSub')+'</div><div class="startsoon" dir="ltr">We will start soon</div></div></div>';
     $('main').innerHTML=html;
     renderQr(s);
