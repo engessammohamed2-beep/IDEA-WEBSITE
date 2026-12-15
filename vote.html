@@ -327,16 +327,7 @@ function fieldInputHtml(f){
   var label='<label class="muted">'+esc(f.label||f.field_key)+reqMark+'</label>';
   var id='fld_'+f.field_key;
   if(f.field_type==='country'){
-    var opts=COUNTRIES.slice().sort(function(a,b){
-      var an=(L==='en')?a.name_en:a.name_ar, bn=(L==='en')?b.name_en:b.name_ar;
-      return an.localeCompare(bn,L==='en'?'en':'ar');
-    });
-    var html='<select class="in" id="'+id+'"><option value="">'+T('pickCountry')+'</option>';
-    opts.forEach(function(c){
-      html+='<option value="'+esc(c.name_ar)+'">'+esc(L==='en'?c.name_en:c.name_ar)+'</option>';
-    });
-    html+='</select>';
-    return label+html;
+    return label+'<input class="in" id="'+id+'" list="country_list" dir="auto" autocomplete="off" placeholder="'+T('pickCountry')+'">';
   }
   if(f.field_type==='specialty'){
     return label+'<input class="in" id="'+id+'" list="specialty_list" dir="auto" autocomplete="off" oninput="refreshSpecialties(this.value)">';
@@ -351,6 +342,17 @@ function fieldInputHtml(f){
   var dir=(f.field_type==='phone'||f.field_type==='email')?'ltr':'auto';
   var inputmode=(f.field_type==='phone')?' inputmode="numeric"':'';
   return label+'<input class="in" id="'+id+'" type="'+type+'" dir="'+dir+'"'+inputmode+'>';
+}
+
+/* قايمة اقتراحات الدول — بالعربي والإنجليزي مع بعض، عشان المشارك يكتب بأي لغة ويلاقي اقتراح */
+function countryDatalistHtml(){
+  var seen={}, out='';
+  COUNTRIES.forEach(function(c){
+    [c.name_ar,c.name_en].forEach(function(n){
+      if(n && !seen[n]){ seen[n]=1; out+='<option value="'+esc(n)+'">'; }
+    });
+  });
+  return out;
 }
 
 window.refreshSpecialties=async function(q){
@@ -369,6 +371,7 @@ function renderJoin(s){
   if(named){
     (FIELDS||[]).forEach(function(f){ html+=fieldInputHtml(f); });
     html+='<datalist id="specialty_list"></datalist>';
+    html+='<datalist id="country_list">'+countryDatalistHtml()+'</datalist>';
   }else{
     html+='<div class="muted" style="margin:10px 0">'+T('anonNote')+'</div>';
   }
