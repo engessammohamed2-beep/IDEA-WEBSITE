@@ -11,6 +11,12 @@
   var $ = function (i) { return document.getElementById(i); };
 
   var VSESSIONS = [], VSESS = null, VPOLLS = [], VRUN = null, VEDIT = null, VEDITOR = '', VREADY = false;
+  /* لما حد يختار جلسة تصويت من الدروب داون المجمّع فوق (quiz:id/vote:id) وده أول مرة يفتح فيها تاب "التصويت"،
+     vLoadSessions() أصلاً بتختار أول جلسة في الليستة لوحدها — فده كان بيعمل سباق مع اختيار المستخدم الحقيقي
+     (بيتبعت طلبين لتحميل جلستين مختلفتين في نفس اللحظة، وأيّهم يرجع آخر هو اللي يكسب، مش بالضرورة اللي المستخدم اختاره).
+     VPENDING_TARGET بيخلي vLoadSessions() تطبّق الاختيار الصح قبل ما تبعت أي طلب أصلاً، فمفيش سباق من الأول. */
+  var VPENDING_TARGET = null;
+  window.vSetPendingVoteSession = function (id) { VPENDING_TARGET = id; };
   var VFIELDS = [];
   var FIELD_TYPE_LABELS = { text: 'نص', email: 'إيميل', phone: 'تليفون', country: 'دولة', specialty: 'تخصص', select: 'اختيار من قايمة' };
   /* حقول شائعة في فورمات تسجيل المؤتمرات العالمية (Eventbrite / Cvent / Zoho Backstage وغيرهم) —
@@ -355,6 +361,10 @@
           return '<option value="' + h(s.id) + '">' + h(s.title || '(بدون اسم)') + ' — ' + h(s.status) + '</option>';
         }).join('')
       : '<option value="">مفيش جلسات — اعمل واحدة</option>';
+    if (VPENDING_TARGET && VSESSIONS.some(function (s) { return s.id === VPENDING_TARGET; })) {
+      sel.value = VPENDING_TARGET;
+      VPENDING_TARGET = null;
+    }
     if (VSESSIONS.length) vLoadSession(); else $('v-body').style.display = 'none';
   }
 

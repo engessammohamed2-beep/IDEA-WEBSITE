@@ -473,6 +473,10 @@ function pickCombinedSession(value){
   if(!value)return;
   var i=value.indexOf(':'), kind=value.slice(0,i), id=value.slice(i+1);
   if(kind==='vote'){
+    /* لو ده أول مرة بتفتح فيها تاب "التصويت" في الصفحة دي، فتحها هيخليها تحمّل ليستة الجلسات وتختار أول واحدة
+       فيها لوحدها — ده كان بيعمل سباق مع الاختيار الحقيقي هنا. نسجّل الهدف الصح الأول، عشان أي تحميل أولي
+       يطبّقه هو بدل ما يختار حاجة تانية. */
+    if(typeof window.vSetPendingVoteSession==='function')window.vSetPendingVoteSession(id);
     if(typeof window.tab==='function')window.tab('vote');
     var tries=0;
     var iv=setInterval(function(){
